@@ -13,7 +13,7 @@
   "isPublic": true,
   "isPaid": false,
   "price": "Free",
-  "status": "application-definition-in-progress",
+  "status": "data-models-in-progress",
   "developerName": "Tansel Ozkusaksiz",
   "createdById": "e995822b-f88d-40ef-86df-0f07cb1149d8",
   "createdBy": "Tansel Ozkusaksiz",
@@ -31,7 +31,3626 @@
     "createdById": "e995822b-f88d-40ef-86df-0f07cb1149d8",
     "createdBy": "Tansel Ozkusaksiz"
   },
-  "dataModels": [],
+  "dataModels": [
+    {
+      "name": "HltAppointment",
+      "title": "Appointment",
+      "description": "Transitioning to `CANCELLED` atomically decrements `HltAppointmentSlot.bookedCount`; transitioning to `ROOMED` requires `assignedExamRoomId` (for `IN_PERSON`) and emits encounter-prep event to `#151`.",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltAppointment",
+      "dataTableName": "HltAppointment",
+      "sqlTableName": "hlt_appointment",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Appointment, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "appointmentRef",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "visitType",
+          "type": "string",
+          "description": "Allowed values: NEW_PATIENT, ESTABLISHED_FOLLOWUP, SAME_DAY_ACUTE, PROCEDURE, TELEHEALTH, RECURRING_THERAPY",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "NEW_PATIENT",
+            "ESTABLISHED_FOLLOWUP",
+            "SAME_DAY_ACUTE",
+            "PROCEDURE",
+            "TELEHEALTH",
+            "RECURRING_THERAPY"
+          ],
+          "options": [
+            "NEW_PATIENT",
+            "ESTABLISHED_FOLLOWUP",
+            "SAME_DAY_ACUTE",
+            "PROCEDURE",
+            "TELEHEALTH",
+            "RECURRING_THERAPY"
+          ]
+        },
+        {
+          "name": "modality",
+          "type": "string",
+          "description": "Allowed values: IN_PERSON, TELEHEALTH",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "IN_PERSON",
+            "TELEHEALTH"
+          ],
+          "options": [
+            "IN_PERSON",
+            "TELEHEALTH"
+          ]
+        },
+        {
+          "name": "scheduledStartUtc",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "scheduledEndUtc",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "seriesGroupId",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "reasonForVisit",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "noShowRiskScore",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isWaitlistCandidate",
+          "type": "boolean",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        },
+        {
+          "name": "cancellationReason",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Allowed values: WAITLISTED, SCHEDULED, CONFIRMED, CHECKED_IN, ROOMED, IN_CONSULT, READY_FOR_CHECKOUT, CHECKED_OUT, CANCELLED, NO_SHOW",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "WAITLISTED",
+            "SCHEDULED",
+            "CONFIRMED",
+            "CHECKED_IN",
+            "ROOMED",
+            "IN_CONSULT",
+            "READY_FOR_CHECKOUT",
+            "CHECKED_OUT",
+            "CANCELLED",
+            "NO_SHOW"
+          ],
+          "options": [
+            "WAITLISTED",
+            "SCHEDULED",
+            "CONFIRMED",
+            "CHECKED_IN",
+            "ROOMED",
+            "IN_CONSULT",
+            "READY_FOR_CHECKOUT",
+            "CHECKED_OUT",
+            "CANCELLED",
+            "NO_SHOW"
+          ]
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": []
+    },
+    {
+      "name": "HltEligibilityVerification",
+      "title": "Eligibility Verification",
+      "description": "For `AUTH_APPROVED` visit-limited authorizations, `usedVisits <= approvedVisits`; `INACTIVE` or `AUTH_DENIED` auto-generates a financial-clearance Home `WorkItem`.",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltEligibilityVerification",
+      "dataTableName": "HltEligibilityVerification",
+      "sqlTableName": "hlt_eligibility_verification",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Eligibility Verification, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "verificationRef",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "transactionKind",
+          "type": "string",
+          "description": "Allowed values: X12_270_271_ELIGIBILITY, X12_278_PRIOR_AUTH, DAVINCI_CRD_CHECK",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "X12_270_271_ELIGIBILITY",
+            "X12_278_PRIOR_AUTH",
+            "DAVINCI_CRD_CHECK"
+          ],
+          "options": [
+            "X12_270_271_ELIGIBILITY",
+            "X12_278_PRIOR_AUTH",
+            "DAVINCI_CRD_CHECK"
+          ]
+        },
+        {
+          "name": "verifiedAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "coverageStatusResult",
+          "type": "string",
+          "description": "Allowed values: ACTIVE_COVERED, INACTIVE, OUT_OF_NETWORK, AUTH_REQUIRED, AUTH_APPROVED, AUTH_DENIED, ERROR_NEEDS_REVIEW",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "ACTIVE_COVERED",
+            "INACTIVE",
+            "OUT_OF_NETWORK",
+            "AUTH_REQUIRED",
+            "AUTH_APPROVED",
+            "AUTH_DENIED",
+            "ERROR_NEEDS_REVIEW"
+          ],
+          "options": [
+            "ACTIVE_COVERED",
+            "INACTIVE",
+            "OUT_OF_NETWORK",
+            "AUTH_REQUIRED",
+            "AUTH_APPROVED",
+            "AUTH_DENIED",
+            "ERROR_NEEDS_REVIEW"
+          ]
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "copayAmount",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "coinsurancePct",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "deductibleTotal",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "deductibleRemaining",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "oopMaxRemaining",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "priorAuthNumber",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "approvedVisits",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "usedVisits",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "authExpiresAt",
+          "type": "date",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Lifecycle or record status.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": [
+        {
+          "name": "patient",
+          "type": "belongsTo",
+          "sourceModel": "HltEligibilityVerification",
+          "sourceField": "patientId",
+          "targetModel": "HltPatient",
+          "targetField": "id",
+          "throughModel": null,
+          "description": "HltEligibilityVerification patient foreign key link to HltPatient."
+        }
+      ]
+    },
+    {
+      "name": "HltEncounterNote",
+      "title": "Encounter Note",
+      "description": "**Clinical Safety Invariant:** Cannot transition to `SIGNED_LOCKED` while `ambientDraftStatus == AI_DRAFT_UNVERIFIED` or without licensed clinician credential; once `SIGNED_LOCKED`, `vitals` and `soapSections` are permanently immutable (only `addenda` append allowed, moving status to `AMENDED`).",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltEncounterNote",
+      "dataTableName": "HltEncounterNote",
+      "sqlTableName": "hlt_encounter_note",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Encounter Note, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "encounterNumber",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "encounterType",
+          "type": "string",
+          "description": "Allowed values: AMBULATORY_VISIT, TELEHEALTH, URGENT_CARE, PROCEDURE, ANNUAL_WELLNESS, TRANSITION_OF_CARE",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "AMBULATORY_VISIT",
+            "TELEHEALTH",
+            "URGENT_CARE",
+            "PROCEDURE",
+            "ANNUAL_WELLNESS",
+            "TRANSITION_OF_CARE"
+          ],
+          "options": [
+            "AMBULATORY_VISIT",
+            "TELEHEALTH",
+            "URGENT_CARE",
+            "PROCEDURE",
+            "ANNUAL_WELLNESS",
+            "TRANSITION_OF_CARE"
+          ]
+        },
+        {
+          "name": "encounterDate",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "chiefComplaint",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "vitals",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "diastolicBp",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "heartRate",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "respRate",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "tempCelsius",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "spo2Pct",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "weightKg",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "heightCm",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "bmi",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "soapSections",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "objective",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "assessment",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "plan",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "ambientDraftStatus",
+          "type": "string",
+          "description": "Allowed values: NONE, AI_DRAFT_UNVERIFIED, CLINICIAN_REVIEWED",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "NONE",
+            "AI_DRAFT_UNVERIFIED",
+            "CLINICIAN_REVIEWED"
+          ],
+          "options": [
+            "NONE",
+            "AI_DRAFT_UNVERIFIED",
+            "CLINICIAN_REVIEWED"
+          ]
+        },
+        {
+          "name": "assessmentIcd10Codes",
+          "type": "array",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": true
+        },
+        {
+          "name": "suggestedCptCodes",
+          "type": "array",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": true
+        },
+        {
+          "name": "signedAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "cosignedAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "addenda",
+          "type": "array",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Allowed values: OPEN, PENDING_COSIGN, SIGNED_LOCKED, AMENDED",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "OPEN",
+            "PENDING_COSIGN",
+            "SIGNED_LOCKED",
+            "AMENDED"
+          ],
+          "options": [
+            "OPEN",
+            "PENDING_COSIGN",
+            "SIGNED_LOCKED",
+            "AMENDED"
+          ]
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": [
+        {
+          "name": "patient",
+          "type": "belongsTo",
+          "sourceModel": "HltEncounterNote",
+          "sourceField": "patientId",
+          "targetModel": "HltPatient",
+          "targetField": "id",
+          "throughModel": null,
+          "description": "HltEncounterNote patient foreign key link to HltPatient."
+        }
+      ]
+    },
+    {
+      "name": "HltMedicationPrescription",
+      "title": "Medication Prescription",
+      "description": "**EPCS & CDS Invariant:** Severe drug-allergy/drug-drug alerts block transition to `ACTIVE_TRANSMITTED` unless `overrideReason` is populated by a licensed prescriber; `deaSchedule != NON_CONTROLLED` requires `epcsTwoFactorVerifiedAt != null`.",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltMedicationPrescription",
+      "dataTableName": "HltMedicationPrescription",
+      "sqlTableName": "hlt_medication_prescription",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Medication Prescription, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "rxNumber",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "rxNormCode",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "medicationName",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "dosageStrength",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "dosageUnit",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "route",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "frequencySig",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "dispenseQuantity",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "daysSupply",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "refillsAuthorized",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "deaSchedule",
+          "type": "string",
+          "description": "Allowed values: NON_CONTROLLED, C_II, C_III, C_IV, C_V",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "NON_CONTROLLED",
+            "C_II",
+            "C_III",
+            "C_IV",
+            "C_V"
+          ],
+          "options": [
+            "NON_CONTROLLED",
+            "C_II",
+            "C_III",
+            "C_IV",
+            "C_V"
+          ]
+        },
+        {
+          "name": "pharmacyName",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "pharmacyPhone",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "cdsAlertsTriggered",
+          "type": "array",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": true
+        },
+        {
+          "name": "epcsTwoFactorVerifiedAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Allowed values: DRAFT, PENDING_SIGN, ACTIVE_TRANSMITTED, HOME_REPORTED, COMPLETED, DISCONTINUED, CANCELLED",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "DRAFT",
+            "PENDING_SIGN",
+            "ACTIVE_TRANSMITTED",
+            "HOME_REPORTED",
+            "COMPLETED",
+            "DISCONTINUED",
+            "CANCELLED"
+          ],
+          "options": [
+            "DRAFT",
+            "PENDING_SIGN",
+            "ACTIVE_TRANSMITTED",
+            "HOME_REPORTED",
+            "COMPLETED",
+            "DISCONTINUED",
+            "CANCELLED"
+          ]
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": [
+        {
+          "name": "patient",
+          "type": "belongsTo",
+          "sourceModel": "HltMedicationPrescription",
+          "sourceField": "patientId",
+          "targetModel": "HltPatient",
+          "targetField": "id",
+          "throughModel": null,
+          "description": "HltMedicationPrescription patient foreign key link to HltPatient."
+        }
+      ]
+    },
+    {
+      "name": "HltPatient",
+      "title": "Patient",
+      "description": "Unique `mrn` per workspace; `MERGED` records are read-only and redirect lookups to `mergedIntoPatientId`; `isRestrictedChart == true` requires valid `HltFhirExchangeBreakGlassLog` session grant before returning clinical child records.",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltPatient",
+      "dataTableName": "HltPatient",
+      "sqlTableName": "hlt_patient",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Patient, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "mrn",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "legalFirstName",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "legalLastName",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "chosenName",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "dateOfBirth",
+          "type": "date",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "administrativeSex",
+          "type": "string",
+          "description": "Allowed values: FEMALE, MALE, OTHER, UNKNOWN",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "FEMALE",
+            "MALE",
+            "OTHER",
+            "UNKNOWN"
+          ],
+          "options": [
+            "FEMALE",
+            "MALE",
+            "OTHER",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "genderIdentity",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "preferredLanguage",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "mobilePhone",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "emergencyContactPhone",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "sdohRiskFlags",
+          "type": "array",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": true
+        },
+        {
+          "name": "nkaVerifiedAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "codeStatus",
+          "type": "string",
+          "description": "Allowed values: FULL_CODE, DNR, DNI, COMFORT_CARE",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "FULL_CODE",
+            "DNR",
+            "DNI",
+            "COMFORT_CARE"
+          ],
+          "options": [
+            "FULL_CODE",
+            "DNR",
+            "DNI",
+            "COMFORT_CARE"
+          ]
+        },
+        {
+          "name": "isRestrictedChart",
+          "type": "boolean",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Allowed values: ACTIVE, INACTIVE, DECEASED, MERGED",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "ACTIVE",
+            "INACTIVE",
+            "DECEASED",
+            "MERGED"
+          ],
+          "options": [
+            "ACTIVE",
+            "INACTIVE",
+            "DECEASED",
+            "MERGED"
+          ]
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": [
+        {
+          "name": "mergedIntoPatient",
+          "type": "belongsTo",
+          "sourceModel": "HltPatient",
+          "sourceField": "mergedIntoPatientId",
+          "targetModel": "HltPatient",
+          "targetField": "id",
+          "throughModel": null,
+          "description": "HltPatient mergedIntoPatient foreign key link to HltPatient."
+        }
+      ]
+    },
+    {
+      "name": "HltProblemCondition",
+      "title": "Problem Condition",
+      "description": "`RESOLVED` requires `abatementDate`; active chronic problems surface automatically on Chart 360 facesheet and encounter assessment pickers.",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltProblemCondition",
+      "dataTableName": "HltProblemCondition",
+      "sqlTableName": "hlt_problem_condition",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Problem Condition, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "snomedCode",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "icd10Code",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "displayName",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "clinicalStatus",
+          "type": "string",
+          "description": "Allowed values: ACTIVE, RECURRENCE, RELAPSE, INACTIVE, REMISSION, RESOLVED",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "ACTIVE",
+            "RECURRENCE",
+            "RELAPSE",
+            "INACTIVE",
+            "REMISSION",
+            "RESOLVED"
+          ],
+          "options": [
+            "ACTIVE",
+            "RECURRENCE",
+            "RELAPSE",
+            "INACTIVE",
+            "REMISSION",
+            "RESOLVED"
+          ]
+        },
+        {
+          "name": "verificationStatus",
+          "type": "string",
+          "description": "Allowed values: CONFIRMED, PROVISIONAL, DIFFERENTIAL, REFUTED",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "CONFIRMED",
+            "PROVISIONAL",
+            "DIFFERENTIAL",
+            "REFUTED"
+          ],
+          "options": [
+            "CONFIRMED",
+            "PROVISIONAL",
+            "DIFFERENTIAL",
+            "REFUTED"
+          ]
+        },
+        {
+          "name": "chronicity",
+          "type": "string",
+          "description": "Allowed values: ACUTE, CHRONIC, HEALTH_MAINTENANCE",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "ACUTE",
+            "CHRONIC",
+            "HEALTH_MAINTENANCE"
+          ],
+          "options": [
+            "ACUTE",
+            "CHRONIC",
+            "HEALTH_MAINTENANCE"
+          ]
+        },
+        {
+          "name": "onsetDate",
+          "type": "date",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "abatementDate",
+          "type": "date",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "clinicalNotes",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Lifecycle or record status.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": [
+        {
+          "name": "patient",
+          "type": "belongsTo",
+          "sourceModel": "HltProblemCondition",
+          "sourceField": "patientId",
+          "targetModel": "HltPatient",
+          "targetField": "id",
+          "throughModel": null,
+          "description": "HltProblemCondition patient foreign key link to HltPatient."
+        }
+      ]
+    },
+    {
+      "name": "HltProviderProfile",
+      "title": "Provider Profile",
+      "description": "Unique 10-digit Luhn-valid `npiNumber`; cannot book clinical appointments for a facility whose `stateCode` license is missing or expired (`expiresAt < appointmentDate`).",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltProviderProfile",
+      "dataTableName": "HltProviderProfile",
+      "sqlTableName": "hlt_provider_profile",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Provider Profile, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "npiNumber",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "taxonomyCode",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "displayName",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "credentialSuffix",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "specialty",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "licensedStates",
+          "type": "array",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": true
+        },
+        {
+          "name": "expiresAt",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "deaRegistrationExpiresAt",
+          "type": "date",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "requiresSupervisingCosign",
+          "type": "boolean",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        },
+        {
+          "name": "acceptedPayerCodes",
+          "type": "array",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": true
+        },
+        {
+          "name": "onCallPhone",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isOnCallActive",
+          "type": "boolean",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Allowed values: PENDING_CREDENTIALING, ACTIVE, SUSPENDED, INACTIVE",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "PENDING_CREDENTIALING",
+            "ACTIVE",
+            "SUSPENDED",
+            "INACTIVE"
+          ],
+          "options": [
+            "PENDING_CREDENTIALING",
+            "ACTIVE",
+            "SUSPENDED",
+            "INACTIVE"
+          ]
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": []
+    },
+    {
+      "name": "HltReferralOrder",
+      "title": "Referral Order",
+      "description": "`STAT` referrals unscheduled beyond 24 hours auto-escalate via Home `WorkItem`; `LOOP_CLOSED` requires `consultReportSentAt != null`.",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltReferralOrder",
+      "dataTableName": "HltReferralOrder",
+      "sqlTableName": "hlt_referral_order",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Referral Order, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "referralRef",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "direction",
+          "type": "string",
+          "description": "Allowed values: INBOUND_TO_CLINIC, OUTBOUND_EXTERNAL, INTERNAL_SPECIALTY",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "INBOUND_TO_CLINIC",
+            "OUTBOUND_EXTERNAL",
+            "INTERNAL_SPECIALTY"
+          ],
+          "options": [
+            "INBOUND_TO_CLINIC",
+            "OUTBOUND_EXTERNAL",
+            "INTERNAL_SPECIALTY"
+          ]
+        },
+        {
+          "name": "urgency",
+          "type": "string",
+          "description": "Allowed values: ROUTINE, URGENT, STAT",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "ROUTINE",
+            "URGENT",
+            "STAT"
+          ],
+          "options": [
+            "ROUTINE",
+            "URGENT",
+            "STAT"
+          ]
+        },
+        {
+          "name": "targetSpecialty",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "reasonIcd10Code",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "clinicalSummaryNote",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "externalProviderName",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "externalProviderNpi",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "externalProviderPhone",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "consultReportSentAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Allowed values: NEW_UNSCHEDULED, AUTH_PENDING, SCHEDULED, CONSULT_COMPLETED, LOOP_CLOSED, EXPIRED, CANCELLED",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "NEW_UNSCHEDULED",
+            "AUTH_PENDING",
+            "SCHEDULED",
+            "CONSULT_COMPLETED",
+            "LOOP_CLOSED",
+            "EXPIRED",
+            "CANCELLED"
+          ],
+          "options": [
+            "NEW_UNSCHEDULED",
+            "AUTH_PENDING",
+            "SCHEDULED",
+            "CONSULT_COMPLETED",
+            "LOOP_CLOSED",
+            "EXPIRED",
+            "CANCELLED"
+          ]
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": [
+        {
+          "name": "patient",
+          "type": "belongsTo",
+          "sourceModel": "HltReferralOrder",
+          "sourceField": "patientId",
+          "targetModel": "HltPatient",
+          "targetField": "id",
+          "throughModel": null,
+          "description": "HltReferralOrder patient foreign key link to HltPatient."
+        }
+      ]
+    },
+    {
+      "name": "HltRpmAlert",
+      "title": "Rpm Alert",
+      "description": "Readings are append-only immutable; `severity == CRITICAL` auto-creates a high-priority Home `WorkItem` and forbids closing without `triageResolutionNote` and `reviewedByUserId`.",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltRpmAlert",
+      "dataTableName": "HltRpmAlert",
+      "sqlTableName": "hlt_rpm_alert",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Rpm Alert, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "readingRef",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "measuredAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "loincCode",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "metricName",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "primaryValue",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "secondaryValue",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "deltaFromBaseline",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "severity",
+          "type": "string",
+          "description": "Allowed values: NORMAL, WARNING, CRITICAL",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "NORMAL",
+            "WARNING",
+            "CRITICAL"
+          ],
+          "options": [
+            "NORMAL",
+            "WARNING",
+            "CRITICAL"
+          ]
+        },
+        {
+          "name": "triageResolutionNote",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "promotedToEhrAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Allowed values: INGESTED, TRIAGE_OPEN, ESCALATED_MD, RESOLVED_SIGNED",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "INGESTED",
+            "TRIAGE_OPEN",
+            "ESCALATED_MD",
+            "RESOLVED_SIGNED"
+          ],
+          "options": [
+            "INGESTED",
+            "TRIAGE_OPEN",
+            "ESCALATED_MD",
+            "RESOLVED_SIGNED"
+          ]
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "alertNumber",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": []
+    },
+    {
+      "name": "HltRpmCareTimeLog",
+      "title": "Rpm Care Time Log",
+      "description": "`CPT 99457` requires `totalBillableMinutes >= 20` AND at least one interactive synchronous call (`synchronousPatientCallMinutes > 0`); immutable once `BILLED_LOCKED`.",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltRpmCareTimeLog",
+      "dataTableName": "HltRpmCareTimeLog",
+      "sqlTableName": "hlt_rpm_care_time_log",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Rpm Care Time Log, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "cycleMonth",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "transmissionDaysCount",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "clinicalReviewMinutes",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "synchronousPatientCallMinutes",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "totalBillableMinutes",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "eligibleCptCodes",
+          "type": "array",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": true
+        },
+        {
+          "name": "timeEntries",
+          "type": "array",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": true
+        },
+        {
+          "name": "minutes",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isInteractiveCall",
+          "type": "boolean",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        },
+        {
+          "name": "billingHandedOffAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Allowed values: ACCUMULATING, READY_FOR_MD_SIGN, BILLED_LOCKED",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "ACCUMULATING",
+            "READY_FOR_MD_SIGN",
+            "BILLED_LOCKED"
+          ],
+          "options": [
+            "ACCUMULATING",
+            "READY_FOR_MD_SIGN",
+            "BILLED_LOCKED"
+          ]
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "logRef",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "programBucket",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": [
+        {
+          "name": "patient",
+          "type": "belongsTo",
+          "sourceModel": "HltRpmCareTimeLog",
+          "sourceField": "patientId",
+          "targetModel": "HltPatient",
+          "targetField": "id",
+          "throughModel": null,
+          "description": "HltRpmCareTimeLog patient foreign key link to HltPatient."
+        }
+      ]
+    },
+    {
+      "name": "HltRpmDeviceAssignment",
+      "title": "Rpm Device Assignment",
+      "description": "`setupEducatedAt != null` unlocks one-time `CPT 99453` onboarding billing event; `currentCycleTransmissionDays >= 16` unlocks monthly `CPT 99454` device supply event.",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltRpmDeviceAssignment",
+      "dataTableName": "HltRpmDeviceAssignment",
+      "sqlTableName": "hlt_rpm_device_assignment",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Rpm Device Assignment, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "enrollmentRef",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "pathwayType",
+          "type": "string",
+          "description": "Allowed values: HYPERTENSION, HEART_FAILURE, DIABETES, COPD, HIGH_RISK_OB",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "HYPERTENSION",
+            "HEART_FAILURE",
+            "DIABETES",
+            "COPD",
+            "HIGH_RISK_OB"
+          ],
+          "options": [
+            "HYPERTENSION",
+            "HEART_FAILURE",
+            "DIABETES",
+            "COPD",
+            "HIGH_RISK_OB"
+          ]
+        },
+        {
+          "name": "deviceCategory",
+          "type": "string",
+          "description": "Allowed values: CELLULAR_BP_CUFF, GLUCOMETER, CELLULAR_WEIGHT_SCALE, PULSE_OXIMETER",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "CELLULAR_BP_CUFF",
+            "GLUCOMETER",
+            "CELLULAR_WEIGHT_SCALE",
+            "PULSE_OXIMETER"
+          ],
+          "options": [
+            "CELLULAR_BP_CUFF",
+            "GLUCOMETER",
+            "CELLULAR_WEIGHT_SCALE",
+            "PULSE_OXIMETER"
+          ]
+        },
+        {
+          "name": "deviceSerialImei",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "alertThresholds",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "maxNormal",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "criticalHigh",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "criticalLow",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "emergencyCaregiverPhone",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "setupEducatedAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "currentCycleTransmissionDays",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Allowed values: PENDING_SETUP, ACTIVE_MONITORING, ADHERENCE_RISK, PAUSED, DISENROLLED",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "PENDING_SETUP",
+            "ACTIVE_MONITORING",
+            "ADHERENCE_RISK",
+            "PAUSED",
+            "DISENROLLED"
+          ],
+          "options": [
+            "PENDING_SETUP",
+            "ACTIVE_MONITORING",
+            "ADHERENCE_RISK",
+            "PAUSED",
+            "DISENROLLED"
+          ]
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "assignmentRef",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "deviceType",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": [
+        {
+          "name": "patient",
+          "type": "belongsTo",
+          "sourceModel": "HltRpmDeviceAssignment",
+          "sourceField": "patientId",
+          "targetModel": "HltPatient",
+          "targetField": "id",
+          "throughModel": null,
+          "description": "HltRpmDeviceAssignment patient foreign key link to HltPatient."
+        }
+      ]
+    },
+    {
+      "name": "HltVirtualWaitingRoom",
+      "title": "Virtual Waiting Room",
+      "description": "Unique `roomSlug` per workspace; `maxGroupParticipants == 1` (plus guest/interpreter) for `INDIVIDUAL_PROVIDER` rooms to prevent accidental multi-patient privacy breaches.",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltVirtualWaitingRoom",
+      "dataTableName": "HltVirtualWaitingRoom",
+      "sqlTableName": "hlt_virtual_waiting_room",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Virtual Waiting Room, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "roomSlug",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "roomName",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "roomType",
+          "type": "string",
+          "description": "Allowed values: INDIVIDUAL_PROVIDER, SHARED_SPECIALTY, URGENT_ON_DEMAND, GROUP_COHORT",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "INDIVIDUAL_PROVIDER",
+            "SHARED_SPECIALTY",
+            "URGENT_ON_DEMAND",
+            "GROUP_COHORT"
+          ],
+          "options": [
+            "INDIVIDUAL_PROVIDER",
+            "SHARED_SPECIALTY",
+            "URGENT_ON_DEMAND",
+            "GROUP_COHORT"
+          ]
+        },
+        {
+          "name": "welcomeBannerText",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "enableInterpreterBridge",
+          "type": "boolean",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        },
+        {
+          "name": "enableAudioDialerFallback",
+          "type": "boolean",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        },
+        {
+          "name": "fallbackCallerPhone",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "maxGroupParticipants",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Allowed values: OPEN, PAUSED_HIGH_VOLUME, CLOSED",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "OPEN",
+            "PAUSED_HIGH_VOLUME",
+            "CLOSED"
+          ],
+          "options": [
+            "OPEN",
+            "PAUSED_HIGH_VOLUME",
+            "CLOSED"
+          ]
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": []
+    },
+    {
+      "name": "HltTelehealthSession",
+      "title": "Telehealth Session",
+      "description": "**Licensure & Consent Gate:** Cannot transition to `IN_SESSION` unless `consentLogId != null` and `patientPhysicalStateCode` matches an active license on `HltProviderProfile.licensedStates`; raw media recording is disabled by default.",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltTelehealthSession",
+      "dataTableName": "HltTelehealthSession",
+      "sqlTableName": "hlt_telehealth_session",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Telehealth Session, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "sessionRef",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "sessionMode",
+          "type": "string",
+          "description": "Allowed values: HD_VIDEO, AUDIO_ONLY_FALLBACK, GROUP_VIDEO",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "HD_VIDEO",
+            "AUDIO_ONLY_FALLBACK",
+            "GROUP_VIDEO"
+          ],
+          "options": [
+            "HD_VIDEO",
+            "AUDIO_ONLY_FALLBACK",
+            "GROUP_VIDEO"
+          ]
+        },
+        {
+          "name": "patientPhysicalStateCode",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "placeOfServiceCode",
+          "type": "string",
+          "description": "Allowed values: POS_10_PATIENT_HOME, POS_02_OTHER_FACILITY",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "POS_10_PATIENT_HOME",
+            "POS_02_OTHER_FACILITY"
+          ],
+          "options": [
+            "POS_10_PATIENT_HOME",
+            "POS_02_OTHER_FACILITY"
+          ]
+        },
+        {
+          "name": "billingModifier",
+          "type": "string",
+          "description": "Allowed values: MOD_95_VIDEO, MOD_93_AUDIO_ONLY, MOD_FQ_BEHAVIORAL_AUDIO",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "MOD_95_VIDEO",
+            "MOD_93_AUDIO_ONLY",
+            "MOD_FQ_BEHAVIORAL_AUDIO"
+          ],
+          "options": [
+            "MOD_95_VIDEO",
+            "MOD_93_AUDIO_ONLY",
+            "MOD_FQ_BEHAVIORAL_AUDIO"
+          ]
+        },
+        {
+          "name": "enteredLobbyAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "startedAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "endedAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "interactiveMinutes",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "interpreterLanguageUsed",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "interpreterIdRef",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "scribeNoteFormat",
+          "type": "string",
+          "description": "Allowed values: NONE, SOAP, DAP, PIE",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "NONE",
+            "SOAP",
+            "DAP",
+            "PIE"
+          ],
+          "options": [
+            "NONE",
+            "SOAP",
+            "DAP",
+            "PIE"
+          ]
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Allowed values: SCHEDULED_LINK_READY, PRE_CHECK, IN_LOBBY, MA_ROOMING, READY_FOR_MD, IN_SESSION, COMPLETED, NO_SHOW_DROPPED, CANCELLED",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "SCHEDULED_LINK_READY",
+            "PRE_CHECK",
+            "IN_LOBBY",
+            "MA_ROOMING",
+            "READY_FOR_MD",
+            "IN_SESSION",
+            "COMPLETED",
+            "NO_SHOW_DROPPED",
+            "CANCELLED"
+          ],
+          "options": [
+            "SCHEDULED_LINK_READY",
+            "PRE_CHECK",
+            "IN_LOBBY",
+            "MA_ROOMING",
+            "READY_FOR_MD",
+            "IN_SESSION",
+            "COMPLETED",
+            "NO_SHOW_DROPPED",
+            "CANCELLED"
+          ]
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": [
+        {
+          "name": "waitingRoom",
+          "type": "belongsTo",
+          "sourceModel": "HltTelehealthSession",
+          "sourceField": "waitingRoomId",
+          "targetModel": "HltVirtualWaitingRoom",
+          "targetField": "id",
+          "throughModel": null,
+          "description": "HltTelehealthSession waitingRoom foreign key link to HltVirtualWaitingRoom."
+        }
+      ]
+    },
+    {
+      "name": "HltTelehealthConsentLog",
+      "title": "Telehealth Consent Log",
+      "description": "**Append-Only Legal Record:** Immutable once persisted; `ambientScribeConsented == true` is mandatory before generating any AI scribe transcript/draft.",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltTelehealthConsentLog",
+      "dataTableName": "HltTelehealthConsentLog",
+      "sqlTableName": "hlt_telehealth_consent_log",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Telehealth Consent Log, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "consentRef",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "consentedAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "consentMethod",
+          "type": "string",
+          "description": "Allowed values: DIGITAL_SIGNATURE, VERBAL_ATTESTED_EMERGENCY",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "DIGITAL_SIGNATURE",
+            "VERBAL_ATTESTED_EMERGENCY"
+          ],
+          "options": [
+            "DIGITAL_SIGNATURE",
+            "VERBAL_ATTESTED_EMERGENCY"
+          ]
+        },
+        {
+          "name": "verifiedPatientStateCode",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "e911StreetAddress",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "e911CallbackPhone",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "providerLicenseNumberVerified",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "mediaSnapshotDualConsent",
+          "type": "boolean",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        },
+        {
+          "name": "ambientScribeConsented",
+          "type": "boolean",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Lifecycle or record status.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": [
+        {
+          "name": "patient",
+          "type": "belongsTo",
+          "sourceModel": "HltTelehealthConsentLog",
+          "sourceField": "patientId",
+          "targetModel": "HltPatient",
+          "targetField": "id",
+          "throughModel": null,
+          "description": "HltTelehealthConsentLog patient foreign key link to HltPatient."
+        }
+      ]
+    },
+    {
+      "name": "HltAsyncEVisitConsult",
+      "title": "Async EVisit Consult",
+      "description": "If `hasRedFlagSymptoms == true`, status immediately transitions to `RED_FLAG_ESCALATED` and generates an urgent triage Home `WorkItem`; `RESPONDED_CLOSED` requires licensed clinician role.",
+      "domainName": "Rapider Healthcare Suite",
+      "domainKey": "HLT",
+      "datatableName": "HltAsyncEVisitConsult",
+      "dataTableName": "HltAsyncEVisitConsult",
+      "sqlTableName": "hlt_async_e_visit_consult",
+      "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
+      "titleFieldTemplate": "{{ id }}",
+      "scope": {
+        "where": {}
+      },
+      "aiAgentConfig": {
+        "vectorSearchFields": [
+          "id"
+        ],
+        "planning": {
+          "availableOperations": [
+            "create",
+            "update",
+            "read",
+            "delete"
+          ]
+        },
+        "entityItemCreate": {
+          "requiredFields": [
+            "id"
+          ],
+          "immutableFields": [
+            "isDeleted"
+          ],
+          "requiredRelations": [],
+          "autoGenerateFields": [
+            "id"
+          ],
+          "additionalPrompt": "When creating Async EVisit Consult, ensure required attributes are populated.",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": ""
+        },
+        "entityItemUpdate": {
+          "immutableFields": [
+            "id"
+          ],
+          "autoGenerateFields": [],
+          "additionalPrompt": "",
+          "requireUserConfirmation": false,
+          "customValidationPrompt": "",
+          "restrictedStates": []
+        },
+        "entityRead": {
+          "defaultPageSize": 20,
+          "defaultContextLimit": 30,
+          "hiddenFields": [
+            "isDeleted"
+          ],
+          "maskedFields": [],
+          "additionalPrompt": ""
+        },
+        "entityItemDelete": {
+          "requireCaptchaConfirmation": true,
+          "cascadingRelations": [],
+          "restrictedStates": []
+        }
+      },
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Primary key UUID.",
+          "isPrimaryKey": true,
+          "isRequired": true,
+          "isHidden": false,
+          "isArray": false,
+          "defaultFn": "uuidv4"
+        },
+        {
+          "name": "consultRef",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "consultKind",
+          "type": "string",
+          "description": "Allowed values: PATIENT_STORE_FORWARD_EVISIT, PROVIDER_TO_PROVIDER_ECONSULT",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "PATIENT_STORE_FORWARD_EVISIT",
+            "PROVIDER_TO_PROVIDER_ECONSULT"
+          ],
+          "options": [
+            "PATIENT_STORE_FORWARD_EVISIT",
+            "PROVIDER_TO_PROVIDER_ECONSULT"
+          ]
+        },
+        {
+          "name": "chiefQuestion",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "structuredIntakeJson",
+          "type": "object",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "hasRedFlagSymptoms",
+          "type": "boolean",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        },
+        {
+          "name": "clinicalResponsePlan",
+          "type": "string",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "specialistReviewMinutes",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "slaDueAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "respondedAt",
+          "type": "datetime",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "Allowed values: SUBMITTED, RED_FLAG_ESCALATED, IN_CLINICIAN_REVIEW, RESPONDED_CLOSED, CONVERTED_TO_LIVE_VISIT",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "enumValues": [
+            "SUBMITTED",
+            "RED_FLAG_ESCALATED",
+            "IN_CLINICIAN_REVIEW",
+            "RESPONDED_CLOSED",
+            "CONVERTED_TO_LIVE_VISIT"
+          ],
+          "options": [
+            "SUBMITTED",
+            "RED_FLAG_ESCALATED",
+            "IN_CLINICIAN_REVIEW",
+            "RESPONDED_CLOSED",
+            "CONVERTED_TO_LIVE_VISIT"
+          ]
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "description": "",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false
+        },
+        {
+          "name": "isDeleted",
+          "type": "boolean",
+          "description": "Soft deletion flag.",
+          "isRequired": false,
+          "isHidden": false,
+          "isArray": false,
+          "default": false
+        }
+      ],
+      "relations": [
+        {
+          "name": "patient",
+          "type": "belongsTo",
+          "sourceModel": "HltAsyncEVisitConsult",
+          "sourceField": "patientId",
+          "targetModel": "HltPatient",
+          "targetField": "id",
+          "throughModel": null,
+          "description": "HltAsyncEVisitConsult patient foreign key link to HltPatient."
+        }
+      ]
+    }
+  ],
   "variables": [],
   "tools": [],
   "workflows": [],
