@@ -1,0 +1,3607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teleconsent &amp; Licensure Audit — Rapider Telemedicine &amp; Virtual Care</title>
+  <script src="https://kit.fontawesome.com/5b23df26dc.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5743ce;
+      --primary-soft: #f3f0ff;
+      --primary-border: #d9d1ff;
+      --hero-bg: #252840;
+      --hero-bg-elev: #313554;
+      --hero-ink: #ffffff;
+      --hero-muted: #c4c9e2;
+      --canvas: #f5f6fa;
+      --card: #ffffff;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d5dce8;
+
+      --crit: #b91c1c;
+      --crit-bg: #fef2f2;
+      --crit-border: #fecaca;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --info: #1d4ed8;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --neutral: #475569;
+      --neutral-bg: #f1f5f9;
+      --neutral-border: #cbd5e1;
+
+      --radius-card: 14px;
+      --radius-ctrl: 10px;
+      --radius-tag: 5px;
+      --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ---- Outer 2-Column Host-Safe Shell ---- */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+      transition: grid-template-columns 0.2s ease;
+    }
+    .shell.sidebar-collapsed {
+      grid-template-columns: 68px minmax(0, 1fr) !important;
+    }
+
+    /* ---- Collapsible Left Sidebar ---- */
+    aside.sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 40;
+      transition: width 0.2s ease, padding 0.2s ease;
+    }
+    aside.sidebar.sidebar-collapsed {
+      width: 68px;
+      padding: 14px 8px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 4px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: 0;
+      padding: 4px;
+      margin: 0;
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+      border-radius: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .brand:hover { background: var(--canvas); }
+    .suite-icon-container {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+    .suite-expand-icon { display: none; font-size: 12px; }
+    .sidebar-collapsed .brand:hover .suite-icon { display: none; }
+    .sidebar-collapsed .brand:hover .suite-expand-icon { display: inline-block; }
+    .suite-title-wrap { display: flex; flex-direction: column; min-width: 0; }
+    .suite-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .suite-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sidebar-collapse-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 11px;
+    }
+    .sidebar-collapse-btn:hover { color: var(--ink); border-color: var(--border-strong); background: var(--canvas); }
+    .sidebar-collapsed .suite-title-wrap,
+    .sidebar-collapsed .sidebar-collapse-btn,
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .nav-group-title,
+    .sidebar-collapsed .sidebar-footer-card { display: none !important; }
+    .sidebar-collapsed .brand-row { justify-content: center; }
+    .sidebar-collapsed .brand { flex: 0; justify-content: center; }
+    .sidebar-collapsed .nav-link { justify-content: center; padding: 10px 0; }
+
+    .nav-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-group-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 6px 10px 4px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      color: #5b667d;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-link i { width: 16px; text-align: center; font-size: 13px; flex-shrink: 0; }
+    .nav-link:hover { background: var(--canvas); color: var(--ink); }
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-footer-card {
+      margin-top: auto;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sidebar-footer-card strong { color: var(--ink); font-size: 11.5px; display: flex; align-items: center; gap: 6px; }
+    .shade { display: none; }
+
+    /* ---- Main Canvas ---- */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+      display: block;
+    }
+    .page {
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 22px 26px 44px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ---- Editorial Header ---- */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .head-left { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .head-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.085em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    h1.page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 78ch;
+    }
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mobile-menu {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* ---- Buttons, Segmented & Semantic Tags ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--canvas); border-color: #c2cce0; }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .btn.sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; gap: 5px; }
+    .btn.xs { height: 26px; padding: 0 8px; font-size: 11.5px; border-radius: 6px; gap: 4px; }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #ffffff !important; }
+    .btn.primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); color: #ffffff !important; }
+    .btn.danger { background: var(--crit); border-color: var(--crit); color: #ffffff !important; }
+    .btn.danger:hover:not(:disabled) { background: #991b1b; border-color: #991b1b; color: #ffffff !important; }
+    .btn.soft-primary { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+    .btn.soft-primary:hover:not(:disabled) { background: #e8e2ff; }
+    .btn.soft-crit { background: var(--crit-bg); border-color: var(--crit-border); color: var(--crit); }
+    .btn.soft-crit:hover:not(:disabled) { background: #fee2e2; }
+    .btn.icon-only { width: 28px; height: 28px; padding: 0; border-radius: 7px; }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-ctrl);
+      padding: 3px;
+      gap: 2px;
+    }
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .segmented button:hover { color: var(--ink); }
+    .segmented button.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: var(--radius-tag);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tag-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .tag-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .tag-crit { background: var(--crit-bg); color: var(--crit); border-color: var(--crit-border); }
+    .tag-info { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
+    .tag-neutral { background: var(--neutral-bg); color: var(--neutral); border-color: var(--neutral-border); }
+    .tag-hero { background: rgba(255,255,255,0.12); color: #ffffff; border-color: rgba(255,255,255,0.2); }
+
+    /* ---- Band 1: 4-Tile Compliance Pulse Strip ---- */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      font-family: inherit;
+      color: var(--ink);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: transparent;
+    }
+    .kpi-card.accent-primary::before { background: var(--primary); }
+    .kpi-card.accent-crit::before { background: var(--crit); }
+    .kpi-card.accent-info::before { background: var(--info); }
+    .kpi-card.accent-ok::before { background: var(--ok); }
+    button.kpi-card.clickable { cursor: pointer; }
+    button.kpi-card.clickable:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .kpi-card.active-filter { border-color: var(--primary); background: #faf9ff; }
+    .kpi-card.crit-pulse { border-color: var(--crit-border); background: #fffafa; }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .kpi-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .kpi-val {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+    .kpi-val.primary-text { color: var(--primary); }
+    .kpi-val.crit-text { color: var(--crit); }
+    .kpi-val.info-text { color: var(--info); }
+    .kpi-val.ok-text { color: var(--ok); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); }
+
+    .gauge-card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .gauge-meta { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .gauge-svg-wrap {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      flex-shrink: 0;
+    }
+    .gauge-svg-wrap svg {
+      width: 66px;
+      height: 66px;
+      transform: rotate(-90deg);
+      display: block;
+    }
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ok);
+    }
+    .mini-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: flex-start;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-link-btn:hover { background: #d1fae5; }
+
+    /* ---- Band 2: Multi-State Licensure Coverage Strip ---- */
+    .coverage-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .coverage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .coverage-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .coverage-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .coverage-title i { color: var(--primary); }
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .state-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fafbfe;
+      color: var(--ink);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+    }
+    .state-tile:hover { border-color: var(--primary-border); background: var(--primary-soft); transform: translateY(-1px); }
+    .state-tile.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .state-tile.has-block {
+      border-color: var(--crit-border);
+      background: var(--crit-bg);
+    }
+    .state-tile.has-block.active {
+      border-color: var(--crit);
+      box-shadow: inset 0 0 0 1px var(--crit);
+    }
+    .state-tile-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .state-code {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+    .state-tile.has-block .state-code { color: var(--crit); }
+    .state-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+    .state-dot.single { background: var(--warn); }
+    .state-dot.blocked { background: var(--crit); }
+    .state-meta {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+    .state-logs-chip {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--neutral);
+      white-space: nowrap;
+    }
+    .state-tile.has-block .state-logs-chip {
+      background: var(--crit);
+      border-color: var(--crit);
+      color: #ffffff;
+    }
+
+    /* ---- Active Cross-State Block Escalation Banner ---- */
+    .block-banner {
+      background: var(--crit-bg);
+      border: 1px solid var(--crit-border);
+      border-left: 4px solid var(--crit);
+      border-radius: var(--radius-card);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .block-banner-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .block-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: #fee2e2;
+      color: var(--crit);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .block-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .block-copy strong {
+      font-size: 13.5px;
+      color: #7f1d1d;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .block-copy span {
+      font-size: 12.5px;
+      color: #991b1b;
+    }
+    .block-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* ---- Toolbar & Active Filter Tags Bar ---- */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+    .toolbar-panel {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .status-tabs {
+      display: inline-flex;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .status-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .status-tab:hover { color: var(--ink); }
+    .status-tab.active {
+      background: var(--card);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+    .tab-count {
+      font-size: 10.5px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: var(--neutral-bg);
+      color: var(--neutral);
+    }
+    .status-tab.active .tab-count {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .status-tab.crit-tab.active { color: var(--crit); }
+    .status-tab.crit-tab.active .tab-count { background: var(--crit-bg); color: var(--crit); }
+
+    .filter-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      min-width: 240px;
+      flex: 1 1 260px;
+      max-width: 360px;
+    }
+    .search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .search-box i { color: var(--muted); font-size: 12.5px; flex-shrink: 0; }
+    .search-box input {
+      border: 0;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .filter-select {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .filter-select:focus { outline: none; border-color: var(--primary); }
+
+    .active-tags-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: #f8f9fc;
+      border: 1px solid var(--border);
+    }
+    .active-tags-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .filter-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      line-height: 1;
+    }
+    .filter-chip button:hover { color: var(--crit); }
+    .clear-all-link {
+      margin-left: auto;
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 4px;
+    }
+    .clear-all-link:hover { text-decoration: underline; }
+
+    /* ---- Immutable Compliance Audit Table ---- */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1100px;
+      font-size: 12.5px;
+    }
+    table.audit-table thead th {
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: #fafbfe;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.audit-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s ease;
+    }
+    table.audit-table tbody tr:last-child { border-bottom: 0; }
+    table.audit-table tbody tr:hover { background: #f9faff; }
+    table.audit-table tbody tr.row-blocked { background: #fff9f9; }
+    table.audit-table tbody tr.row-blocked:hover { background: #fef2f2; }
+    table.audit-table td {
+      padding: 13px 14px;
+      vertical-align: top;
+      color: var(--ink);
+    }
+
+    .primary-id-link {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .primary-id-link:hover { text-decoration: underline; }
+    .cell-stack { display: flex; flex-direction: column; gap: 3px; }
+    .cell-sub { font-size: 11.5px; color: var(--muted); }
+    .xref-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--info);
+      text-decoration: none;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      align-self: flex-start;
+    }
+    .xref-link:hover { background: #dbeafe; }
+    .xref-link.async { color: var(--primary); background: var(--primary-soft); border-color: var(--primary-border); }
+    .state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+    .state-badge.blocked { background: var(--crit-bg); color: var(--crit); border-color: var(--crit-border); }
+    .license-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .license-code.mismatch { color: var(--crit); }
+    .e911-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .e911-addr { font-size: 12px; color: var(--ink); max-width: 240px; line-height: 1.35; }
+    .copy-e911-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 10.5px;
+    }
+    .copy-e911-btn:hover { color: var(--primary); border-color: var(--primary-border); background: var(--primary-soft); }
+    .tag-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .immutable-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--neutral);
+    }
+
+    .table-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      background: #fafbfe;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    /* ---- Empty State ---- */
+    .empty-state {
+      padding: 46px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .empty-state h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+    .empty-state p { margin: 0; font-size: 13px; color: var(--muted); max-width: 46ch; }
+
+    /* ---- Band 3B: Licensure Matrix & Guardrail Simulator View ---- */
+    .matrix-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .sim-card {
+      background: var(--hero-bg);
+      color: var(--hero-ink);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sim-card h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sim-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--hero-muted); }
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .sim-field { display: flex; flex-direction: column; gap: 5px; }
+    .sim-field label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--hero-muted);
+    }
+    .sim-field select {
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: var(--hero-bg-elev);
+      color: #ffffff;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .sim-toggles {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .sim-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      background: var(--hero-bg-elev);
+      border: 1px solid rgba(255,255,255,0.14);
+      font-size: 12.5px;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .sim-toggle input { accent-color: #8b7bf3; width: 15px; height: 15px; cursor: pointer; }
+    .sim-result {
+      border-radius: 12px;
+      padding: 15px 16px;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sim-result.pass { background: #ecfdf5; border-color: #a7f3d0; color: #064e3b; }
+    .sim-result.block { background: #fef2f2; border-color: #fecaca; color: #7f1d1d; }
+    .sim-result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sim-result-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .sim-result-body { font-size: 12.5px; line-height: 1.45; }
+    .sim-colleagues { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+    .colleague-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .colleague-pill:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    .matrix-summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .matrix-summary-card h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+    .coverage-bar-list { display: flex; flex-direction: column; gap: 9px; }
+    .coverage-bar-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 82px; gap: 10px; align-items: center; font-size: 12px; }
+    .coverage-bar-track { height: 9px; border-radius: 99px; background: var(--canvas); overflow: hidden; border: 1px solid var(--border); }
+    .coverage-bar-fill { height: 100%; border-radius: 99px; background: var(--primary); }
+    .coverage-bar-fill.warn { background: var(--warn); }
+    .coverage-bar-fill.ok { background: var(--ok); }
+
+    .provider-matrix-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .provider-matrix-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .provider-matrix-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.4fr) repeat(11, minmax(38px, 1fr));
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .mx-hdr {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .mx-hdr.left { text-align: left; padding-left: 8px; }
+    .mx-prov {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #fafbfe;
+      border: 1px solid var(--border);
+      min-width: 210px;
+    }
+    .mx-prov strong { font-size: 12.5px; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+    .mx-prov span { font-size: 11px; color: var(--muted); }
+    .mx-cell {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fafbfe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      font-size: 12px;
+      color: #cbd5e1;
+      cursor: default;
+    }
+    .mx-cell.licensed {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok);
+      cursor: pointer;
+    }
+    .mx-cell.licensed:hover { background: #d1fae5; }
+    .mx-cell.oncall {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .mx-cell.oncall:hover { background: #e8e2ff; }
+    .mx-cell.conflict {
+      background: var(--crit-bg);
+      border-color: var(--crit-border);
+      color: var(--crit);
+      cursor: pointer;
+    }
+    .matrix-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      vertical-align: -1px;
+      margin-right: 4px;
+      border: 1px solid transparent;
+    }
+
+    /* ---- Native HTML <dialog> Modals ---- */
+    dialog.modal {
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 0;
+      width: min(680px, calc(100vw - 28px));
+      max-height: calc(100vh - 36px);
+      overflow: hidden;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 24px 60px rgba(23, 33, 55, 0.22);
+    }
+    dialog.modal.wide { width: min(760px, calc(100vw - 28px)); }
+    dialog.modal::backdrop { background: rgba(23, 33, 55, 0.48); backdrop-filter: blur(2px); }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fafbfe;
+    }
+    .modal-head h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+    .modal-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { color: var(--ink); background: var(--canvas); }
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      max-height: calc(100vh - 190px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-foot {
+      padding: 13px 20px;
+      border-top: 1px solid var(--border);
+      background: #fafbfe;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ---- Legal Attestation .paper Sheet ---- */
+    .paper {
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .paper-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .paper-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+    .paper-field { display: flex; flex-direction: column; gap: 2px; }
+    .paper-field .lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .paper-field .val { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .paper-box {
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .paper-box.crit { background: var(--crit-bg); border-color: var(--crit-border); color: #7f1d1d; }
+    .paper-box.ok { background: var(--ok-bg); border-color: var(--ok-border); color: #064e3b; }
+
+    /* ---- Forms ---- */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fafbfe;
+      cursor: pointer;
+    }
+    .check-card input { margin-top: 2px; accent-color: var(--primary); width: 15px; height: 15px; }
+    .check-card strong { display: block; font-size: 12.5px; color: var(--ink); }
+    .check-card span { display: block; font-size: 11.5px; color: var(--muted); }
+
+    /* ---- Transfer Candidate Cards ---- */
+    .transfer-list { display: flex; flex-direction: column; gap: 9px; }
+    .transfer-option {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fafbfe;
+    }
+    .transfer-option.recommended {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+    .transfer-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .transfer-meta strong { font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .transfer-meta span { font-size: 11.5px; color: var(--muted); }
+
+    /* ---- Copilot Thread ---- */
+    .prompt-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .prompt-pill {
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .prompt-pill:hover { background: #e8e2ff; }
+    .copilot-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .msg-bubble {
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .msg-bubble.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      max-width: 82%;
+    }
+    .msg-bubble.ai {
+      align-self: flex-start;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      width: 100%;
+    }
+    .msg-bubble.ai ul { margin: 6px 0 0; padding-left: 18px; }
+    .copilot-form {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+    .copilot-form input {
+      flex: 1;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      padding: 0 11px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    /* ---- Toasts ---- */
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 380px;
+    }
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(23, 33, 55, 0.25);
+    }
+    .toast.ok { background: #065f46; }
+    .toast.crit { background: #991b1b; }
+    .toast.warn { background: #92400e; }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 1320px) {
+      .state-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .matrix-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 1080px) {
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .shell { grid-template-columns: 1fr !important; }
+      aside.sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 248px !important;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+      }
+      aside.sidebar.open { transform: translateX(0); }
+      .shade.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(23, 33, 55, 0.45);
+        z-index: 35;
+      }
+      .mobile-menu { display: inline-flex; }
+      .page { padding: 16px 14px 36px; }
+      .kpi-strip { grid-template-columns: 1fr; }
+      .state-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .form-grid, .paper-grid, .sim-controls { grid-template-columns: 1fr; }
+      .filter-controls { justify-content: flex-start; }
+    }
+  </style>
+  <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="appShell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <!-- Collapsible Suite Left Sidebar (3 sections, >= 3 visible items each) -->
+    <aside class="sidebar" id="suiteSidebar" aria-label="Application navigation">
+      <div class="brand-row">
+        <button type="button" class="brand" data-action="expand-sidebar" title="Clearview Health · Telemedicine &amp; Virtual Care">
+          <span class="suite-icon-container" aria-hidden="true">
+            <i class="fas fa-heartbeat suite-icon"></i>
+            <i class="fas fa-chevron-right suite-expand-icon"></i>
+          </span>
+          <span class="suite-title-wrap">
+            <span class="suite-title">Telemedicine &amp; RPM</span>
+            <span class="suite-sub">Clearview Health · HLT</span>
+          </span>
+        </button>
+        <button type="button" class="sidebar-collapse-btn" data-action="collapse-sidebar" title="Collapse sidebar" aria-label="Collapse sidebar">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <nav class="nav-group" aria-label="Virtual Clinic">
+        <div class="nav-group-title">Virtual Clinic</div>
+        <a class="nav-link" href="#/virtual-command" data-route="virtual-command">
+          <i class="fas fa-wave-square"></i><span class="nav-label">Command Center</span>
+        </a>
+        <a class="nav-link" href="#/waiting-room-queue" data-route="waiting-room-queue">
+          <i class="fas fa-door-open"></i><span class="nav-label">Waiting Room Queue</span>
+        </a>
+        <a class="nav-link" href="#/telehealth-sessions" data-route="telehealth-sessions">
+          <i class="fas fa-video"></i><span class="nav-label">Telehealth Sessions</span>
+        </a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Remote Care and Async">
+        <div class="nav-group-title">Remote Care &amp; Async</div>
+        <a class="nav-link" href="#/async-evisits" data-route="async-evisits">
+          <i class="fas fa-inbox"></i><span class="nav-label">Async e-Visits</span>
+        </a>
+        <a class="nav-link" href="#/rpm-triage-alerts" data-route="rpm-triage-alerts">
+          <i class="fas fa-bell"></i><span class="nav-label">RPM Alert Queue</span>
+        </a>
+        <a class="nav-link" href="#/rpm-devices-cohorts" data-route="rpm-devices-cohorts">
+          <i class="fas fa-tachometer-alt"></i><span class="nav-label">RPM Devices &amp; Timers</span>
+        </a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Programs and Governance">
+        <div class="nav-group-title">Programs &amp; Governance</div>
+        <a class="nav-link" href="#/virtual-rooms-config" data-route="virtual-rooms-config">
+          <i class="fas fa-sliders-h"></i><span class="nav-label">Rooms &amp; Interpreters</span>
+        </a>
+        <a class="nav-link active" href="#/consent-licensure-log" data-route="consent-licensure-log">
+          <i class="fas fa-shield-alt"></i><span class="nav-label">Consent &amp; Licensure</span>
+        </a>
+        <a class="nav-link" href="#/virtual-care-analytics" data-route="virtual-care-analytics">
+          <i class="fas fa-chart-line"></i><span class="nav-label">Telehealth Analytics</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer-card">
+        <strong><i class="fas fa-lock" style="color:var(--ok)"></i> Zero-Recording Default</strong>
+        <span>Append-only legal register. Raw WebRTC media persistence is disabled across all rooms.</span>
+        <span class="tabular" id="dataModeLabel" style="color:var(--primary);font-weight:600">Initializing audit ledger…</span>
+      </div>
+    </aside>
+
+    <div class="shade" id="mobileShade" data-action="close-menu"></div>
+
+    <!-- Main Workspace -->
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <div class="head-title-row">
+              <button type="button" class="mobile-menu" data-action="menu" aria-label="Open navigation">
+                <i class="fas fa-bars"></i>
+              </button>
+              <span class="eyebrow">Clearview Health Network · Programs &amp; Governance</span>
+              <span class="tag tag-neutral"><i class="fas fa-lock"></i> Append-Only Legal Register</span>
+              <span class="tag tag-ok"><i class="fas fa-video-slash"></i> Zero-Recording Enforced</span>
+            </div>
+            <h1 class="page-title">Teleconsent &amp; Licensure Audit</h1>
+            <p class="subtitle">Immutable legal ledger of signed and verbal telehealth consents, cross-state clinician licensure checks, verified E911 dispatch addresses, and AI scribe / dual-snapshot privacy attestations.</p>
+          </div>
+          <div class="head-actions">
+            <div class="segmented" role="group" aria-label="Audit workspace view">
+              <button type="button" class="active" id="btnViewLedger" data-view="ledger">
+                <i class="fas fa-file-shield"></i><span>Audit Ledger</span>
+              </button>
+              <button type="button" id="btnViewMatrix" data-view="matrix">
+                <i class="fas fa-map-marked-alt"></i><span>Licensure Matrix &amp; Guardrail</span>
+              </button>
+            </div>
+            <button type="button" class="btn" id="btnExportCsv">
+              <i class="fas fa-file-csv" style="color:var(--muted)"></i><span>Export Audit CSV</span>
+            </button>
+            <button type="button" class="btn" id="btnOpenCopilot" data-action="ai">
+              <i class="fas fa-wand-magic-sparkles" style="color:var(--primary)"></i><span>Ask Copilot</span>
+            </button>
+            <button type="button" class="btn primary" id="btnRecordConsent" style="color: #ffffff !important;">
+              <i class="fas fa-file-signature"></i><span>Record Teleconsent</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Band 1: 4-Tile Compliance Integrity & Privacy Pulse Strip -->
+        <section class="kpi-strip" aria-label="Compliance and licensure summary metrics">
+          <button type="button" class="kpi-card clickable accent-primary" id="kpiCardTotal" title="Reset filters and show all consent logs">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Immutable Consents</span>
+              <span class="tag tag-primary"><i class="fas fa-lock"></i> Append-Only</span>
+            </div>
+            <div class="kpi-val-row">
+              <span class="kpi-val primary-text tabular" id="kpiTotalCount">0</span>
+              <span class="tag tag-neutral tabular" id="kpiMethodSplit">0 Digital · 0 Verbal</span>
+            </div>
+            <div class="kpi-sub">Signed legal attestations across virtual &amp; async care</div>
+          </button>
+
+          <button type="button" class="kpi-card clickable accent-crit" id="kpiCardBlocked" title="Filter to cross-state licensure mismatches">
+            <div class="kpi-top">
+              <span class="kpi-label">Cross-State Licensure Blocks</span>
+              <span class="tag tag-crit"><i class="fas fa-ban"></i> 422 Gate</span>
+            </div>
+            <div class="kpi-val-row">
+              <span class="kpi-val crit-text tabular" id="kpiBlockedCount">0</span>
+              <span class="tag tag-crit tabular" id="kpiBlockedRef">No Blocks</span>
+            </div>
+            <div class="kpi-sub" id="kpiBlockedSub">0 of 0 verified · 0 warm transfers queued</div>
+          </button>
+
+          <button type="button" class="kpi-card clickable accent-info" id="kpiCardScribe" title="Filter to records allowing ambient AI scribe">
+            <div class="kpi-top">
+              <span class="kpi-label">AI Scribe Consent (TELE-022)</span>
+              <span class="tag tag-info"><i class="fas fa-microphone-alt"></i> Gated</span>
+            </div>
+            <div class="kpi-val-row">
+              <span class="kpi-val info-text tabular" id="kpiScribeRatio">0 / 0</span>
+              <span class="tag tag-warn tabular" id="kpiScribeBlocked">0 Blocked</span>
+            </div>
+            <div class="kpi-sub">Ambient SOAP/DAP drafting strictly consent-gated</div>
+          </button>
+
+          <div class="kpi-card accent-ok gauge-card">
+            <div class="gauge-meta">
+              <span class="kpi-label">Zero-Recording &amp; Dual-Snapshot</span>
+              <div class="kpi-val-row">
+                <span class="kpi-val ok-text tabular" id="kpiZeroRecVal">100%</span>
+              </div>
+              <div class="kpi-sub tabular" id="kpiSnapshotSub">0 / 0 dual-snapshot · AES-256 DriveFile</div>
+              <button type="button" class="mini-link-btn" id="btnFilterDualSnapshot" title="Filter to records with dual-consent clinical photo approval">
+                <i class="fas fa-camera"></i><span>Dual-Snapshot Approved</span>
+              </button>
+            </div>
+            <div class="gauge-svg-wrap" role="img" aria-label="Zero-recording compliance rate gauge">
+              <svg viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#e9ecf3" stroke-width="7"></circle>
+                <circle id="zeroRecGaugeArc" cx="32" cy="32" r="26" fill="none" stroke="#047857" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="0"></circle>
+              </svg>
+              <span class="gauge-center tabular" id="zeroRecGaugePct">100%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Band 2: Active 50-State Licensure Coverage Strip -->
+        <section class="coverage-card" aria-label="Active state licensure coverage strip">
+          <div class="coverage-head">
+            <div class="coverage-title-wrap">
+              <h2 class="coverage-title"><i class="fas fa-shield-alt"></i> Active Licensure Coverage Strip</h2>
+              <span class="tag tag-ok tabular" id="coverageSummaryTag">11 Active Jurisdictions · 6 Clinicians</span>
+              <span class="tag tag-warn"><i class="fas fa-exclamation-circle"></i> Single-Clinician States Marked Amber</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn sm soft-primary" id="btnOpenGuardrail">
+                <i class="fas fa-flask"></i><span>Test Licensure Rule</span>
+              </button>
+            </div>
+          </div>
+          <div class="state-grid" id="stateCoverageGrid"></div>
+        </section>
+
+        <!-- Dynamic Active Cross-State Block Escalation Banner -->
+        <section class="block-banner hidden" id="licenseBlockBanner" role="alert"></section>
+
+        <!-- Band 3A: Immutable Compliance Audit Ledger View -->
+        <section class="panel" id="ledgerView" aria-label="Immutable teleconsent audit ledger">
+          <div class="toolbar-panel">
+            <div class="toolbar-top">
+              <div class="status-tabs" role="tablist" aria-label="Consent status segments">
+                <button type="button" class="status-tab active" data-status-tab="ALL" role="tab" aria-selected="true">
+                  All Consents <span class="tab-count tabular" id="tabCountAll">0</span>
+                </button>
+                <button type="button" class="status-tab" data-status-tab="VERIFIED" role="tab" aria-selected="false">
+                  Verified <span class="tab-count tabular" id="tabCountVerified">0</span>
+                </button>
+                <button type="button" class="status-tab crit-tab" data-status-tab="FLAGGED_LICENSE_BLOCK" role="tab" aria-selected="false">
+                  License Block <span class="tab-count tabular" id="tabCountBlocked">0</span>
+                </button>
+              </div>
+
+              <div class="filter-controls">
+                <div class="search-box">
+                  <i class="fas fa-search" aria-hidden="true"></i>
+                  <input type="search" id="searchInput" placeholder="Search TCL ref, patient, MRN, license #, E911…" aria-label="Search teleconsent audit logs">
+                </div>
+                <select class="filter-select" id="filterState" aria-label="Filter by verified patient state">
+                  <option value="ALL">All States</option>
+                </select>
+                <select class="filter-select" id="filterMethod" aria-label="Filter by consent method">
+                  <option value="ALL">All Methods</option>
+                  <option value="DIGITAL_SIGNATURE">Digital Signature</option>
+                  <option value="VERBAL_ATTESTED_EMERGENCY">Verbal Emergency</option>
+                </select>
+                <select class="filter-select" id="filterCompliance" aria-label="Filter by privacy consent flags">
+                  <option value="ALL">All Privacy Flags</option>
+                  <option value="SCRIBE_GRANTED">AI Scribe Granted</option>
+                  <option value="SCRIBE_DECLINED">AI Scribe Declined / N/A</option>
+                  <option value="SNAPSHOT_APPROVED">Dual-Snapshot Approved</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="active-tags-bar hidden" id="activeFilterTagsBar" aria-live="polite"></div>
+          </div>
+
+          <div class="table-wrap" id="auditTableWrap">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Consent Ref &amp; Timestamp</th>
+                  <th>Patient &amp; Verified State</th>
+                  <th>Clinician &amp; License #</th>
+                  <th>Consent Method</th>
+                  <th>E911 Location &amp; Callback</th>
+                  <th>Scribe &amp; Snapshot</th>
+                  <th>Zero-Recording</th>
+                  <th>Audit Status</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="empty-state hidden" id="emptyState">
+            <div class="empty-icon"><i class="fas fa-shield-alt"></i></div>
+            <h3>No teleconsent logs match the selected state or compliance flag</h3>
+            <p>Adjust your search query, clear a state tile selection, or restore all immutable legal consent records.</p>
+            <button type="button" class="btn sm soft-primary" id="btnEmptyClearAll">
+              <i class="fas fa-times-circle"></i><span>Clear all filters</span>
+            </button>
+          </div>
+
+          <div class="table-foot">
+            <span class="tabular" id="tableFooterCount">Showing 0 of 0 immutable legal records</span>
+            <span><i class="fas fa-lock" style="margin-right:5px;color:var(--neutral)"></i>Edit and delete controls are permanently disabled on verified legal attestations (append-only governance).</span>
+          </div>
+        </section>
+
+        <!-- Band 3B: Licensure Matrix & Cross-State Guardrail Simulator View -->
+        <section id="matrixView" class="hidden" aria-label="Licensure matrix and guardrail simulator">
+          <div class="matrix-layout">
+            <!-- Interactive Guardrail Simulator -->
+            <div class="sim-card">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                  <span class="tag tag-hero"><i class="fas fa-shield-alt"></i> TELE-027 Guardrail Engine</span>
+                  <span class="tag tag-hero tabular">hlt.telehealth.session.start</span>
+                </div>
+                <h2><i class="fas fa-balance-scale"></i> Cross-State Licensure Guardrail Simulator</h2>
+                <p class="sim-sub">Evaluate deterministic 422 start-gates against live clinician credentials, patient physical location, consent status, and AI scribe permission.</p>
+              </div>
+
+              <div class="sim-controls">
+                <div class="sim-field">
+                  <label for="simStateSelect">Patient Physical State</label>
+                  <select id="simStateSelect"></select>
+                </div>
+                <div class="sim-field">
+                  <label for="simProviderSelect">Assigned Clinician</label>
+                  <select id="simProviderSelect"></select>
+                </div>
+              </div>
+
+              <div class="sim-toggles">
+                <label class="sim-toggle">
+                  <input type="checkbox" id="simConsentSigned" checked>
+                  <span>Teleconsent &amp; E911 Signed</span>
+                </label>
+                <label class="sim-toggle">
+                  <input type="checkbox" id="simScribeConsent" checked>
+                  <span>Ambient AI Scribe Consented</span>
+                </label>
+              </div>
+
+              <div class="sim-result pass" id="simResultBox"></div>
+            </div>
+
+            <!-- Coverage Depth Summary Card -->
+            <div class="matrix-summary-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <h3><i class="fas fa-layer-group" style="color:var(--primary);margin-right:6px"></i> Jurisdiction Depth</h3>
+                <span class="tag tag-neutral tabular" id="matrixDepthTag">11 States</span>
+              </div>
+              <p style="margin:0;font-size:12.5px;color:var(--muted)">Licensed clinicians per state across Clearview Health Network. Amber states carry single-provider coverage risk if that clinician is off-call.</p>
+              <div class="coverage-bar-list" id="jurisdictionBars"></div>
+            </div>
+          </div>
+
+          <!-- Provider x State Matrix Grid (CSS Grid, non-table) -->
+          <div class="provider-matrix-wrap" style="margin-top:16px">
+            <div class="provider-matrix-head">
+              <div>
+                <h3><i class="fas fa-user-md" style="color:var(--primary);margin-right:6px"></i> Clinician × State Credential Matrix</h3>
+                <span style="font-size:12px;color:var(--muted)">Click any active jurisdiction cell to jump to the Audit Ledger filtered to that state.</span>
+              </div>
+              <div class="matrix-legend">
+                <span><i class="legend-dot" style="background:var(--primary-soft);border-color:var(--primary-border)"></i> On-Call Licensed</span>
+                <span><i class="legend-dot" style="background:var(--ok-bg);border-color:var(--ok-border)"></i> Active (Off-Call)</span>
+                <span><i class="legend-dot" style="background:var(--crit-bg);border-color:var(--crit-border)"></i> Active Block Flag</span>
+              </div>
+            </div>
+            <div class="matrix-grid" id="providerMatrixGrid"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal 1: Read-Only Legal Attestation Sheet -->
+  <dialog class="modal wide" id="attestationDialog" aria-labelledby="attestationTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="attestationTitle"><i class="fas fa-file-contract" style="color:var(--primary)"></i> Legal Teleconsent Attestation</h2>
+        <p id="attestationSubtitle">Append-only immutable evidentiary record · Editing and deletion disabled</p>
+      </div>
+      <button type="button" class="modal-close" data-close-dialog="attestationDialog" aria-label="Close attestation modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body" id="attestationBody"></div>
+    <div class="modal-foot" id="attestationFoot"></div>
+  </dialog>
+
+  <!-- Modal 2: Record Append-Only Teleconsent -->
+  <dialog class="modal" id="recordConsentDialog" aria-labelledby="recordConsentTitle">
+    <form id="recordConsentForm" method="dialog">
+      <div class="modal-head">
+        <div>
+          <h2 id="recordConsentTitle"><i class="fas fa-file-signature" style="color:var(--primary)"></i> Record Append-Only Teleconsent</h2>
+          <p>Executes <code>hlt.telehealth.consent.record</code> with immediate physical-state licensure verification.</p>
+        </div>
+        <button type="button" class="modal-close" data-close-dialog="recordConsentDialog" aria-label="Close record consent modal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="rcPatient">Patient (MRN)</label>
+            <select id="rcPatient" required></select>
+          </div>
+          <div class="form-field">
+            <label for="rcProvider">Attending Clinician</label>
+            <select id="rcProvider" required></select>
+          </div>
+          <div class="form-field">
+            <label for="rcState">Verified Patient Physical State</label>
+            <select id="rcState" required></select>
+          </div>
+          <div class="form-field">
+            <label for="rcMethod">Consent Capture Method</label>
+            <select id="rcMethod" required>
+              <option value="DIGITAL_SIGNATURE">Digital Signature (Patient Portal / Lobby)</option>
+              <option value="VERBAL_ATTESTED_EMERGENCY">Verbal Attested Emergency (Clinician Signed)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="rcSession">Linked Session (Optional)</label>
+            <select id="rcSession"></select>
+          </div>
+          <div class="form-field">
+            <label for="rcPhone">E911 Callback Phone</label>
+            <input type="tel" id="rcPhone" placeholder="+15125550142" required>
+          </div>
+          <div class="form-field full">
+            <label for="rcAddress">Verified E911 Physical Street Address</label>
+            <input type="text" id="rcAddress" placeholder="Street address, Apt/Suite, City, ST ZIP" required>
+          </div>
+          <div class="form-field full">
+            <div class="paper-box" id="rcLicensePrecheck"></div>
+          </div>
+          <div class="form-field full" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+            <label class="check-card">
+              <input type="checkbox" id="rcScribe" checked>
+              <span>
+                <strong>Ambient AI Scribe Consent</strong>
+                <span>Required before generating SOAP/DAP drafts.</span>
+              </span>
+            </label>
+            <label class="check-card">
+              <input type="checkbox" id="rcSnapshot">
+              <span>
+                <strong>Dual-Consent Clinical Snapshot</strong>
+                <span>Allows AES-256 photo capture (video remains zero-rec).</span>
+              </span>
+            </label>
+          </div>
+          <div class="form-field full">
+            <label for="rcNotes">Attestation Summary</label>
+            <textarea id="rcNotes" rows="2" placeholder="Document language assistance, witness attestation, or emergency basis…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:11.5px;color:var(--muted)"><i class="fas fa-lock" style="margin-right:4px"></i>Persisted as immutable v1 record</span>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn" data-close-dialog="recordConsentDialog">Cancel</button>
+          <button type="submit" class="btn primary" id="rcSubmitBtn" style="color: #ffffff !important;">
+            <i class="fas fa-check-circle"></i><span>Seal &amp; Record Consent</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal 3: Cross-State Warm Transfer -->
+  <dialog class="modal" id="transferDialog" aria-labelledby="transferTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="transferTitle"><i class="fas fa-exchange-alt" style="color:var(--crit)"></i> Cross-State Warm Transfer</h2>
+        <p id="transferSubtitle">Reassign blocked session to a clinician licensed in the patient's physical state and append a verified consent attestation.</p>
+      </div>
+      <button type="button" class="modal-close" data-close-dialog="transferDialog" aria-label="Close warm transfer modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body" id="transferBody"></div>
+    <div class="modal-foot">
+      <span style="font-size:11.5px;color:var(--muted)"><i class="fas fa-lock" style="margin-right:4px"></i>Original mismatch record remains preserved in the immutable audit log.</span>
+      <button type="button" class="btn" data-close-dialog="transferDialog">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Modal 4: Virtual Care Compliance Copilot -->
+  <dialog class="modal" id="copilotDialog" aria-labelledby="copilotTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="copilotTitle"><i class="fas fa-wand-magic-sparkles" style="color:var(--primary)"></i> Compliance &amp; Licensure Copilot</h2>
+        <p>Read-only grounded audit Q&amp;A citing live <code>TCL-*</code>, <code>TS-*</code>, <code>AEV-*</code>, and <code>PROV-*</code> records.</p>
+      </div>
+      <button type="button" class="modal-close" data-close-dialog="copilotDialog" aria-label="Close copilot modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="prompt-pills">
+        <button type="button" class="prompt-pill" data-prompt="Show every session or consent record where the patient's physical state triggered a cross-state licensure block or lacked ambient scribe consent.">Blocked &amp; No-Scribe Audit</button>
+        <button type="button" class="prompt-pill" data-prompt="Audit zero-recording and dual-snapshot consent records.">Dual-Snapshot Audit</button>
+        <button type="button" class="prompt-pill" data-prompt="Verify E911 callback coverage for audio-only and emergency consents.">E911 Emergency Check</button>
+        <button type="button" class="prompt-pill" data-prompt="Which states have only 1 licensed clinician on-call?">Single-Clinician State Risk</button>
+      </div>
+      <div class="copilot-thread" id="copilotThread"></div>
+    </div>
+    <div class="modal-foot">
+      <form class="copilot-form" id="copilotForm">
+        <input type="text" id="copilotInput" placeholder="Ask about state blocks, E911 addresses, or scribe consent…" aria-label="Ask Compliance Copilot">
+        <button type="submit" class="btn primary" style="color: #ffffff !important;">
+          <i class="fas fa-paper-plane"></i><span>Ask</span>
+        </button>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- Sidebar Collapse/Expand Script (Capture-Phase window listener) -->
+  <script data-collapsible-sidebar>
+    (function () {
+      const STORAGE_KEY = 'rapider_sidebar_collapsed';
+      const shell = document.getElementById('appShell');
+      const sidebar = document.getElementById('suiteSidebar');
+      const shade = document.getElementById('mobileShade');
+
+      function setCollapsed(collapsed) {
+        if (!shell || !sidebar) return;
+        shell.classList.toggle('sidebar-collapsed', collapsed);
+        sidebar.classList.toggle('sidebar-collapsed', collapsed);
+        try { localStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0'); } catch (_) {}
+      }
+
+      function setMobileOpen(open) {
+        if (!sidebar || !shade) return;
+        sidebar.classList.toggle('open', open);
+        shade.classList.toggle('open', open);
+      }
+
+      try {
+        if (localStorage.getItem(STORAGE_KEY) === '1' && window.innerWidth > 768) {
+          setCollapsed(true);
+        }
+      } catch (_) {}
+
+      window.addEventListener('click', function (ev) {
+        const target = ev.target;
+        if (!target || typeof target.closest !== 'function') return;
+
+        if (target.closest('[data-action="collapse-sidebar"]')) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          setCollapsed(true);
+          return;
+        }
+        const expandBtn = target.closest('[data-action="expand-sidebar"]');
+        if (expandBtn) {
+          if (sidebar && sidebar.classList.contains('sidebar-collapsed')) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            setCollapsed(false);
+          } else if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            window.rapiderApi.navigate(['virtual-command']);
+          }
+          return;
+        }
+        if (target.closest('[data-action="menu"]')) {
+          ev.preventDefault();
+          setMobileOpen(true);
+          return;
+        }
+        if (target.closest('[data-action="close-menu"]')) {
+          ev.preventDefault();
+          setMobileOpen(false);
+        }
+      }, true);
+    })();
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---- Preview Fallback Dataset (aligned with sample-data.json, non-zero preview IDs) ---- */
+      const PREVIEW_PATIENTS = [
+        { id: 'prev-pat-884102', mrn: 'MRN-884102', legalFirstName: 'Robert', legalLastName: 'Vance', dateOfBirth: '1958-04-14', preferredLanguage: 'en', mobilePhone: '+15125550142' },
+        { id: 'prev-pat-884109', mrn: 'MRN-884109', legalFirstName: 'Elena', legalLastName: 'Morales', dateOfBirth: '1979-09-22', preferredLanguage: 'es', mobilePhone: '+12105550164' },
+        { id: 'prev-pat-884115', mrn: 'MRN-884115', legalFirstName: 'Noah', legalLastName: 'Whitaker', dateOfBirth: '2004-11-03', preferredLanguage: 'en', mobilePhone: '+14155550128' },
+        { id: 'prev-pat-884121', mrn: 'MRN-884121', legalFirstName: 'Evelyn', legalLastName: 'Carter', dateOfBirth: '1966-07-19', preferredLanguage: 'en', mobilePhone: '+18065550173' },
+        { id: 'prev-pat-884128', mrn: 'MRN-884128', legalFirstName: 'Marcus', legalLastName: 'Henderson', dateOfBirth: '1972-02-08', preferredLanguage: 'en', mobilePhone: '+17135550151' },
+        { id: 'prev-pat-884134', mrn: 'MRN-884134', legalFirstName: 'Priya', legalLastName: 'Subramanian', dateOfBirth: '1991-06-30', preferredLanguage: 'en', mobilePhone: '+16505550182' },
+        { id: 'prev-pat-884140', mrn: 'MRN-884140', legalFirstName: 'Arthur', legalLastName: 'Kowalski', dateOfBirth: '1952-12-05', preferredLanguage: 'en', mobilePhone: '+13035550191' },
+        { id: 'prev-pat-884147', mrn: 'MRN-884147', legalFirstName: 'Sofia', legalLastName: 'Delgado', dateOfBirth: '1985-03-17', preferredLanguage: 'es', mobilePhone: '+13055550148' }
+      ];
+
+      const PREVIEW_PROVIDERS = [
+        { id: 'prev-prov-1001', code: 'PROV-1001', npiNumber: '1487293041', displayName: 'Dr. Maya Patel', credentialSuffix: 'MD', specialty: 'Internal Medicine', licensedStates: ['TX', 'CA', 'FL', 'CO'], expiresAt: '2028-06-30', isOnCallActive: true, requiresSupervisingCosign: false, onCallPhone: '+15125550201', status: 'ACTIVE' },
+        { id: 'prev-prov-1002', code: 'PROV-1002', npiNumber: '1629485103', displayName: 'Dr. David Alvarez', credentialSuffix: 'MD, FACC', specialty: 'Cardiology & CHF RPM', licensedStates: ['CO', 'TX', 'AZ', 'NM'], expiresAt: '2028-03-31', isOnCallActive: true, requiresSupervisingCosign: false, onCallPhone: '+13035550202', status: 'ACTIVE' },
+        { id: 'prev-prov-1003', code: 'PROV-1003', npiNumber: '1750384296', displayName: 'Dr. Hannah Brooks', credentialSuffix: 'PsyD', specialty: 'Behavioral Health', licensedStates: ['CA', 'NV'], expiresAt: '2027-12-31', isOnCallActive: false, requiresSupervisingCosign: false, onCallPhone: '+14155550203', status: 'ACTIVE' },
+        { id: 'prev-prov-1004', code: 'PROV-1004', npiNumber: '1839472615', displayName: 'Dr. Samuel Osei', credentialSuffix: 'MD, FAAD', specialty: 'Dermatology', licensedStates: ['TX', 'CA', 'NY', 'WA'], expiresAt: '2028-08-31', isOnCallActive: true, requiresSupervisingCosign: false, onCallPhone: '+17135550204', status: 'ACTIVE' },
+        { id: 'prev-prov-1005', code: 'PROV-1005', npiNumber: '1948573620', displayName: 'Dr. Rachel Kim', credentialSuffix: 'MD, FCCP', specialty: 'Pulmonology & Urgent Care', licensedStates: ['TX', 'NY', 'NJ', 'PA', 'CO'], expiresAt: '2028-09-30', isOnCallActive: true, requiresSupervisingCosign: false, onCallPhone: '+15125550205', status: 'ACTIVE' },
+        { id: 'prev-prov-1006', code: 'PROV-1006', npiNumber: '1398475612', displayName: 'Claire Bennett', credentialSuffix: 'RN, BSN, CCM', specialty: 'RPM Care Management', licensedStates: ['TX', 'CO', 'CA'], expiresAt: '2027-10-31', isOnCallActive: true, requiresSupervisingCosign: true, onCallPhone: '+15125550206', status: 'ACTIVE' }
+      ];
+
+      const PREVIEW_SESSIONS = [
+        { id: 'prev-ts-201', sessionRef: 'TS-2026-201', patientId: 'prev-pat-884115', providerId: 'prev-prov-1003', patientPhysicalStateCode: 'CO', sessionMode: 'HD_VIDEO', status: 'PRE_CHECK', billingModifier: 'MOD_95_VIDEO', interactiveMinutes: 0 },
+        { id: 'prev-ts-202', sessionRef: 'TS-2026-202', patientId: 'prev-pat-884134', providerId: 'prev-prov-1001', patientPhysicalStateCode: 'CA', sessionMode: 'HD_VIDEO', status: 'IN_LOBBY', billingModifier: 'MOD_95_VIDEO', interactiveMinutes: 0 },
+        { id: 'prev-ts-203', sessionRef: 'TS-2026-203', patientId: 'prev-pat-884140', providerId: 'prev-prov-1005', patientPhysicalStateCode: 'CO', sessionMode: 'HD_VIDEO', status: 'MA_ROOMING', billingModifier: 'MOD_95_VIDEO', interactiveMinutes: 0 },
+        { id: 'prev-ts-204', sessionRef: 'TS-2026-204', patientId: 'prev-pat-884102', providerId: 'prev-prov-1002', patientPhysicalStateCode: 'TX', sessionMode: 'HD_VIDEO', status: 'READY_FOR_MD', billingModifier: 'MOD_95_VIDEO', interactiveMinutes: 12 },
+        { id: 'prev-ts-205', sessionRef: 'TS-2026-205', patientId: 'prev-pat-884109', providerId: 'prev-prov-1001', patientPhysicalStateCode: 'TX', sessionMode: 'HD_VIDEO', status: 'IN_SESSION', billingModifier: 'MOD_95_VIDEO', interactiveMinutes: 19.5 },
+        { id: 'prev-ts-206', sessionRef: 'TS-2026-206', patientId: 'prev-pat-884121', providerId: 'prev-prov-1003', patientPhysicalStateCode: 'TX', sessionMode: 'AUDIO_ONLY_FALLBACK', status: 'COMPLETED', billingModifier: 'MOD_FQ_BEHAVIORAL_AUDIO', interactiveMinutes: 42 },
+        { id: 'prev-ts-207', sessionRef: 'TS-2026-207', patientId: 'prev-pat-884140', providerId: 'prev-prov-1006', patientPhysicalStateCode: 'CO', sessionMode: 'GROUP_VIDEO', status: 'SCHEDULED_LINK_READY', billingModifier: 'MOD_95_VIDEO', interactiveMinutes: 0 },
+        { id: 'prev-ts-208', sessionRef: 'TS-2026-208', patientId: 'prev-pat-884128', providerId: 'prev-prov-1001', patientPhysicalStateCode: 'TX', sessionMode: 'AUDIO_ONLY_FALLBACK', status: 'NO_SHOW_DROPPED', billingModifier: 'MOD_93_AUDIO_ONLY', interactiveMinutes: 0 }
+      ];
+
+      const PREVIEW_ASYNC = [
+        { id: 'prev-aev-401', consultRef: 'AEV-2026-401', patientId: 'prev-pat-884147', consultKind: 'PATIENT_STORE_FORWARD_EVISIT', status: 'RED_FLAG_ESCALATED' },
+        { id: 'prev-aev-402', consultRef: 'AEV-2026-402', patientId: 'prev-pat-884128', consultKind: 'PROVIDER_TO_PROVIDER_ECONSULT', status: 'RESPONDED_CLOSED' },
+        { id: 'prev-aev-403', consultRef: 'AEV-2026-403', patientId: 'prev-pat-884109', consultKind: 'PATIENT_STORE_FORWARD_EVISIT', status: 'SUBMITTED' },
+        { id: 'prev-aev-404', consultRef: 'AEV-2026-404', patientId: 'prev-pat-884147', consultKind: 'PROVIDER_TO_PROVIDER_ECONSULT', status: 'IN_CLINICIAN_REVIEW' },
+        { id: 'prev-aev-405', consultRef: 'AEV-2026-405', patientId: 'prev-pat-884115', consultKind: 'PATIENT_STORE_FORWARD_EVISIT', status: 'SUBMITTED' },
+        { id: 'prev-aev-406', consultRef: 'AEV-2026-406', patientId: 'prev-pat-884140', consultKind: 'PROVIDER_TO_PROVIDER_ECONSULT', status: 'CONVERTED_TO_LIVE_VISIT' }
+      ];
+
+      const PREVIEW_CONSENTS = [
+        {
+          id: 'prev-tcl-301',
+          patientId: 'prev-pat-884109',
+          sessionId: 'prev-ts-205',
+          consentRef: 'TCL-2026-301',
+          consentedAt: '2026-12-30T14:18:00Z',
+          consentMethod: 'DIGITAL_SIGNATURE',
+          verifiedPatientStateCode: 'TX',
+          e911StreetAddress: '4820 Blanco Rd Apt 204, San Antonio, TX 78212',
+          e911CallbackPhone: '+12105550164',
+          providerLicenseNumberVerified: 'TX-MD-482910',
+          mediaSnapshotDualConsent: false,
+          ambientScribeConsented: true,
+          version: 1,
+          status: 'VERIFIED',
+          ownerName: 'Dr. Maya Patel, MD',
+          operationalSummary: 'Digital teleconsent signed in Spanish; E911 address verified; zero-recording enforced.',
+          crossSuiteRef: 'TS-2026-205 · MRN-884109'
+        },
+        {
+          id: 'prev-tcl-302',
+          patientId: 'prev-pat-884121',
+          sessionId: 'prev-ts-206',
+          consentRef: 'TCL-2026-302',
+          consentedAt: '2026-12-30T13:26:00Z',
+          consentMethod: 'DIGITAL_SIGNATURE',
+          verifiedPatientStateCode: 'TX',
+          e911StreetAddress: '1194 County Rd 410, Lubbock, TX 79423',
+          e911CallbackPhone: '+18065550173',
+          providerLicenseNumberVerified: 'CA-PSY-29481 (Interstate Reciprocity)',
+          mediaSnapshotDualConsent: false,
+          ambientScribeConsented: true,
+          version: 1,
+          status: 'VERIFIED',
+          ownerName: 'Dr. Hannah Brooks, PsyD',
+          operationalSummary: 'Digital consent with explicit E911 rural ranch callback line verified before audio fallback.',
+          crossSuiteRef: 'TS-2026-206 · MRN-884121'
+        },
+        {
+          id: 'prev-tcl-303',
+          patientId: 'prev-pat-884102',
+          sessionId: 'prev-ts-204',
+          consentRef: 'TCL-2026-303',
+          consentedAt: '2026-12-30T14:40:00Z',
+          consentMethod: 'VERBAL_ATTESTED_EMERGENCY',
+          verifiedPatientStateCode: 'TX',
+          e911StreetAddress: '705 Barton Springs Ln, Austin, TX 78704',
+          e911CallbackPhone: '+15125550142',
+          providerLicenseNumberVerified: 'TX-MD-559301',
+          mediaSnapshotDualConsent: false,
+          ambientScribeConsented: true,
+          version: 1,
+          status: 'VERIFIED',
+          ownerName: 'Dr. David Alvarez, MD',
+          operationalSummary: 'Urgent RPM escalation verbal teleconsent attested by Claire Bennett RN; E911 TX home confirmed.',
+          crossSuiteRef: 'TS-2026-204 · MRN-884102'
+        },
+        {
+          id: 'prev-tcl-304',
+          patientId: 'prev-pat-884134',
+          sessionId: 'prev-ts-202',
+          consentRef: 'TCL-2026-304',
+          consentedAt: '2026-12-30T14:35:00Z',
+          consentMethod: 'DIGITAL_SIGNATURE',
+          verifiedPatientStateCode: 'CA',
+          e911StreetAddress: '2340 El Camino Real #18, Palo Alto, CA 94306',
+          e911CallbackPhone: '+16505550182',
+          providerLicenseNumberVerified: 'CA-MD-712044',
+          mediaSnapshotDualConsent: true,
+          ambientScribeConsented: true,
+          version: 1,
+          status: 'VERIFIED',
+          ownerName: 'Dr. Maya Patel, MD',
+          operationalSummary: 'Includes dual consent for ankle edema clinical photo snapshot stored encrypted in DriveFile.',
+          crossSuiteRef: 'TS-2026-202 · MRN-884134'
+        },
+        {
+          id: 'prev-tcl-305',
+          patientId: 'prev-pat-884115',
+          sessionId: 'prev-ts-201',
+          consentRef: 'TCL-2026-305',
+          consentedAt: '2026-12-30T14:44:00Z',
+          consentMethod: 'DIGITAL_SIGNATURE',
+          verifiedPatientStateCode: 'CO',
+          e911StreetAddress: '1425 Baseline Rd Hall C, Boulder, CO 80302',
+          e911CallbackPhone: '+14155550128',
+          providerLicenseNumberVerified: 'LICENSE_MISMATCH_BLOCKED',
+          mediaSnapshotDualConsent: false,
+          ambientScribeConsented: false,
+          version: 1,
+          status: 'FLAGGED_LICENSE_BLOCK',
+          ownerName: 'Dr. Hannah Brooks, PsyD (CA/NV only)',
+          operationalSummary: 'Patient physically in CO while assigned Dr. Brooks holds CA/NV only. Warm transfer to Dr. Alvarez (CO) queued.',
+          crossSuiteRef: 'TS-2026-201 · MRN-884115'
+        },
+        {
+          id: 'prev-tcl-306',
+          patientId: 'prev-pat-884147',
+          sessionId: '',
+          asyncConsultId: 'prev-aev-401',
+          consentRef: 'TCL-2026-306',
+          consentedAt: '2026-12-30T11:12:00Z',
+          consentMethod: 'DIGITAL_SIGNATURE',
+          verifiedPatientStateCode: 'FL',
+          e911StreetAddress: '8901 Brickell Ave Suite 1102, Miami, FL 33131',
+          e911CallbackPhone: '+13055550148',
+          providerLicenseNumberVerified: 'FL-MD-904118',
+          mediaSnapshotDualConsent: true,
+          ambientScribeConsented: false,
+          version: 1,
+          status: 'VERIFIED',
+          ownerName: 'Dr. Maya Patel, MD',
+          operationalSummary: 'Store-and-forward consent covering encrypted photo upload; subsequently triggered red-flag escalation.',
+          crossSuiteRef: 'AEV-2026-401 · MRN-884147'
+        },
+        {
+          id: 'prev-tcl-307',
+          patientId: 'prev-pat-884140',
+          sessionId: 'prev-ts-207',
+          consentRef: 'TCL-2026-307',
+          consentedAt: '2026-12-30T12:15:00Z',
+          consentMethod: 'DIGITAL_SIGNATURE',
+          verifiedPatientStateCode: 'CO',
+          e911StreetAddress: '3120 Speer Blvd Unit 5B, Denver, CO 80211',
+          e911CallbackPhone: '+13035550191',
+          providerLicenseNumberVerified: 'CO-RN-218940',
+          mediaSnapshotDualConsent: false,
+          ambientScribeConsented: false,
+          version: 1,
+          status: 'VERIFIED',
+          ownerName: 'Claire Bennett, RN',
+          operationalSummary: 'Group therapy confidentiality & display-name masking acknowledgment signed; zero recording enabled.',
+          crossSuiteRef: 'TS-2026-207 · MRN-884140'
+        }
+      ];
+
+      const JURISDICTION_ORDER = ['TX', 'CA', 'CO', 'FL', 'NY', 'NJ', 'PA', 'NV', 'AZ', 'NM', 'WA'];
+      const EXTRA_TEST_STATES = ['WY', 'MT', 'OR'];
+
+      const state = {
+        mode: 'preview',
+        activeView: 'ledger',
+        consents: [],
+        providers: [],
+        patients: [],
+        sessions: [],
+        asyncConsults: [],
+        filters: {
+          status: 'ALL',
+          state: 'ALL',
+          method: 'ALL',
+          compliance: 'ALL',
+          search: ''
+        },
+        activeTransferConsentId: null
+      };
+
+      /* ---- Helpers ---- */
+      function esc(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function safeArr(raw) {
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(item => item && item.isDeleted !== true);
+      }
+
+      function normalizeBool(v) {
+        if (typeof v === 'boolean') return v;
+        if (typeof v === 'string') return v.toLowerCase() === 'true' || v === '1';
+        return Boolean(v);
+      }
+
+      function fmtDateTime(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        return d.toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          timeZone: 'UTC'
+        }) + ' UTC';
+      }
+
+      function showToast(message, tone) {
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          const map = { ok: 'success', crit: 'error', warn: 'warning', info: 'info' };
+          window.rapiderApi.showNotification({ type: map[tone] || 'info', message });
+        }
+        const stack = document.getElementById('toastStack');
+        if (!stack) return;
+        const el = document.createElement('div');
+        el.className = 'toast ' + (tone || 'info');
+        const iconMap = { ok: 'fa-check-circle', crit: 'fa-exclamation-circle', warn: 'fa-exclamation-triangle', info: 'fa-info-circle' };
+        el.innerHTML = `<i class="fas ${iconMap[tone] || 'fa-info-circle'}"></i><span>${esc(message)}</span>`;
+        stack.appendChild(el);
+        setTimeout(() => { el.remove(); }, 4200);
+      }
+      window.toast = showToast;
+
+      function clearSwrCache(entityName) {
+        try {
+          if (window.rapiderApi && typeof window.rapiderApi.clearCache === 'function') {
+            window.rapiderApi.clearCache(entityName);
+          }
+          const keysToRemove = [];
+          for (let i = 0; i < sessionStorage.length; i++) {
+            const k = sessionStorage.key(i);
+            if (k && (k.includes('swr_find_' + entityName) || k.includes('swr_count_' + entityName))) {
+              keysToRemove.push(k);
+            }
+          }
+          keysToRemove.forEach(k => sessionStorage.removeItem(k));
+        } catch (_) {}
+      }
+
+      function resolvePatient(rec) {
+        if (!rec) return null;
+        if (rec.patientId) {
+          const byId = state.patients.find(p => p.id === rec.patientId);
+          if (byId) return byId;
+        }
+        if (rec.crossSuiteRef) {
+          const mrnMatch = String(rec.crossSuiteRef).match(/MRN-\d+/);
+          if (mrnMatch) {
+            return state.patients.find(p => p.mrn === mrnMatch[0]) || null;
+          }
+        }
+        return null;
+      }
+
+      function resolvePatientName(p, fallback) {
+        if (!p) return fallback || 'Verified Patient';
+        const full = [p.legalFirstName, p.legalLastName].filter(Boolean).join(' ').trim();
+        return full || p.mrn || fallback || 'Verified Patient';
+      }
+
+      function resolveSession(rec) {
+        if (!rec) return null;
+        if (rec.sessionId) {
+          const byId = state.sessions.find(s => s.id === rec.sessionId);
+          if (byId) return byId;
+        }
+        if (rec.crossSuiteRef) {
+          const tsMatch = String(rec.crossSuiteRef).match(/TS-\d{4}-\d+/);
+          if (tsMatch) {
+            return state.sessions.find(s => s.sessionRef === tsMatch[0]) || null;
+          }
+        }
+        return null;
+      }
+
+      function resolveAsyncRef(rec) {
+        if (!rec) return null;
+        if (rec.asyncConsultId) {
+          const byId = state.asyncConsults.find(a => a.id === rec.asyncConsultId);
+          if (byId) return byId;
+        }
+        if (rec.crossSuiteRef) {
+          const aevMatch = String(rec.crossSuiteRef).match(/AEV-\d{4}-\d+/);
+          if (aevMatch) {
+            return state.asyncConsults.find(a => a.consultRef === aevMatch[0]) || { id: '', consultRef: aevMatch[0] };
+          }
+        }
+        return null;
+      }
+
+      function resolveProviderByNameOrSession(rec) {
+        const sess = resolveSession(rec);
+        if (sess && sess.providerId) {
+          const bySess = state.providers.find(p => p.id === sess.providerId);
+          if (bySess) return bySess;
+        }
+        if (rec && rec.ownerName) {
+          const clean = String(rec.ownerName).toLowerCase();
+          return state.providers.find(p => clean.includes(String(p.displayName || '').toLowerCase())) || null;
+        }
+        return null;
+      }
+
+      function providerLabel(p) {
+        if (!p) return 'Unassigned Clinician';
+        return p.credentialSuffix ? `${p.displayName}, ${p.credentialSuffix}` : p.displayName;
+      }
+
+      function getProviderStates(p) {
+        if (!p) return [];
+        if (Array.isArray(p.licensedStates)) return p.licensedStates.map(s => String(s).trim().toUpperCase()).filter(Boolean);
+        return [];
+      }
+
+      function getJurisdictions() {
+        const set = new Set(JURISDICTION_ORDER);
+        state.providers.forEach(p => getProviderStates(p).forEach(st => set.add(st)));
+        state.consents.forEach(c => {
+          if (c.verifiedPatientStateCode) set.add(String(c.verifiedPatientStateCode).toUpperCase());
+        });
+        const ordered = [];
+        JURISDICTION_ORDER.forEach(st => { if (set.has(st)) { ordered.push(st); set.delete(st); } });
+        Array.from(set).sort().forEach(st => ordered.push(st));
+        return ordered;
+      }
+
+      function generateLicenseStub(stateCode, provider) {
+        const suffix = (provider && provider.npiNumber ? String(provider.npiNumber).slice(-6) : '540112');
+        const cred = provider && /RN/i.test(provider.credentialSuffix || '') ? 'RN' : (/PsyD/i.test(provider.credentialSuffix || '') ? 'PSY' : 'MD');
+        return `${stateCode}-${cred}-${suffix}`;
+      }
+
+      function navigateToRoute(route, entityId) {
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          window.rapiderApi.navigate(entityId ? [route, entityId] : [route]);
+          return true;
+        }
+        const hash = entityId ? `#/${route}/${encodeURIComponent(entityId)}` : `#/${route}`;
+        window.location.hash = hash;
+        return false;
+      }
+
+      function nextConsentRef() {
+        let maxNum = 307;
+        state.consents.forEach(c => {
+          const m = String(c.consentRef || '').match(/TCL-2026-(\d+)/);
+          if (m) maxNum = Math.max(maxNum, Number(m[1]));
+        });
+        return `TCL-2026-${maxNum + 1}`;
+      }
+
+      /* ---- Data Hydration (SWR Live + Authentic Preview Fallback) ---- */
+      async function loadData() {
+        const modeEl = document.getElementById('dataModeLabel');
+        const hasSdk = Boolean(window.rapiderApi && typeof window.rapiderApi.findSWR === 'function');
+
+        if (hasSdk) {
+          try {
+            const [cRes, prRes, ptRes, sRes, aRes] = await Promise.all([
+              window.rapiderApi.findSWR('HltTelehealthConsentLog', { order: ['consentedAt DESC'] }),
+              window.rapiderApi.findSWR('HltProviderProfile', {}),
+              window.rapiderApi.findSWR('HltPatient', {}),
+              window.rapiderApi.findSWR('HltTelehealthSession', {}),
+              window.rapiderApi.findSWR('HltAsyncEVisitConsult', {})
+            ]);
+            const liveConsents = safeArr(cRes);
+            const liveProviders = safeArr(prRes);
+            const livePatients = safeArr(ptRes);
+            const liveSessions = safeArr(sRes);
+            const liveAsync = safeArr(aRes);
+
+            if (liveConsents.length > 0 || liveProviders.length > 0) {
+              state.mode = 'live';
+              state.consents = liveConsents.length ? liveConsents : PREVIEW_CONSENTS.slice();
+              state.providers = liveProviders.length ? liveProviders : PREVIEW_PROVIDERS.slice();
+              state.patients = livePatients.length ? livePatients : PREVIEW_PATIENTS.slice();
+              state.sessions = liveSessions.length ? liveSessions : PREVIEW_SESSIONS.slice();
+              state.asyncConsults = liveAsync.length ? liveAsync : PREVIEW_ASYNC.slice();
+              if (modeEl) modeEl.textContent = `Live SWR · ${state.consents.length} records`;
+              hydrateAll();
+              return;
+            }
+          } catch (err) {
+            console.warn('SWR hydration fell back to Stage 1 preview dataset:', err);
+          }
+        }
+
+        state.mode = 'preview';
+        state.consents = PREVIEW_CONSENTS.map(x => ({ ...x }));
+        state.providers = PREVIEW_PROVIDERS.map(x => ({ ...x, licensedStates: x.licensedStates.slice() }));
+        state.patients = PREVIEW_PATIENTS.map(x => ({ ...x }));
+        state.sessions = PREVIEW_SESSIONS.map(x => ({ ...x }));
+        state.asyncConsults = PREVIEW_ASYNC.map(x => ({ ...x }));
+        if (modeEl) modeEl.textContent = `Preview Dataset · ${state.consents.length} attestations`;
+        hydrateAll();
+      }
+
+      /* ---- Filtering ---- */
+      function getFilteredConsents() {
+        const term = state.filters.search.trim().toLowerCase();
+        return state.consents.filter(c => {
+          if (state.filters.status !== 'ALL' && c.status !== state.filters.status) return false;
+          if (state.filters.state !== 'ALL' && String(c.verifiedPatientStateCode || '').toUpperCase() !== state.filters.state) return false;
+          if (state.filters.method !== 'ALL' && c.consentMethod !== state.filters.method) return false;
+          if (state.filters.compliance === 'SCRIBE_GRANTED' && !normalizeBool(c.ambientScribeConsented)) return false;
+          if (state.filters.compliance === 'SCRIBE_DECLINED' && normalizeBool(c.ambientScribeConsented)) return false;
+          if (state.filters.compliance === 'SNAPSHOT_APPROVED' && !normalizeBool(c.mediaSnapshotDualConsent)) return false;
+          if (term) {
+            const p = resolvePatient(c);
+            const sess = resolveSession(c);
+            const aev = resolveAsyncRef(c);
+            const hay = [
+              c.consentRef,
+              c.verifiedPatientStateCode,
+              c.ownerName,
+              c.providerLicenseNumberVerified,
+              c.e911StreetAddress,
+              c.e911CallbackPhone,
+              c.crossSuiteRef,
+              c.operationalSummary,
+              c.consentMethod,
+              p ? `${p.legalFirstName} ${p.legalLastName} ${p.mrn}` : '',
+              sess ? sess.sessionRef : '',
+              aev ? aev.consultRef : ''
+            ].join(' ').toLowerCase();
+            if (!hay.includes(term)) return false;
+          }
+          return true;
+        }).sort((a, b) => Date.parse(b.consentedAt || 0) - Date.parse(a.consentedAt || 0));
+      }
+
+      function clearAllFilters() {
+        state.filters = { status: 'ALL', state: 'ALL', method: 'ALL', compliance: 'ALL', search: '' };
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterState').value = 'ALL';
+        document.getElementById('filterMethod').value = 'ALL';
+        document.getElementById('filterCompliance').value = 'ALL';
+        renderAll();
+      }
+      window.clearAllFilters = clearAllFilters;
+
+      /* ---- Rendering ---- */
+      function renderKpis() {
+        const all = state.consents;
+        const total = all.length;
+        const digital = all.filter(c => c.consentMethod === 'DIGITAL_SIGNATURE').length;
+        const verbal = all.filter(c => c.consentMethod === 'VERBAL_ATTESTED_EMERGENCY').length;
+        const blocked = all.filter(c => c.status === 'FLAGGED_LICENSE_BLOCK');
+        const verified = all.filter(c => c.status === 'VERIFIED').length;
+        const scribeOk = all.filter(c => normalizeBool(c.ambientScribeConsented)).length;
+        const scribeNo = total - scribeOk;
+        const dualSnap = all.filter(c => normalizeBool(c.mediaSnapshotDualConsent)).length;
+
+        document.getElementById('kpiTotalCount').textContent = String(total);
+        document.getElementById('kpiMethodSplit').textContent = `${digital} Digital · ${verbal} Verbal`;
+
+        const blockedEl = document.getElementById('kpiBlockedCount');
+        const blockedCard = document.getElementById('kpiCardBlocked');
+        blockedEl.textContent = String(blocked.length);
+        blockedCard.classList.toggle('crit-pulse', blocked.length > 0);
+        document.getElementById('kpiBlockedRef').textContent = blocked.length > 0
+          ? `${blocked[0].consentRef}`
+          : '0 Active Blocks';
+        document.getElementById('kpiBlockedSub').textContent = `${verified} of ${total} verified · ${blocked.length} warm transfer${blocked.length === 1 ? '' : 's'} queued`;
+
+        document.getElementById('kpiScribeRatio').textContent = `${scribeOk} / ${total}`;
+        document.getElementById('kpiScribeBlocked').textContent = `${scribeNo} Blocked`;
+        document.getElementById('kpiSnapshotSub').textContent = `${dualSnap} / ${total} dual-snapshot · AES-256 DriveFile`;
+
+        document.getElementById('kpiTotalCount').closest('.kpi-card').classList.toggle(
+          'active-filter',
+          state.filters.status === 'ALL' && state.filters.compliance === 'ALL' && state.filters.state === 'ALL'
+        );
+        blockedCard.classList.toggle('active-filter', state.filters.status === 'FLAGGED_LICENSE_BLOCK');
+        document.getElementById('kpiCardScribe').classList.toggle('active-filter', state.filters.compliance === 'SCRIBE_GRANTED');
+
+        // Zero-recording gauge (always 100% policy enforced)
+        const zeroPct = 100;
+        const circ = 163.36;
+        document.getElementById('zeroRecGaugeArc').setAttribute('stroke-dashoffset', String(circ * (1 - zeroPct / 100)));
+        document.getElementById('zeroRecGaugePct').textContent = `${zeroPct}%`;
+        document.getElementById('kpiZeroRecVal').textContent = `${zeroPct}%`;
+
+        // Tab counts
+        document.getElementById('tabCountAll').textContent = String(total);
+        document.getElementById('tabCountVerified').textContent = String(verified);
+        document.getElementById('tabCountBlocked').textContent = String(blocked.length);
+
+        document.querySelectorAll('[data-status-tab]').forEach(btn => {
+          const active = btn.getAttribute('data-status-tab') === state.filters.status;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+      }
+
+      function renderStateCoverageStrip() {
+        const states = getJurisdictions();
+        const onCallCount = state.providers.filter(p => normalizeBool(p.isOnCallActive)).length;
+        document.getElementById('coverageSummaryTag').textContent = `${states.length} Active Jurisdictions · ${state.providers.length} Clinicians (${onCallCount} On-Call)`;
+
+        const grid = document.getElementById('stateCoverageGrid');
+        grid.innerHTML = states.map(st => {
+          const licensedCount = state.providers.filter(p => getProviderStates(p).includes(st)).length;
+          const logsInState = state.consents.filter(c => String(c.verifiedPatientStateCode || '').toUpperCase() === st);
+          const blocks = logsInState.filter(c => c.status === 'FLAGGED_LICENSE_BLOCK').length;
+          const isActive = state.filters.state === st;
+          const dotClass = blocks > 0 ? 'blocked' : (licensedCount <= 1 ? 'single' : '');
+          const chipLabel = blocks > 0 ? `${blocks} Block` : `${logsInState.length} log${logsInState.length === 1 ? '' : 's'}`;
+          return `
+            <button type="button" class="state-tile ${blocks > 0 ? 'has-block' : ''} ${isActive ? 'active' : ''}" data-state-tile="${esc(st)}" title="Filter audit ledger to ${esc(st)} (${licensedCount} licensed clinician${licensedCount === 1 ? '' : 's'})">
+              <div class="state-tile-top">
+                <span class="state-code">${esc(st)}</span>
+                <span class="state-dot ${dotClass}" aria-hidden="true"></span>
+              </div>
+              <span class="state-meta tabular">${licensedCount} licensed</span>
+              <span class="state-logs-chip tabular">${esc(chipLabel)}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Keep dropdown synced
+        const sel = document.getElementById('filterState');
+        const current = state.filters.state;
+        sel.innerHTML = `<option value="ALL">All States (${states.length})</option>` + states.map(st => {
+          const cnt = state.consents.filter(c => String(c.verifiedPatientStateCode || '').toUpperCase() === st).length;
+          return `<option value="${esc(st)}">${esc(st)} (${cnt} log${cnt === 1 ? '' : 's'})</option>`;
+        }).join('');
+        sel.value = current;
+      }
+
+      function renderBlockBanner() {
+        const banner = document.getElementById('licenseBlockBanner');
+        const blocked = state.consents.filter(c => c.status === 'FLAGGED_LICENSE_BLOCK');
+        if (blocked.length === 0) {
+          banner.classList.add('hidden');
+          banner.innerHTML = '';
+          return;
+        }
+        const rec = blocked[0];
+        const pat = resolvePatient(rec);
+        const sess = resolveSession(rec);
+        const patLabel = `${resolvePatientName(pat)} (${pat ? pat.mrn : 'MRN'})`;
+        const st = String(rec.verifiedPatientStateCode || '').toUpperCase();
+        const eligible = state.providers.filter(p => getProviderStates(p).includes(st) && normalizeBool(p.isOnCallActive)).length;
+        banner.classList.remove('hidden');
+        banner.innerHTML = `
+          <div class="block-banner-left">
+            <div class="block-icon" aria-hidden="true"><i class="fas fa-ban"></i></div>
+            <div class="block-copy">
+              <strong>
+                <span>Active Cross-State Licensure Block — ${esc(rec.consentRef)}</span>
+                <span class="tag tag-crit">422 CONSENT_OR_LICENSE_INVALID</span>
+              </strong>
+              <span><strong>${esc(patLabel)}</strong> is physically in <strong>${esc(st)}</strong> (${esc(rec.e911StreetAddress || 'Address on file')}). Assigned clinician <strong>${esc(rec.ownerName || 'Clinician')}</strong> lacks an active ${esc(st)} license. <strong>${eligible}</strong> on-call colleague${eligible === 1 ? '' : 's'} cleared for warm transfer${sess ? ` of ${esc(sess.sessionRef)}` : ''}.</span>
+            </div>
+          </div>
+          <div class="block-actions">
+            <button type="button" class="btn sm" data-inspect-id="${esc(rec.id)}">
+              <i class="fas fa-file-contract"></i><span>Inspect Attestation</span>
+            </button>
+            <button type="button" class="btn sm danger" data-transfer-id="${esc(rec.id)}" style="color: #ffffff !important;">
+              <i class="fas fa-exchange-alt"></i><span>Warm Transfer to ${esc(st)} Clinician</span>
+            </button>
+            <a class="btn sm" href="#/waiting-room-queue" data-nav-route="waiting-room-queue">
+              <i class="fas fa-door-open"></i><span>Open Waiting Room</span>
+            </a>
+          </div>
+        `;
+      }
+
+      function renderActiveFilterTags() {
+        const bar = document.getElementById('activeFilterTagsBar');
+        const chips = [];
+        if (state.filters.search.trim()) {
+          chips.push({ key: 'search', label: `Search: "${state.filters.search.trim()}"` });
+        }
+        if (state.filters.status !== 'ALL') {
+          chips.push({ key: 'status', label: `Status: "${state.filters.status === 'FLAGGED_LICENSE_BLOCK' ? 'License Block' : 'Verified'}"` });
+        }
+        if (state.filters.state !== 'ALL') {
+          chips.push({ key: 'state', label: `State: "${state.filters.state}"` });
+        }
+        if (state.filters.method !== 'ALL') {
+          chips.push({ key: 'method', label: `Method: "${state.filters.method === 'DIGITAL_SIGNATURE' ? 'Digital Signature' : 'Verbal Emergency'}"` });
+        }
+        if (state.filters.compliance !== 'ALL') {
+          const map = { SCRIBE_GRANTED: 'AI Scribe Granted', SCRIBE_DECLINED: 'AI Scribe Declined', SNAPSHOT_APPROVED: 'Dual-Snapshot Approved' };
+          chips.push({ key: 'compliance', label: `Privacy: "${map[state.filters.compliance] || state.filters.compliance}"` });
+        }
+
+        if (chips.length === 0) {
+          bar.classList.add('hidden');
+          bar.innerHTML = '';
+          return;
+        }
+        bar.classList.remove('hidden');
+        bar.innerHTML = `<span class="active-tags-label">Active:</span>` +
+          chips.map(ch => `
+            <span class="filter-chip">
+              <span>${esc(ch.label)}</span>
+              <button type="button" data-clear-filter="${esc(ch.key)}" aria-label="Remove ${esc(ch.label)} filter"><i class="fas fa-times"></i></button>
+            </span>
+          `).join('') +
+          `<button type="button" class="clear-all-link" id="btnClearAllFilters"><i class="fas fa-times-circle"></i><span>Clear all</span></button>`;
+      }
+
+      function renderAuditTable() {
+        const rows = getFilteredConsents();
+        const tbody = document.getElementById('auditTableBody');
+        const empty = document.getElementById('emptyState');
+        const wrap = document.getElementById('auditTableWrap');
+
+        document.getElementById('tableFooterCount').textContent = `Showing ${rows.length} of ${state.consents.length} immutable legal record${state.consents.length === 1 ? '' : 's'}`;
+
+        if (rows.length === 0) {
+          tbody.innerHTML = '';
+          wrap.classList.add('hidden');
+          empty.classList.remove('hidden');
+          return;
+        }
+
+        wrap.classList.remove('hidden');
+        empty.classList.add('hidden');
+
+        tbody.innerHTML = rows.map(rec => {
+          const pat = resolvePatient(rec);
+          const sess = resolveSession(rec);
+          const aev = resolveAsyncRef(rec);
+          const isBlocked = rec.status === 'FLAGGED_LICENSE_BLOCK';
+          const isVerbal = rec.consentMethod === 'VERBAL_ATTESTED_EMERGENCY';
+          const scribeOk = normalizeBool(rec.ambientScribeConsented);
+          const snapOk = normalizeBool(rec.mediaSnapshotDualConsent);
+
+          let xrefHtml = '';
+          if (sess) {
+            xrefHtml = `<a class="xref-link" href="#/live-consult-console/${encodeURIComponent(sess.id)}" data-nav-route="live-consult-console" data-nav-id="${esc(sess.id)}" title="Open split-pane consult console"><i class="fas fa-video"></i>${esc(sess.sessionRef)}</a>`;
+          } else if (aev) {
+            xrefHtml = `<a class="xref-link async" href="#/async-evisits" data-nav-route="async-evisits" title="Open async e-Visit queue"><i class="fas fa-inbox"></i>${esc(aev.consultRef)}</a>`;
+          }
+
+          const licenseClass = isBlocked ? 'license-code mismatch' : 'license-code';
+          const e911Payload = `${rec.e911StreetAddress || ''} | Callback: ${rec.e911CallbackPhone || ''}`;
+
+          return `
+            <tr class="${isBlocked ? 'row-blocked' : ''}">
+              <td>
+                <div class="cell-stack">
+                  <button type="button" class="primary-id-link tabular" data-inspect-id="${esc(rec.id)}" title="Inspect read-only legal attestation sheet">
+                    <i class="fas fa-lock" style="font-size:11px;color:${isBlocked ? 'var(--crit)' : 'var(--muted)'}"></i>
+                    <span>${esc(rec.consentRef)}</span>
+                  </button>
+                  <span class="cell-sub tabular">${esc(fmtDateTime(rec.consentedAt))}</span>
+                  ${xrefHtml}
+                </div>
+              </td>
+              <td>
+                <div class="cell-stack">
+                  <strong style="font-size:13px">${esc(resolvePatientName(pat))}</strong>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <span class="cell-sub tabular">${esc(pat ? pat.mrn : 'MRN Verified')}</span>
+                    <span class="state-badge ${isBlocked ? 'blocked' : ''}">
+                      <i class="fas ${isBlocked ? 'fa-exclamation-triangle' : 'fa-map-marker-alt'}"></i>${esc(rec.verifiedPatientStateCode || '—')}
+                    </span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="cell-stack">
+                  <strong style="font-size:12.5px">${esc(rec.ownerName || 'Assigned Clinician')}</strong>
+                  <span class="${licenseClass}">${esc(rec.providerLicenseNumberVerified || 'Pending')}</span>
+                </div>
+              </td>
+              <td>
+                <span class="tag ${isVerbal ? 'tag-warn' : 'tag-primary'}">
+                  <i class="fas ${isVerbal ? 'fa-phone-volume' : 'fa-file-signature'}"></i>
+                  <span>${isVerbal ? 'Verbal Emergency' : 'Digital Signature'}</span>
+                </span>
+              </td>
+              <td>
+                <div class="e911-row">
+                  <div class="cell-stack">
+                    <span class="e911-addr">${esc(rec.e911StreetAddress || 'Address not captured')}</span>
+                    <span class="cell-sub tabular"><i class="fas fa-phone-alt" style="margin-right:4px;font-size:10px"></i>${esc(rec.e911CallbackPhone || '—')}</span>
+                  </div>
+                  <button type="button" class="copy-e911-btn" data-copy-e911="${esc(e911Payload)}" title="Copy E911 dispatch address &amp; callback" aria-label="Copy E911 dispatch details">
+                    <i class="fas fa-copy"></i>
+                  </button>
+                </div>
+              </td>
+              <td>
+                <div class="tag-stack">
+                  <span class="tag ${scribeOk ? 'tag-ok' : 'tag-neutral'}">
+                    <i class="fas ${scribeOk ? 'fa-microphone' : 'fa-microphone-slash'}"></i>
+                    <span>${scribeOk ? 'Scribe OK' : 'No Scribe'}</span>
+                  </span>
+                  <span class="tag ${snapOk ? 'tag-info' : 'tag-neutral'}">
+                    <i class="fas ${snapOk ? 'fa-camera' : 'fa-ban'}"></i>
+                    <span>${snapOk ? 'Dual-Photo OK' : 'No Photo'}</span>
+                  </span>
+                </div>
+              </td>
+              <td>
+                <span class="tag tag-neutral" title="Raw WebRTC audio/video recording disabled by platform policy">
+                  <i class="fas fa-video-slash"></i>
+                  <span>Zero-Rec</span>
+                </span>
+              </td>
+              <td>
+                <div class="cell-stack" style="align-items:flex-start;gap:5px">
+                  <span class="tag ${isBlocked ? 'tag-crit' : 'tag-ok'}">
+                    <i class="fas ${isBlocked ? 'fa-ban' : 'fa-check-circle'}"></i>
+                    <span>${isBlocked ? 'License Block' : 'Verified'}</span>
+                  </span>
+                  ${isBlocked ? `
+                    <button type="button" class="btn xs danger" data-transfer-id="${esc(rec.id)}" style="color: #ffffff !important;">
+                      <i class="fas fa-exchange-alt"></i><span>Transfer</span>
+                    </button>
+                  ` : `
+                    <span class="immutable-seal" title="Append-only legal record — edit and delete disabled">
+                      <i class="fas fa-lock"></i> Immutable v${esc(rec.version || 1)}
+                    </span>
+                  `}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      /* ---- Matrix & Guardrail Simulator ---- */
+      function populateSimulatorControls() {
+        const states = getJurisdictions().concat(EXTRA_TEST_STATES);
+        const sSel = document.getElementById('simStateSelect');
+        const pSel = document.getElementById('simProviderSelect');
+        const prevS = sSel.value || 'CO';
+        const prevP = pSel.value || (state.providers.find(p => /Brooks/i.test(p.displayName))?.id || state.providers[0]?.id || '');
+
+        sSel.innerHTML = states.map(st => {
+          const isExtra = EXTRA_TEST_STATES.includes(st);
+          return `<option value="${esc(st)}">${esc(st)}${isExtra ? ' (Uncovered Test State)' : ''}</option>`;
+        }).join('');
+        sSel.value = prevS;
+
+        pSel.innerHTML = state.providers.map(p => `<option value="${esc(p.id)}">${esc(providerLabel(p))} — ${esc(getProviderStates(p).join(', '))}</option>`).join('');
+        if (prevP) pSel.value = prevP;
+      }
+
+      function renderSimulatorResult() {
+        const st = document.getElementById('simStateSelect').value;
+        const pid = document.getElementById('simProviderSelect').value;
+        const consentSigned = document.getElementById('simConsentSigned').checked;
+        const scribeConsented = document.getElementById('simScribeConsent').checked;
+        const prov = state.providers.find(p => p.id === pid);
+        const box = document.getElementById('simResultBox');
+        if (!prov) { box.innerHTML = ''; return; }
+
+        const licensed = getProviderStates(prov).includes(st);
+        const colleagues = state.providers.filter(p => p.id !== prov.id && getProviderStates(p).includes(st));
+
+        if (consentSigned && licensed) {
+          box.className = 'sim-result pass';
+          box.innerHTML = `
+            <div class="sim-result-head">
+              <span class="sim-result-title"><i class="fas fa-check-circle"></i> 200 PERMITTED — Session Start Cleared</span>
+              <span class="tag tag-ok tabular">${esc(generateLicenseStub(st, prov))}</span>
+            </div>
+            <div class="sim-result-body">
+              <strong>${esc(providerLabel(prov))}</strong> holds active licensure in <strong>${esc(st)}</strong> (expires ${esc(prov.expiresAt || '2028-06-30')}). E911 teleconsent is sealed and <strong>Zero-Recording</strong> is enforced.
+              ${scribeConsented
+                ? ' Ambient AI Scribe drafting is <strong>ENABLED</strong> (stages strictly as <code>AI_DRAFT_UNVERIFIED</code>).'
+                : ' Ambient AI Scribe drafting is <strong>BLOCKED</strong> (patient declined scribe consent).'}
+            </div>
+          `;
+        } else {
+          const reason = !consentSigned && !licensed
+            ? 'Missing signed HltTelehealthConsentLog AND provider lacks active medical license in patient physical state.'
+            : !consentSigned
+              ? 'Missing signed HltTelehealthConsentLog / E911 street address attestation.'
+              : `${providerLabel(prov)} is licensed only in [${getProviderStates(prov).join(', ')}], not ${st}.`;
+          const code = !licensed ? '422 CROSS_STATE_LICENSE_MISSING' : '422 CONSENT_OR_LICENSE_INVALID';
+          box.className = 'sim-result block';
+          box.innerHTML = `
+            <div class="sim-result-head">
+              <span class="sim-result-title"><i class="fas fa-ban"></i> ${esc(code)}</span>
+              <span class="tag tag-crit">Start Blocked</span>
+            </div>
+            <div class="sim-result-body">${esc(reason)}</div>
+            ${colleagues.length > 0 ? `
+              <div style="font-size:11.5px;font-weight:700;margin-top:2px">1-Click Licensed Colleague Test (${esc(st)}):</div>
+              <div class="sim-colleagues">
+                ${colleagues.map(c => `
+                  <button type="button" class="colleague-pill" data-sim-pick="${esc(c.id)}">
+                    <i class="fas ${normalizeBool(c.isOnCallActive) ? 'fa-check-circle' : 'fa-clock'}" style="color:${normalizeBool(c.isOnCallActive) ? 'var(--ok)' : 'var(--muted)'}"></i>
+                    <span>${esc(providerLabel(c))}${normalizeBool(c.isOnCallActive) ? ' · On-Call' : ''}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : `<div style="font-size:11.5px;font-weight:700">No Clearview Health clinician currently holds an active ${esc(st)} license. Refer to out-of-network partner or reschedule.</div>`}
+          `;
+        }
+      }
+
+      function renderMatrixView() {
+        const states = getJurisdictions();
+        document.getElementById('matrixDepthTag').textContent = `${states.length} States`;
+
+        const barsEl = document.getElementById('jurisdictionBars');
+        const maxCount = Math.max(1, state.providers.length);
+        barsEl.innerHTML = states.map(st => {
+          const cnt = state.providers.filter(p => getProviderStates(p).includes(st)).length;
+          const onCall = state.providers.filter(p => getProviderStates(p).includes(st) && normalizeBool(p.isOnCallActive)).length;
+          const pct = Math.round((cnt / maxCount) * 100);
+          const cls = cnt <= 1 ? 'warn' : (cnt >= 3 ? 'ok' : '');
+          return `
+            <div class="coverage-bar-row">
+              <strong>${esc(st)}</strong>
+              <div class="coverage-bar-track"><div class="coverage-bar-fill ${cls}" style="width:${pct}%"></div></div>
+              <span class="tabular" style="text-align:right;color:var(--muted)">${cnt} (${onCall} on-call)</span>
+            </div>
+          `;
+        }).join('');
+
+        const grid = document.getElementById('providerMatrixGrid');
+        const blockedStates = new Set(state.consents.filter(c => c.status === 'FLAGGED_LICENSE_BLOCK').map(c => String(c.verifiedPatientStateCode || '').toUpperCase()));
+
+        const hdrs = [`<div class="mx-hdr left">Clinician &amp; Credentials</div>`]
+          .concat(states.map(st => `<div class="mx-hdr">${esc(st)}</div>`));
+
+        const bodyCells = state.providers.flatMap(p => {
+          const pStates = getProviderStates(p);
+          const onCall = normalizeBool(p.isOnCallActive);
+          const lead = `
+            <div class="mx-prov">
+              <strong>${esc(providerLabel(p))} ${onCall ? '<span class="tag tag-ok" style="font-size:9.5px;padding:1px 5px">On-Call</span>' : '<span class="tag tag-neutral" style="font-size:9.5px;padding:1px 5px">Off-Call</span>'}</strong>
+              <span>${esc(p.specialty || '')} · NPI <span class="tabular">${esc(p.npiNumber || '—')}</span></span>
+              <span class="tabular">Exp: ${esc(p.expiresAt || '—')} · ${pStates.length} states</span>
+            </div>
+          `;
+          const cells = states.map(st => {
+            const hasLic = pStates.includes(st);
+            const hasConflict = !hasLic && blockedStates.has(st) && state.consents.some(c => c.status === 'FLAGGED_LICENSE_BLOCK' && String(c.ownerName || '').toLowerCase().includes(String(p.displayName || '').toLowerCase()));
+            if (hasConflict) {
+              return `<button type="button" class="mx-cell conflict" data-matrix-state="${esc(st)}" title="Active mismatch block involving ${esc(p.displayName)} in ${esc(st)}"><i class="fas fa-ban"></i></button>`;
+            }
+            if (!hasLic) {
+              return `<div class="mx-cell" title="Not licensed in ${esc(st)}">—</div>`;
+            }
+            return `<button type="button" class="mx-cell ${onCall ? 'oncall' : 'licensed'}" data-matrix-state="${esc(st)}" title="${esc(p.displayName)} licensed in ${esc(st)} — click to filter audit ledger"><i class="fas fa-check-circle"></i></button>`;
+          });
+          return [lead].concat(cells);
+        });
+
+        grid.innerHTML = hdrs.join('') + bodyCells.join('');
+        populateSimulatorControls();
+        renderSimulatorResult();
+      }
+
+      function renderAll() {
+        renderKpis();
+        renderStateCoverageStrip();
+        renderBlockBanner();
+        renderActiveFilterTags();
+        renderAuditTable();
+        if (state.activeView === 'matrix') {
+          renderMatrixView();
+        }
+      }
+
+      function hydrateAll() {
+        populateRecordConsentFormSelects();
+        renderAll();
+      }
+
+      function switchView(view) {
+        state.activeView = view;
+        const ledger = document.getElementById('ledgerView');
+        const matrix = document.getElementById('matrixView');
+        const btnL = document.getElementById('btnViewLedger');
+        const btnM = document.getElementById('btnViewMatrix');
+        if (view === 'matrix') {
+          ledger.classList.add('hidden');
+          matrix.classList.remove('hidden');
+          btnL.classList.remove('active');
+          btnM.classList.add('active');
+          renderMatrixView();
+        } else {
+          matrix.classList.add('hidden');
+          ledger.classList.remove('hidden');
+          btnM.classList.remove('active');
+          btnL.classList.add('active');
+        }
+      }
+
+      /* ---- Legal Attestation Modal ---- */
+      function openAttestation(consentId) {
+        const rec = state.consents.find(c => c.id === consentId);
+        if (!rec) return;
+        const pat = resolvePatient(rec);
+        const sess = resolveSession(rec);
+        const aev = resolveAsyncRef(rec);
+        const isBlocked = rec.status === 'FLAGGED_LICENSE_BLOCK';
+        const isVerbal = rec.consentMethod === 'VERBAL_ATTESTED_EMERGENCY';
+        const scribeOk = normalizeBool(rec.ambientScribeConsented);
+        const snapOk = normalizeBool(rec.mediaSnapshotDualConsent);
+
+        document.getElementById('attestationTitle').innerHTML = `<i class="fas fa-file-contract" style="color:${isBlocked ? 'var(--crit)' : 'var(--primary)'}"></i> Attestation ${esc(rec.consentRef)}`;
+        document.getElementById('attestationSubtitle').textContent = `Sealed ${fmtDateTime(rec.consentedAt)} · Append-only legal record (v${rec.version || 1})`;
+
+        document.getElementById('attestationBody').innerHTML = `
+          <div class="paper">
+            <div class="paper-top">
+              <div>
+                <div class="eyebrow" style="margin-bottom:3px">Clearview Health Network · Legal Compliance Seal</div>
+                <strong style="font-size:17px" class="tabular">${esc(rec.consentRef)}</strong>
+                <div style="font-size:12px;color:var(--muted)">${esc(rec.title || 'Telehealth Informed Consent Attestation')}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <span class="tag tag-neutral"><i class="fas fa-lock"></i> IMMUTABLE · v${esc(rec.version || 1)}</span>
+                <span class="tag ${isBlocked ? 'tag-crit' : 'tag-ok'}"><i class="fas ${isBlocked ? 'fa-ban' : 'fa-check-circle'}"></i> ${isBlocked ? 'LICENSE BLOCK' : 'VERIFIED'}</span>
+              </div>
+            </div>
+
+            <div class="paper-box ${isBlocked ? 'crit' : 'ok'}">
+              <strong><i class="fas ${isBlocked ? 'fa-exclamation-triangle' : 'fa-shield-alt'}" style="margin-right:5px"></i>${isBlocked ? 'Cross-State Licensure Mismatch — 422 Start Block Active' : 'Jurisdiction &amp; Licensure Match Verified'}</strong>
+              <span>Patient physical state <strong>${esc(rec.verifiedPatientStateCode)}</strong> vs. clinician verification: <code>${esc(rec.providerLicenseNumberVerified)}</code> (${esc(rec.ownerName || 'Assigned Clinician')}).</span>
+            </div>
+
+            <div class="paper-grid">
+              <div class="paper-field">
+                <span class="lbl">Patient Identity</span>
+                <span class="val">${esc(resolvePatientName(pat))} (${esc(pat ? pat.mrn : 'Verified MRN')})</span>
+                <span class="cell-sub tabular">DOB: ${esc(pat ? pat.dateOfBirth : '—')} · Lang: ${esc((pat ? pat.preferredLanguage : 'en').toUpperCase())}</span>
+              </div>
+              <div class="paper-field">
+                <span class="lbl">Capture Method &amp; Timestamp</span>
+                <span class="val">${isVerbal ? 'Verbal Attested Emergency' : 'Digital Signature'}</span>
+                <span class="cell-sub tabular">${esc(fmtDateTime(rec.consentedAt))}</span>
+              </div>
+              <div class="paper-field">
+                <span class="lbl">Verified E911 Dispatch Address</span>
+                <span class="val">${esc(rec.e911StreetAddress || '—')}</span>
+              </div>
+              <div class="paper-field">
+                <span class="lbl">E911 Emergency Callback Phone</span>
+                <span class="val tabular">${esc(rec.e911CallbackPhone || '—')}</span>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span class="tag tag-neutral"><i class="fas fa-video-slash"></i> Zero-Recording Enforced</span>
+              <span class="tag ${scribeOk ? 'tag-ok' : 'tag-neutral'}"><i class="fas ${scribeOk ? 'fa-microphone' : 'fa-microphone-slash'}"></i> AI Scribe: ${scribeOk ? 'Consented' : 'Not Consented'}</span>
+              <span class="tag ${snapOk ? 'tag-info' : 'tag-neutral'}"><i class="fas ${snapOk ? 'fa-camera' : 'fa-ban'}"></i> Dual-Snapshot: ${snapOk ? 'Approved (AES-256)' : 'Disabled'}</span>
+              ${sess ? `<span class="tag tag-primary tabular"><i class="fas fa-video"></i> ${esc(sess.sessionRef)}</span>` : ''}
+              ${aev ? `<span class="tag tag-primary tabular"><i class="fas fa-inbox"></i> ${esc(aev.consultRef)}</span>` : ''}
+            </div>
+
+            <div class="paper-box">
+              <strong style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted)">Operational &amp; Witness Summary</strong>
+              <span>${esc(rec.operationalSummary || 'Telehealth informed consent recorded under HIPAA & state practice rules.')}</span>
+            </div>
+          </div>
+        `;
+
+        const footLinks = [];
+        if (sess) {
+          footLinks.push(`<button type="button" class="btn sm soft-primary" data-foot-nav="live-consult-console" data-foot-id="${esc(sess.id)}"><i class="fas fa-video"></i><span>Open ${esc(sess.sessionRef)} Console</span></button>`);
+        } else if (aev) {
+          footLinks.push(`<button type="button" class="btn sm soft-primary" data-foot-nav="async-evisits"><i class="fas fa-inbox"></i><span>Open Async e-Visits</span></button>`);
+        }
+        if (isBlocked) {
+          footLinks.push(`<button type="button" class="btn sm danger" data-transfer-id="${esc(rec.id)}" style="color: #ffffff !important;"><i class="fas fa-exchange-alt"></i><span>Warm Transfer</span></button>`);
+        }
+
+        document.getElementById('attestationFoot').innerHTML = `
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn sm" id="btnCopyAttestE911"><i class="fas fa-copy"></i><span>Copy E911 Dispatch</span></button>
+            <button type="button" class="btn sm" id="btnDownloadAttestJson"><i class="fas fa-download"></i><span>Download JSON</span></button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${footLinks.join('')}
+            <button type="button" class="btn sm" data-close-dialog="attestationDialog">Close</button>
+          </div>
+        `;
+
+        document.getElementById('btnCopyAttestE911').onclick = () => {
+          const txt = `${resolvePatientName(pat)} (${pat ? pat.mrn : ''}) | E911: ${rec.e911StreetAddress} | Callback: ${rec.e911CallbackPhone}`;
+          navigator.clipboard?.writeText(txt).catch(() => {});
+          showToast('E911 emergency dispatch string copied.', 'ok');
+        };
+        document.getElementById('btnDownloadAttestJson').onclick = () => {
+          const blob = new Blob([JSON.stringify({
+            consentRef: rec.consentRef,
+            version: rec.version || 1,
+            consentedAt: rec.consentedAt,
+            consentMethod: rec.consentMethod,
+            patientMrn: pat ? pat.mrn : null,
+            verifiedPatientStateCode: rec.verifiedPatientStateCode,
+            e911StreetAddress: rec.e911StreetAddress,
+            e911CallbackPhone: rec.e911CallbackPhone,
+            providerLicenseNumberVerified: rec.providerLicenseNumberVerified,
+            ambientScribeConsented: scribeOk,
+            mediaSnapshotDualConsent: snapOk,
+            zeroRecordingEnforced: true,
+            status: rec.status
+          }, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${rec.consentRef}-attestation.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast(`Exported ${rec.consentRef}-attestation.json`, 'ok');
+        };
+
+        const dlg = document.getElementById('attestationDialog');
+        if (!dlg.open) dlg.showModal();
+      }
+
+      /* ---- Record New Teleconsent Modal ---- */
+      function populateRecordConsentFormSelects() {
+        const patSel = document.getElementById('rcPatient');
+        const provSel = document.getElementById('rcProvider');
+        const stSel = document.getElementById('rcState');
+        const sessSel = document.getElementById('rcSession');
+
+        patSel.innerHTML = state.patients.map(p => `<option value="${esc(p.id)}">${esc(resolvePatientName(p))} (${esc(p.mrn)})</option>`).join('');
+        provSel.innerHTML = state.providers.map(p => `<option value="${esc(p.id)}">${esc(providerLabel(p))} — ${esc(getProviderStates(p).join('/'))}</option>`).join('');
+        stSel.innerHTML = getJurisdictions().concat(EXTRA_TEST_STATES).map(st => `<option value="${esc(st)}">${esc(st)}</option>`).join('');
+        sessSel.innerHTML = `<option value="">None / Standalone Consent</option>` + state.sessions.map(s => {
+          const p = state.patients.find(pt => pt.id === s.patientId);
+          return `<option value="${esc(s.id)}">${esc(s.sessionRef)} — ${esc(resolvePatientName(p))}</option>`;
+        }).join('');
+
+        updateConsentLicensePrecheck();
+      }
+
+      function updateConsentLicensePrecheck() {
+        const provId = document.getElementById('rcProvider').value;
+        const st = document.getElementById('rcState').value;
+        const prov = state.providers.find(p => p.id === provId);
+        const box = document.getElementById('rcLicensePrecheck');
+        if (!prov || !box) return;
+        const ok = getProviderStates(prov).includes(st);
+        box.className = ok ? 'paper-box ok' : 'paper-box crit';
+        box.innerHTML = ok
+          ? `<strong><i class="fas fa-check-circle" style="margin-right:5px"></i>Licensure Check Passed (${esc(st)})</strong><span>Will seal as <code>VERIFIED</code> with license <code>${esc(generateLicenseStub(st, prov))}</code>.</span>`
+          : `<strong><i class="fas fa-ban" style="margin-right:5px"></i>Cross-State Licensure Mismatch (${esc(st)})</strong><span>${esc(providerLabel(prov))} is licensed only in [${esc(getProviderStates(prov).join(', '))}]. Saving will seal as <code>FLAGGED_LICENSE_BLOCK</code> and trigger the 422 warm-transfer guardrail.</span>`;
+      }
+
+      async function handleRecordConsentSubmit(ev) {
+        ev.preventDefault();
+        const btn = document.getElementById('rcSubmitBtn');
+        const origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Sealing…</span>';
+
+        const patId = document.getElementById('rcPatient').value;
+        const provId = document.getElementById('rcProvider').value;
+        const st = document.getElementById('rcState').value;
+        const method = document.getElementById('rcMethod').value;
+        const sessId = document.getElementById('rcSession').value;
+        const phone = document.getElementById('rcPhone').value.trim();
+        const addr = document.getElementById('rcAddress').value.trim();
+        const scribe = document.getElementById('rcScribe').checked;
+        const snap = document.getElementById('rcSnapshot').checked;
+        const notes = document.getElementById('rcNotes').value.trim();
+
+        const pat = state.patients.find(p => p.id === patId);
+        const prov = state.providers.find(p => p.id === provId);
+        const sess = state.sessions.find(s => s.id === sessId);
+        const isLicensed = prov ? getProviderStates(prov).includes(st) : false;
+        const ref = nextConsentRef();
+        const nowIso = new Date().toISOString();
+
+        const payload = {
+          patientId: patId,
+          sessionId: sessId || '',
+          consentRef: ref,
+          consentedAt: nowIso,
+          consentMethod: method,
+          verifiedPatientStateCode: st,
+          e911StreetAddress: addr,
+          e911CallbackPhone: phone,
+          providerLicenseNumberVerified: isLicensed ? generateLicenseStub(st, prov) : 'LICENSE_MISMATCH_BLOCKED',
+          mediaSnapshotDualConsent: snap,
+          ambientScribeConsented: scribe,
+          version: 1,
+          status: isLicensed ? 'VERIFIED' : 'FLAGGED_LICENSE_BLOCK',
+          ownerName: providerLabel(prov),
+          title: `${resolvePatientName(pat)} — ${st} ${method === 'DIGITAL_SIGNATURE' ? 'Digital' : 'Verbal'} Teleconsent`,
+          operationalSummary: notes || (isLicensed ? 'Append-only teleconsent sealed; E911 dispatch verified; zero-recording enforced.' : `Flagged cross-state mismatch: patient in ${st}, assigned clinician lacks ${st} license.`),
+          crossSuiteRef: `${sess ? sess.sessionRef + ' · ' : ''}${pat ? pat.mrn : ''}`.trim()
+        };
+
+        const tempId = 'local-' + Date.now();
+        const optimisticRec = { id: tempId, ...payload };
+        const prevConsents = state.consents.slice();
+        state.consents.unshift(optimisticRec);
+        renderAll();
+
+        try {
+          if (state.mode === 'live' && window.rapiderApi && typeof window.rapiderApi.create === 'function') {
+            const created = await window.rapiderApi.create('HltTelehealthConsentLog', payload);
+            if (created && created.id) {
+              state.consents = state.consents.map(c => c.id === tempId ? { ...optimisticRec, ...created } : c);
+            }
+            clearSwrCache('HltTelehealthConsentLog');
+            if (typeof window.rapiderApi.broadcast === 'function') {
+              window.rapiderApi.broadcast('RECORD_CREATED', { entity: 'HltTelehealthConsentLog', consentRef: ref });
+            }
+          }
+          document.getElementById('recordConsentDialog').close();
+          document.getElementById('recordConsentForm').reset();
+          showToast(
+            isLicensed
+              ? `Sealed immutable consent ${ref} (${st} verified).`
+              : `Recorded ${ref} as FLAGGED_LICENSE_BLOCK (422 transfer guardrail triggered).`,
+            isLicensed ? 'ok' : 'warn'
+          );
+          renderAll();
+        } catch (err) {
+          state.consents = prevConsents;
+          renderAll();
+          showToast('Could not save teleconsent record: ' + (err?.message || 'Unexpected error'), 'crit');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
+
+      /* ---- Cross-State Warm Transfer Modal ---- */
+      function openTransferModal(consentId) {
+        const rec = state.consents.find(c => c.id === consentId);
+        if (!rec) return;
+        state.activeTransferConsentId = consentId;
+        const pat = resolvePatient(rec);
+        const sess = resolveSession(rec);
+        const st = String(rec.verifiedPatientStateCode || '').toUpperCase();
+
+        const eligible = state.providers
+          .filter(p => getProviderStates(p).includes(st))
+          .sort((a, b) => Number(normalizeBool(b.isOnCallActive)) - Number(normalizeBool(a.isOnCallActive)));
+
+        document.getElementById('transferSubtitle').textContent = `Reassign ${resolvePatientName(pat)} (${pat ? pat.mrn : ''})${sess ? ' · ' + sess.sessionRef : ''} to an active ${st}-licensed clinician. Original ${rec.consentRef} remains preserved.`;
+
+        const body = document.getElementById('transferBody');
+        if (eligible.length === 0) {
+          body.innerHTML = `<div class="paper-box crit"><strong>No licensed clinicians in ${esc(st)}</strong><span>Add an active ${esc(st)} license or reschedule patient.</span></div>`;
+        } else {
+          body.innerHTML = `<div class="transfer-list">` + eligible.map((p, idx) => {
+            const onCall = normalizeBool(p.isOnCallActive);
+            const recBadge = idx === 0 && onCall;
+            return `
+              <div class="transfer-option ${recBadge ? 'recommended' : ''}">
+                <div class="transfer-meta">
+                  <strong>
+                    <span>${esc(providerLabel(p))}</span>
+                    ${recBadge ? '<span class="tag tag-ok"><i class="fas fa-star"></i> Recommended On-Call</span>' : (onCall ? '<span class="tag tag-info">On-Call</span>' : '<span class="tag tag-neutral">Off-Call</span>')}
+                  </strong>
+                  <span>${esc(p.specialty || '')} · Licensed: ${esc(getProviderStates(p).join(', '))} · NPI <span class="tabular">${esc(p.npiNumber || '—')}</span></span>
+                </div>
+                <button type="button" class="btn sm ${recBadge ? 'primary' : 'soft-primary'}" data-exec-transfer="${esc(p.id)}" style="${recBadge ? 'color: #ffffff !important;' : ''}">
+                  <i class="fas fa-exchange-alt"></i><span>Transfer &amp; Re-Verify</span>
+                </button>
+              </div>
+            `;
+          }).join('') + `</div>`;
+        }
+
+        const attDlg = document.getElementById('attestationDialog');
+        if (attDlg.open) attDlg.close();
+        document.getElementById('transferDialog').showModal();
+      }
+
+      async function executeWarmTransfer(newProviderId, triggerBtn) {
+        const rec = state.consents.find(c => c.id === state.activeTransferConsentId);
+        const newProv = state.providers.find(p => p.id === newProviderId);
+        if (!rec || !newProv) return;
+        const sess = resolveSession(rec);
+        const pat = resolvePatient(rec);
+        const st = String(rec.verifiedPatientStateCode || '').toUpperCase();
+        const origHtml = triggerBtn.innerHTML;
+        triggerBtn.disabled = true;
+        triggerBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Transferring…</span>';
+
+        const prevConsents = state.consents.slice();
+        const prevSessions = state.sessions.slice();
+        const newRef = nextConsentRef();
+        const newConsentPayload = {
+          patientId: rec.patientId,
+          sessionId: rec.sessionId || (sess ? sess.id : ''),
+          consentRef: newRef,
+          consentedAt: new Date().toISOString(),
+          consentMethod: 'DIGITAL_SIGNATURE',
+          verifiedPatientStateCode: st,
+          e911StreetAddress: rec.e911StreetAddress,
+          e911CallbackPhone: rec.e911CallbackPhone,
+          providerLicenseNumberVerified: generateLicenseStub(st, newProv),
+          mediaSnapshotDualConsent: normalizeBool(rec.mediaSnapshotDualConsent),
+          ambientScribeConsented: normalizeBool(rec.ambientScribeConsented),
+          version: 1,
+          status: 'VERIFIED',
+          ownerName: providerLabel(newProv),
+          title: `${resolvePatientName(pat)} — Warm Transfer ${st} Verification`,
+          operationalSummary: `Warm transfer from ${rec.consentRef} (${rec.ownerName}) to ${providerLabel(newProv)}. Active ${st} licensure verified; original block record preserved.`,
+          crossSuiteRef: rec.crossSuiteRef || ''
+        };
+
+        // Mark original record note context while appending new verified attestation
+        const tempId = 'local-xfer-' + Date.now();
+        state.consents.unshift({ id: tempId, ...newConsentPayload });
+        if (sess) {
+          state.sessions = state.sessions.map(s => s.id === sess.id ? { ...s, providerId: newProv.id } : s);
+        }
+
+        try {
+          if (state.mode === 'live' && window.rapiderApi) {
+            if (typeof window.rapiderApi.create === 'function') {
+              const created = await window.rapiderApi.create('HltTelehealthConsentLog', newConsentPayload);
+              if (created && created.id) {
+                state.consents = state.consents.map(c => c.id === tempId ? { ...c, ...created } : c);
+              }
+              clearSwrCache('HltTelehealthConsentLog');
+            }
+            if (sess && typeof window.rapiderApi.updateById === 'function') {
+              await window.rapiderApi.updateById('HltTelehealthSession', sess.id, { providerId: newProv.id });
+              clearSwrCache('HltTelehealthSession');
+            }
+            if (typeof window.rapiderApi.broadcast === 'function') {
+              window.rapiderApi.broadcast('RECORD_CREATED', { entity: 'HltTelehealthConsentLog', consentRef: newRef });
+              window.rapiderApi.broadcast('RECORD_UPDATED', { entity: 'HltTelehealthSession', sessionId: sess?.id });
+            }
+          }
+          document.getElementById('transferDialog').close();
+          showToast(`Transferred to ${providerLabel(newProv)} and sealed verified attestation ${newRef}.`, 'ok');
+          renderAll();
+        } catch (err) {
+          state.consents = prevConsents;
+          state.sessions = prevSessions;
+          renderAll();
+          showToast('Warm transfer failed: ' + (err?.message || 'Unexpected error'), 'crit');
+        } finally {
+          triggerBtn.disabled = false;
+          triggerBtn.innerHTML = origHtml;
+        }
+      }
+
+      /* ---- CSV Audit Export ---- */
+      function exportCsv() {
+        const rows = getFilteredConsents();
+        const header = ['consentRef', 'consentedAt', 'patientMrn', 'patientName', 'verifiedPatientStateCode', 'ownerName', 'providerLicenseNumberVerified', 'consentMethod', 'e911StreetAddress', 'e911CallbackPhone', 'ambientScribeConsented', 'mediaSnapshotDualConsent', 'zeroRecordingEnforced', 'status', 'crossSuiteRef'];
+        const csvCell = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+        const lines = [header.join(',')];
+        rows.forEach(c => {
+          const p = resolvePatient(c);
+          lines.push([
+            c.consentRef,
+            c.consentedAt,
+            p ? p.mrn : '',
+            resolvePatientName(p),
+            c.verifiedPatientStateCode,
+            c.ownerName,
+            c.providerLicenseNumberVerified,
+            c.consentMethod,
+            c.e911StreetAddress,
+            c.e911CallbackPhone,
+            normalizeBool(c.ambientScribeConsented),
+            normalizeBool(c.mediaSnapshotDualConsent),
+            true,
+            c.status,
+            c.crossSuiteRef || ''
+          ].map(csvCell).join(','));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `teleconsent-licensure-audit-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${rows.length} immutable audit row(s) to CSV.`, 'ok');
+      }
+
+      /* ---- Grounded Compliance Copilot ---- */
+      function buildCopilotAnswer(prompt) {
+        const q = String(prompt || '').toLowerCase();
+        const blocked = state.consents.filter(c => c.status === 'FLAGGED_LICENSE_BLOCK');
+        const noScribe = state.consents.filter(c => !normalizeBool(c.ambientScribeConsented));
+        const dualSnap = state.consents.filter(c => normalizeBool(c.mediaSnapshotDualConsent));
+        const verbal = state.consents.filter(c => c.consentMethod === 'VERBAL_ATTESTED_EMERGENCY');
+        const singleStates = getJurisdictions().filter(st => state.providers.filter(p => getProviderStates(p).includes(st) && normalizeBool(p.isOnCallActive)).length <= 1);
+
+        if (q.includes('snapshot') || q.includes('zero-recording') || q.includes('photo')) {
+          return `<strong>Zero-Recording &amp; Dual-Snapshot Audit:</strong> All <strong>${state.consents.length}</strong> records enforce Zero-Recording by default. <strong>${dualSnap.length}</strong> record(s) carry explicit dual consent for AES-256 <code>DriveFile</code> clinical snapshots:<ul>${dualSnap.map(c => `<li><strong>${esc(c.consentRef)}</strong> (${esc(resolvePatientName(resolvePatient(c)))}, ${esc(c.verifiedPatientStateCode)}) — ${esc(c.crossSuiteRef || '')}</li>`).join('')}</ul>`;
+        }
+        if (q.includes('e911') || q.includes('emergency') || q.includes('verbal') || q.includes('audio')) {
+          return `<strong>E911 &amp; Emergency Consent Verification:</strong> 100% (${state.consents.length}/${state.consents.length}) of logs include verified street addresses and callback phone numbers. Emergency verbal attestations (<strong>${verbal.length}</strong>):<ul>${verbal.map(c => `<li><strong>${esc(c.consentRef)}</strong> — ${esc(resolvePatientName(resolvePatient(c)))}: ${esc(c.e911StreetAddress)} (${esc(c.e911CallbackPhone)})</li>`).join('') || '<li>None recorded.</li>'}</ul>`;
+        }
+        if (q.includes('single') || q.includes('only 1') || q.includes('coverage') || q.includes('on-call')) {
+          return `<strong>Single-Clinician On-Call State Risk:</strong> Out of <strong>${getJurisdictions().length}</strong> active jurisdictions, <strong>${singleStates.length}</strong> state(s) have &le;1 on-call clinician:<ul>${singleStates.map(st => {
+            const names = state.providers.filter(p => getProviderStates(p).includes(st)).map(p => providerLabel(p)).join(', ');
+            return `<li><strong>${esc(st)}</strong>: ${esc(names || 'None')}</li>`;
+          }).join('')}</ul>`;
+        }
+        return `<strong>Cross-State Blocks &amp; AI Scribe Exceptions:</strong><ul>` +
+          `<li><strong>Licensure Blocks (${blocked.length}):</strong> ${blocked.length ? blocked.map(c => `${esc(c.consentRef)} (${esc(resolvePatientName(resolvePatient(c)))}, ${esc(c.verifiedPatientStateCode)} vs. ${esc(c.ownerName)})`).join('; ') : 'None active.'}</li>` +
+          `<li><strong>Ambient AI Scribe Not Consented (${noScribe.length}):</strong> ${noScribe.map(c => `${esc(c.consentRef)} (${esc(resolvePatientName(resolvePatient(c)))})`).join(', ')} — AI drafting strictly disabled for these encounters.</li>` +
+          `</ul>`;
+      }
+
+      function appendCopilotTurn(text) {
+        const thread = document.getElementById('copilotThread');
+        const userEl = document.createElement('div');
+        userEl.className = 'msg-bubble user';
+        userEl.textContent = text;
+        thread.appendChild(userEl);
+
+        const aiEl = document.createElement('div');
+        aiEl.className = 'msg-bubble ai';
+        aiEl.innerHTML = buildCopilotAnswer(text);
+        thread.appendChild(aiEl);
+        thread.scrollTop = thread.scrollHeight;
+
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+            appSlug: 'telemedicine-and-virtual-care',
+            route: 'consent-licensure-log',
+            prompt: text
+          });
+        }
+      }
+
+      /* ---- Event Binding ---- */
+      document.getElementById('btnViewLedger').addEventListener('click', () => switchView('ledger'));
+      document.getElementById('btnViewMatrix').addEventListener('click', () => switchView('matrix'));
+      document.getElementById('btnOpenGuardrail').addEventListener('click', () => switchView('matrix'));
+      document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+
+      document.getElementById('btnRecordConsent').addEventListener('click', () => {
+        populateRecordConsentFormSelects();
+        document.getElementById('recordConsentDialog').showModal();
+      });
+      document.getElementById('recordConsentForm').addEventListener('submit', handleRecordConsentSubmit);
+      document.getElementById('rcProvider').addEventListener('change', updateConsentLicensePrecheck);
+      document.getElementById('rcState').addEventListener('change', updateConsentLicensePrecheck);
+
+      document.getElementById('btnOpenCopilot').addEventListener('click', () => {
+        const thread = document.getElementById('copilotThread');
+        if (!thread.hasChildNodes()) {
+          const intro = document.createElement('div');
+          intro.className = 'msg-bubble ai';
+          intro.innerHTML = buildCopilotAnswer('blocked');
+          thread.appendChild(intro);
+        }
+        document.getElementById('copilotDialog').showModal();
+      });
+      document.getElementById('copilotForm').addEventListener('submit', ev => {
+        ev.preventDefault();
+        const input = document.getElementById('copilotInput');
+        const txt = input.value.trim();
+        if (!txt) return;
+        input.value = '';
+        appendCopilotTurn(txt);
+      });
+      document.querySelectorAll('.prompt-pill').forEach(btn => {
+        btn.addEventListener('click', () => appendCopilotTurn(btn.getAttribute('data-prompt')));
+      });
+
+      // KPI quick-filter clicks
+      document.getElementById('kpiCardTotal').addEventListener('click', clearAllFilters);
+      document.getElementById('kpiCardBlocked').addEventListener('click', () => {
+        state.filters.status = state.filters.status === 'FLAGGED_LICENSE_BLOCK' ? 'ALL' : 'FLAGGED_LICENSE_BLOCK';
+        switchView('ledger');
+        renderAll();
+      });
+      document.getElementById('kpiCardScribe').addEventListener('click', () => {
+        state.filters.compliance = state.filters.compliance === 'SCRIBE_GRANTED' ? 'ALL' : 'SCRIBE_GRANTED';
+        document.getElementById('filterCompliance').value = state.filters.compliance;
+        switchView('ledger');
+        renderAll();
+      });
+      document.getElementById('btnFilterDualSnapshot').addEventListener('click', () => {
+        state.filters.compliance = state.filters.compliance === 'SNAPSHOT_APPROVED' ? 'ALL' : 'SNAPSHOT_APPROVED';
+        document.getElementById('filterCompliance').value = state.filters.compliance;
+        switchView('ledger');
+        renderAll();
+      });
+
+      // Filter inputs
+      document.getElementById('searchInput').addEventListener('input', ev => {
+        state.filters.search = ev.target.value || '';
+        renderActiveFilterTags();
+        renderAuditTable();
+      });
+      document.getElementById('filterState').addEventListener('change', ev => {
+        state.filters.state = ev.target.value;
+        renderAll();
+      });
+      document.getElementById('filterMethod').addEventListener('change', ev => {
+        state.filters.method = ev.target.value;
+        renderActiveFilterTags();
+        renderAuditTable();
+      });
+      document.getElementById('filterCompliance').addEventListener('change', ev => {
+        state.filters.compliance = ev.target.value;
+        renderKpis();
+        renderActiveFilterTags();
+        renderAuditTable();
+      });
+      document.getElementById('btnEmptyClearAll').addEventListener('click', clearAllFilters);
+
+      // Simulator inputs
+      ['simStateSelect', 'simProviderSelect', 'simConsentSigned', 'simScribeConsent'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderSimulatorResult);
+      });
+
+      // Delegated clicks
+      document.addEventListener('click', ev => {
+        const t = ev.target;
+        if (!t || typeof t.closest !== 'function') return;
+
+        const closeBtn = t.closest('[data-close-dialog]');
+        if (closeBtn) {
+          const dlg = document.getElementById(closeBtn.getAttribute('data-close-dialog'));
+          if (dlg && dlg.open) dlg.close();
+          return;
+        }
+
+        const tabBtn = t.closest('[data-status-tab]');
+        if (tabBtn) {
+          state.filters.status = tabBtn.getAttribute('data-status-tab');
+          renderAll();
+          return;
+        }
+
+        const stateTile = t.closest('[data-state-tile]');
+        if (stateTile) {
+          const st = stateTile.getAttribute('data-state-tile');
+          state.filters.state = state.filters.state === st ? 'ALL' : st;
+          switchView('ledger');
+          renderAll();
+          return;
+        }
+
+        const mxCell = t.closest('[data-matrix-state]');
+        if (mxCell) {
+          state.filters.state = mxCell.getAttribute('data-matrix-state');
+          switchView('ledger');
+          renderAll();
+          return;
+        }
+
+        const clearChip = t.closest('[data-clear-filter]');
+        if (clearChip) {
+          const k = clearChip.getAttribute('data-clear-filter');
+          if (k === 'search') { state.filters.search = ''; document.getElementById('searchInput').value = ''; }
+          if (k === 'status') state.filters.status = 'ALL';
+          if (k === 'state') { state.filters.state = 'ALL'; document.getElementById('filterState').value = 'ALL'; }
+          if (k === 'method') { state.filters.method = 'ALL'; document.getElementById('filterMethod').value = 'ALL'; }
+          if (k === 'compliance') { state.filters.compliance = 'ALL'; document.getElementById('filterCompliance').value = 'ALL'; }
+          renderAll();
+          return;
+        }
+
+        if (t.closest('#btnClearAllFilters')) {
+          clearAllFilters();
+          return;
+        }
+
+        const inspectBtn = t.closest('[data-inspect-id]');
+        if (inspectBtn) {
+          openAttestation(inspectBtn.getAttribute('data-inspect-id'));
+          return;
+        }
+
+        const transferBtn = t.closest('[data-transfer-id]');
+        if (transferBtn) {
+          openTransferModal(transferBtn.getAttribute('data-transfer-id'));
+          return;
+        }
+
+        const execTransfer = t.closest('[data-exec-transfer]');
+        if (execTransfer) {
+          executeWarmTransfer(execTransfer.getAttribute('data-exec-transfer'), execTransfer);
+          return;
+        }
+
+        const copyBtn = t.closest('[data-copy-e911]');
+        if (copyBtn) {
+          navigator.clipboard?.writeText(copyBtn.getAttribute('data-copy-e911')).catch(() => {});
+          showToast('E911 street address & callback copied.', 'ok');
+          return;
+        }
+
+        const simPick = t.closest('[data-sim-pick]');
+        if (simPick) {
+          document.getElementById('simProviderSelect').value = simPick.getAttribute('data-sim-pick');
+          renderSimulatorResult();
+          return;
+        }
+
+        const footNav = t.closest('[data-foot-nav]');
+        if (footNav) {
+          ev.preventDefault();
+          const attDlg = document.getElementById('attestationDialog');
+          if (attDlg.open) attDlg.close();
+          navigateToRoute(footNav.getAttribute('data-foot-nav'), footNav.getAttribute('data-foot-id') || '');
+          return;
+        }
+
+        const navLink = t.closest('[data-nav-route]');
+        if (navLink && window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          ev.preventDefault();
+          navigateToRoute(navLink.getAttribute('data-nav-route'), navLink.getAttribute('data-nav-id') || '');
+        }
+      });
+
+      // Dialog backdrop dismissal
+      document.querySelectorAll('dialog.modal').forEach(dlg => {
+        dlg.addEventListener('click', ev => {
+          if (ev.target === dlg) dlg.close();
+        });
+      });
+
+      // Cross-iframe event bus refresh
+      if (window.rapiderApi && typeof window.rapiderApi.on === 'function') {
+        ['RECORD_CREATED', 'RECORD_UPDATED'].forEach(evt => {
+          window.rapiderApi.on(evt, payload => {
+            if (!payload || !payload.entity || payload.entity === 'HltTelehealthConsentLog' || payload.entity === 'HltTelehealthSession') {
+              loadData();
+            }
+          });
+        });
+      }
+
+      loadData();
+    })();
+  </script>
+</body>
+</html>

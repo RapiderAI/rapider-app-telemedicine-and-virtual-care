@@ -1,0 +1,3716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enroll RPM Device / New eConsult — Rapider Telemedicine &amp; Virtual Care</title>
+  <script src="https://kit.fontawesome.com/5b23df26dc.js" crossorigin="anonymous"></script>
+  <script src="/assets/js/rapider-components.js" defer></script>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5743ce;
+      --primary-soft: #f3f0ff;
+      --primary-border: #d9d1ff;
+      --hero-bg: #252840;
+      --hero-bg-elev: #313554;
+      --hero-ink: #ffffff;
+      --hero-muted: #c4c9e2;
+      --canvas: #f5f6fa;
+      --card: #ffffff;
+      --card-subtle: #fafbfe;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d5dce8;
+
+      --crit: #b91c1c;
+      --crit-bg: #fef2f2;
+      --crit-border: #fecaca;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --info: #1d4ed8;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --neutral: #475569;
+      --neutral-bg: #f1f5f9;
+      --neutral-border: #cbd5e1;
+
+      --radius-card: 14px;
+      --radius-ctrl: 10px;
+      --radius-tag: 5px;
+      --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .sr-only,
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip-path: inset(50%) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    /* ---- Outer 2-Column Host-Safe Shell ---- */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+      transition: grid-template-columns 0.2s ease;
+    }
+    .shell.sidebar-collapsed {
+      grid-template-columns: 68px minmax(0, 1fr) !important;
+    }
+
+    /* ---- Collapsible Left Sidebar ---- */
+    aside.sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 40;
+      transition: width 0.2s ease, padding 0.2s ease;
+    }
+    aside.sidebar.sidebar-collapsed {
+      width: 68px;
+      padding: 14px 8px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 4px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: 0;
+      padding: 4px;
+      margin: 0;
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+      border-radius: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .brand:hover { background: var(--canvas); }
+    .suite-icon-container {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+    .suite-expand-icon { display: none; font-size: 12px; }
+    .sidebar-collapsed .brand:hover .suite-icon { display: none; }
+    .sidebar-collapsed .brand:hover .suite-expand-icon { display: inline-block; }
+    .suite-title-wrap { display: flex; flex-direction: column; min-width: 0; }
+    .suite-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .suite-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sidebar-collapse-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 11px;
+    }
+    .sidebar-collapse-btn:hover { color: var(--ink); border-color: var(--border-strong); background: var(--canvas); }
+    .sidebar-collapsed .suite-title-wrap,
+    .sidebar-collapsed .sidebar-collapse-btn,
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .nav-group-title,
+    .sidebar-collapsed .sidebar-footer-card { display: none !important; }
+    .sidebar-collapsed .brand-row { justify-content: center; }
+    .sidebar-collapsed .brand { flex: 0; justify-content: center; }
+    .sidebar-collapsed .nav-link { justify-content: center; padding: 10px 0; }
+
+    .nav-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-group-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 6px 10px 4px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      color: #5b667d;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-link i { width: 16px; text-align: center; font-size: 13px; flex-shrink: 0; }
+    .nav-link:hover { background: var(--canvas); color: var(--ink); }
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-footer-card {
+      margin-top: auto;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sidebar-footer-card strong {
+      color: var(--ink);
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .shade { display: none; }
+
+    /* ---- Main Canvas ---- */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+      display: block;
+    }
+    .page {
+      width: 100%;
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 20px 26px 48px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ---- Editorial Header ---- */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .head-left { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .head-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .back-link:hover { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.085em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    h1.page-title {
+      margin: 0;
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 78ch;
+    }
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mobile-menu {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* ---- Buttons, Segmented Controls & Semantic Tags ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--canvas); border-color: #c2cce0; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.56; cursor: not-allowed; }
+    .btn.sm { height: 30px; padding: 0 10px; font-size: 11.5px; border-radius: 7px; gap: 5px; }
+    .btn.xs { height: 26px; padding: 0 8px; font-size: 11px; border-radius: 6px; gap: 4px; }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+    .btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff !important;
+    }
+    .btn.danger {
+      background: var(--crit);
+      border-color: var(--crit);
+      color: #ffffff !important;
+    }
+    .btn.danger:hover:not(:disabled) {
+      background: #991b1b;
+      border-color: #991b1b;
+      color: #ffffff !important;
+    }
+    .btn.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn.quiet:hover:not(:disabled) { background: var(--canvas); color: var(--ink); border-color: var(--border); }
+    .btn.soft {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+    .btn.soft:hover:not(:disabled) { background: #e8e2ff; }
+    .btn:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background: #eaedf5;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: #536079;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .segmented button:hover:not(.active) { color: var(--ink); }
+    .segmented button.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(23, 33, 55, 0.08);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: var(--radius-tag);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+    .tag-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .tag-crit { background: var(--crit-bg); color: var(--crit); border-color: var(--crit-border); }
+    .tag-info { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
+    .tag-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .tag-neutral { background: var(--neutral-bg); color: var(--neutral); border-color: var(--neutral-border); }
+
+    /* ---- Program Pulse Ribbon (3 Compact Tiles) ---- */
+    .pulse-ribbon {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .pulse-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+    .pulse-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .pulse-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .pulse-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .pulse-value span.sub { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .pulse-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .pulse-icon.primary { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .pulse-icon.info { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
+    .pulse-icon.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+
+    /* ---- Split-Pane Guided Composer Layout ---- */
+    .composer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 376px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .composer-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .composer-card-head {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .composer-card-head h2 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .composer-card-head p {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* ---- Form Fieldsets & Accessible Inputs ---- */
+    .form-sections {
+      display: flex;
+      flex-direction: column;
+    }
+    fieldset.form-step {
+      margin: 0;
+      padding: 18px 20px;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      min-width: 0;
+    }
+    fieldset.form-step:last-of-type { border-bottom: 0; }
+    fieldset.form-step > legend {
+      float: left;
+      width: 100%;
+      padding: 0;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .step-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-hint { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      clear: both;
+    }
+    .field-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      clear: both;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .field.span-2 { grid-column: span 2; }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .req-star { color: var(--crit); font-weight: 700; }
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .text-input,
+    .select-input,
+    .textarea-input {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.4;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .textarea-input {
+      min-height: 92px;
+      resize: vertical;
+    }
+    .text-input:focus,
+    .select-input:focus,
+    .textarea-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.14);
+    }
+
+    /* Post-interaction validation styling (:user-invalid + fallback) */
+    .error-msg {
+      display: none;
+      font-size: 11.5px;
+      color: var(--crit);
+      font-weight: 600;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--crit) !important;
+      background-color: var(--crit-bg) !important;
+    }
+    :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) ~ .error-msg {
+      display: flex;
+    }
+    .input-action-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .input-action-row .text-input { flex: 1; min-width: 0; }
+
+    /* ---- Visual Radio Cards (Pathways, Devices, Consult Kind) ---- */
+    .pathway-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      clear: both;
+    }
+    .device-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      clear: both;
+    }
+    .kind-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      clear: both;
+    }
+    .radio-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      min-width: 0;
+    }
+    .radio-card:hover { background: var(--card-subtle); border-color: #b7c3da; }
+    .radio-card input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+    .radio-card:has(input[type="radio"]:checked),
+    .radio-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .radio-card:has(input[type="radio"]:focus-visible) {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .rc-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--canvas);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+    .radio-card.selected .rc-icon,
+    .radio-card:has(input:checked) .rc-icon {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .rc-title { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .rc-sub { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+    .kind-card-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    /* ---- Inline Context Banner & Callouts ---- */
+    .context-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-subtle);
+      font-size: 12px;
+      color: var(--ink);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      clear: both;
+    }
+    .context-banner.warn { background: var(--warn-bg); border-color: var(--warn-border); color: #78350f; }
+    .context-banner.crit { background: var(--crit-bg); border-color: var(--crit-border); color: #7f1d1d; }
+    .context-banner.ok { background: var(--ok-bg); border-color: var(--ok-border); color: #064e3b; }
+    .context-banner.info { background: var(--info-bg); border-color: var(--info-border); color: #1e3a8a; }
+    .context-banner strong { font-weight: 700; }
+
+    .red-flag-banner {
+      padding: 13px 15px;
+      border-radius: 11px;
+      background: var(--crit-bg);
+      border: 1.5px solid var(--crit);
+      color: #7f1d1d;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      clear: both;
+    }
+    .red-flag-banner i { font-size: 18px; color: var(--crit); margin-top: 2px; flex-shrink: 0; }
+    .red-flag-banner h3 { margin: 0 0 3px; font-size: 13.5px; color: var(--crit); font-weight: 700; }
+    .red-flag-banner p { margin: 0; font-size: 12px; line-height: 1.4; }
+
+    /* ---- Checkboxes & Red Flag Toggles ---- */
+    .checkbox-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card-subtle);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .checkbox-card:hover { background: var(--canvas); }
+    .checkbox-card input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .checkbox-card.checked-ok { background: var(--ok-bg); border-color: var(--ok-border); }
+    .checkbox-card strong { display: block; font-size: 12.5px; color: var(--ink); }
+    .checkbox-card span { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+    .red-flag-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      clear: both;
+    }
+    .rf-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .rf-item:hover { background: var(--card-subtle); }
+    .rf-item input[type="checkbox"] { accent-color: var(--crit); width: 15px; height: 15px; flex-shrink: 0; }
+    .rf-item:has(input:checked) {
+      background: var(--crit-bg);
+      border-color: var(--crit);
+      color: var(--crit);
+    }
+
+    /* ---- Progressive Fallback Styling for <rapider-phone-input> ---- */
+    rapider-phone-input {
+      display: block;
+      width: 100%;
+    }
+    .rpi-fallback {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--card);
+      overflow: hidden;
+      height: 38px;
+    }
+    .rpi-fallback:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.14);
+    }
+    .rpi-dial-select {
+      height: 100%;
+      border: 0;
+      border-right: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0 8px;
+      cursor: pointer;
+    }
+    .rpi-num-input {
+      border: 0;
+      outline: 0;
+      padding: 0 11px;
+      height: 100%;
+      width: 100%;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    /* ---- Threshold Error Alert Row ---- */
+    .threshold-inline-msg {
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      clear: both;
+    }
+    .threshold-inline-msg.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+    .threshold-inline-msg.err { background: var(--crit-bg); color: var(--crit); border: 1px solid var(--crit-border); }
+
+    /* ---- Dropzone & Attachment Chips ---- */
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      clear: both;
+    }
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 11px;
+      background: var(--card-subtle);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      clear: both;
+    }
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .dropzone-info { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .dropzone-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--info-bg);
+      color: var(--info);
+      border: 1px solid var(--info-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .dropzone-text strong { display: block; font-size: 12.5px; color: var(--ink); }
+    .dropzone-text span { display: block; font-size: 11.5px; color: var(--muted); }
+    .attach-chips { display: flex; flex-wrap: wrap; gap: 7px; clear: both; }
+    .attach-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .attach-chip i.lock { color: var(--ok); }
+    .attach-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 12px;
+      line-height: 1;
+    }
+    .attach-chip button:hover { color: var(--crit); }
+
+    /* ---- Form Action Footer Bar ---- */
+    .form-footer {
+      padding: 14px 20px;
+      background: var(--card-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ---- Sticky Right Preview Rail ---- */
+    aside.preview-rail {
+      position: sticky;
+      top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .hero-preview {
+      background: var(--hero-bg);
+      color: var(--hero-ink);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      border: 1px solid #353a5d;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hp-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hp-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--hero-muted);
+    }
+    .hp-ref {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+      color: #ffffff;
+    }
+    .hp-sub {
+      font-size: 12.5px;
+      color: var(--hero-muted);
+      line-height: 1.35;
+    }
+    .hp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hp-badge.ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.35); }
+    .hp-badge.warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(252, 211, 77, 0.35); }
+    .hp-badge.crit { background: rgba(239, 68, 68, 0.24); color: #fca5a5; border: 1px solid rgba(252, 165, 165, 0.45); }
+    .hp-badge.info { background: rgba(96, 165, 250, 0.2); color: #bfdbfe; border: 1px solid rgba(191, 219, 254, 0.35); }
+
+    .hp-kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .hp-kv {
+      background: var(--hero-bg-elev);
+      border-radius: 9px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+    .hp-kv span {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--hero-muted);
+      font-weight: 600;
+    }
+    .hp-kv strong {
+      display: block;
+      font-size: 12px;
+      color: #ffffff;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rail-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .rail-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rail-card-head h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .rail-card-head span.meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* ---- Interactive Reading Simulator ---- */
+    .sim-box {
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .sim-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .sim-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .sim-result {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* ---- CPT Checklist ---- */
+    .check-list { display: flex; flex-direction: column; gap: 7px; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .check-row-left { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--ink); min-width: 0; }
+    .check-row-left i.ok { color: var(--ok); }
+    .check-row-left i.warn { color: var(--warn); }
+    .check-row-left i.info { color: var(--info); }
+
+    /* ---- Recent List ---- */
+    .recent-list { display: flex; flex-direction: column; gap: 6px; }
+    .recent-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      text-decoration: none;
+      color: var(--ink);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .recent-item:hover { border-color: var(--primary-border); background: var(--primary-soft); }
+    .ri-left { display: flex; flex-direction: column; min-width: 0; }
+    .ri-ref { font-size: 11.5px; font-weight: 700; color: var(--primary); }
+    .ri-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---- Patient #151 Context Items ---- */
+    .ehr-list { display: flex; flex-direction: column; gap: 6px; }
+    .ehr-row {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ehr-row strong { color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .ehr-row span { color: var(--muted); }
+
+    /* ---- Copilot Slide-Over Drawer ---- */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(2px);
+      z-index: 130;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .drawer-panel {
+      width: 100%;
+      max-width: 440px;
+      height: 100vh;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 40px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer-head {
+      padding: 16px 18px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .drawer-head h2 { margin: 0; font-size: 15.5px; display: flex; align-items: center; gap: 7px; }
+    .drawer-head p { margin: 3px 0 0; font-size: 11.5px; color: var(--hero-muted); }
+    .drawer-close {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .drawer-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .prompt-chip {
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: #4338ca;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .prompt-chip:hover { background: #e8e1ff; }
+    .copilot-thread { display: flex; flex-direction: column; gap: 9px; }
+    .copilot-msg {
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      border: 1px solid var(--border);
+    }
+    .copilot-msg.user { background: var(--canvas); color: var(--ink); font-weight: 600; align-self: flex-end; max-width: 92%; }
+    .copilot-msg.ai { background: #f8f7ff; border-color: var(--primary-border); color: var(--ink); }
+    .copilot-msg.ai ul { margin: 6px 0 0; padding-left: 17px; }
+    .copilot-msg.ai li { margin-bottom: 4px; }
+    .drawer-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--card-subtle);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .drawer-foot .text-input { flex: 1; min-width: 0; }
+
+    /* ---- Toast Notifications ---- */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 160;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 390px;
+    }
+    .toast {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border-radius: 11px;
+      padding: 11px 14px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.25);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12.5px;
+      line-height: 1.38;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .toast.ok { background: #064e3b; border-color: #10b981; }
+    .toast.err { background: #7f1d1d; border-color: #f87171; }
+    .toast.warn { background: #78350f; border-color: #fbbf24; }
+    .toast-body { flex: 1; min-width: 0; }
+    .toast-action {
+      display: inline-flex;
+      margin-top: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 0;
+      cursor: pointer;
+    }
+    .toast-action:hover { background: rgba(255, 255, 255, 0.26); }
+
+    /* ---- Responsive Breakpoints ---- */
+    @media (max-width: 1180px) {
+      .composer-grid { grid-template-columns: minmax(0, 1fr); }
+      aside.preview-rail { position: static; }
+      .pathway-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .device-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+      .pulse-ribbon { grid-template-columns: minmax(0, 1fr); }
+      .field-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .field-grid-2 { grid-template-columns: minmax(0, 1fr); }
+      .field.span-2 { grid-column: auto; }
+      .kind-grid, .red-flag-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .shell,
+      .shell.sidebar-collapsed {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      aside.sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 244px !important;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        z-index: 100;
+      }
+      aside.sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      .shade.mobile-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 95;
+      }
+      .mobile-menu { display: inline-flex; }
+      .page { padding: 14px 14px 36px; }
+      .pathway-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+  <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="appShell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <!-- Collapsible Suite Left Sidebar -->
+    <aside class="sidebar" id="suiteSidebar" aria-label="Application navigation">
+      <div class="brand-row">
+        <button type="button" class="brand" data-action="expand-sidebar" title="Telemedicine &amp; RPM">
+          <span class="suite-icon-container" aria-hidden="true">
+            <i class="fas fa-heartbeat suite-icon"></i>
+            <i class="fas fa-chevron-right suite-expand-icon"></i>
+          </span>
+          <span class="suite-title-wrap">
+            <span class="suite-title">Telemedicine &amp; RPM</span>
+            <span class="suite-sub">Clearview Health · HLT</span>
+          </span>
+        </button>
+        <button type="button" class="sidebar-collapse-btn" data-action="collapse-sidebar" title="Collapse sidebar" aria-label="Collapse sidebar">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <nav class="nav-group" aria-label="Virtual Clinic">
+        <div class="nav-group-title">Virtual Clinic</div>
+        <a class="nav-link" href="#/virtual-command" data-route="virtual-command">
+          <i class="fas fa-wave-square"></i><span class="nav-label">Command Center</span>
+        </a>
+        <a class="nav-link" href="#/waiting-room-queue" data-route="waiting-room-queue">
+          <i class="fas fa-door-open"></i><span class="nav-label">Waiting Room Queue</span>
+        </a>
+        <a class="nav-link" href="#/telehealth-sessions" data-route="telehealth-sessions">
+          <i class="fas fa-video"></i><span class="nav-label">Telehealth Sessions</span>
+        </a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Remote Care and Async">
+        <div class="nav-group-title">Remote Care &amp; Async</div>
+        <a class="nav-link" href="#/async-evisits" data-route="async-evisits">
+          <i class="fas fa-inbox"></i><span class="nav-label">Async e-Visits</span>
+        </a>
+        <a class="nav-link" href="#/rpm-triage-alerts" data-route="rpm-triage-alerts">
+          <i class="fas fa-bell"></i><span class="nav-label">RPM Alert Queue</span>
+        </a>
+        <a class="nav-link" href="#/rpm-devices-cohorts" data-route="rpm-devices-cohorts">
+          <i class="fas fa-tachometer-alt"></i><span class="nav-label">RPM Devices &amp; Timers</span>
+        </a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Programs and Governance">
+        <div class="nav-group-title">Programs &amp; Governance</div>
+        <a class="nav-link" href="#/virtual-rooms-config" data-route="virtual-rooms-config">
+          <i class="fas fa-sliders-h"></i><span class="nav-label">Rooms &amp; Interpreters</span>
+        </a>
+        <a class="nav-link" href="#/consent-licensure-log" data-route="consent-licensure-log">
+          <i class="fas fa-shield-alt"></i><span class="nav-label">Consent &amp; Licensure</span>
+        </a>
+        <a class="nav-link" href="#/virtual-care-analytics" data-route="virtual-care-analytics">
+          <i class="fas fa-chart-line"></i><span class="nav-label">Telehealth Analytics</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer-card">
+        <strong><i class="fas fa-lock" style="color:var(--primary)"></i> Drawer Intake Contract</strong>
+        <span>Zero-recording default<br>AES-256 DriveFile vault<br>try / catch / finally reset</span>
+        <span class="tabular" id="dataModeLabel" style="color:var(--primary);font-weight:600">Connecting data layer…</span>
+      </div>
+    </aside>
+
+    <div class="shade" id="mobileShade" data-action="close-menu"></div>
+
+    <!-- Main Workspace -->
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <div class="head-title-row">
+              <button type="button" class="mobile-menu" data-action="menu" aria-label="Open navigation">
+                <i class="fas fa-bars"></i>
+              </button>
+              <button type="button" class="back-link" id="btnGoBack">
+                <i class="fas fa-arrow-left"></i><span id="btnGoBackLabel">Back to RPM Cohorts</span>
+              </button>
+              <span class="eyebrow">Clearview Health Network · Virtual Care Intake Studio</span>
+              <span class="tag tag-ok"><i class="fas fa-check-circle"></i><span>CPT 99453 · 99454 · 99451/99452</span></span>
+            </div>
+            <h1 class="page-title">Enroll RPM Device / New eConsult</h1>
+            <p class="subtitle">Provision a cellular home biometric pathway with live threshold calibration and emergency caregiver contact, or dispatch a specialty eConsult with red-flag acuity gating and encrypted DriveFile photos.</p>
+          </div>
+          <div class="head-actions">
+            <div class="segmented" role="tablist" aria-label="Intake workflow mode" id="modeSwitcher">
+              <button type="button" role="tab" id="tabModeRpm" data-mode="rpm" aria-selected="true" aria-controls="panelRpm" class="active">
+                <i class="fas fa-heartbeat"></i><span>Enroll RPM Device</span>
+              </button>
+              <button type="button" role="tab" id="tabModeEconsult" data-mode="econsult" aria-selected="false" aria-controls="panelEconsult">
+                <i class="fas fa-stethoscope"></i><span>Submit Specialist eConsult</span>
+              </button>
+            </div>
+            <button type="button" class="btn" id="btnOpenCopilot" data-action="ai">
+              <i class="fas fa-wand-magic-sparkles" style="color:var(--primary)"></i>
+              <span>Ask Copilot</span>
+            </button>
+            <button type="button" class="btn" id="btnDismissTop" title="Close drawer and return">
+              <i class="fas fa-times"></i>
+              <span>Close Drawer</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Program Pulse Ribbon (3 Compact Tiles — Zero Flat Table) -->
+        <section class="pulse-ribbon" aria-label="Active RPM and async eConsult baseline metrics">
+          <div class="pulse-tile">
+            <div class="pulse-meta">
+              <span class="pulse-label">Enrolled RPM Devices</span>
+              <div class="pulse-value tabular" id="kpiRpmTotal">0 <span class="sub" id="kpiRpmSub">Loading…</span></div>
+            </div>
+            <div class="pulse-icon primary" aria-hidden="true"><i class="fas fa-satellite-dish"></i></div>
+          </div>
+          <div class="pulse-tile">
+            <div class="pulse-meta">
+              <span class="pulse-label">Async eConsults &amp; e-Visits</span>
+              <div class="pulse-value tabular" id="kpiEconsultTotal">0 <span class="sub" id="kpiEconsultSub">Loading…</span></div>
+            </div>
+            <div class="pulse-icon info" aria-hidden="true"><i class="fas fa-file-medical"></i></div>
+          </div>
+          <div class="pulse-tile">
+            <div class="pulse-meta">
+              <span class="pulse-label">Guarded Command &amp; HIPAA</span>
+              <div class="pulse-value" style="font-size:14.5px">Idempotent (v1) <span class="sub">AES-256 · Zero-Recording</span></div>
+            </div>
+            <div class="pulse-icon ok" aria-hidden="true"><i class="fas fa-shield-alt"></i></div>
+          </div>
+        </section>
+
+        <!-- Split-Pane Composer Studio -->
+        <section class="composer-grid" aria-label="Dual-mode intake composer and live preview rail">
+          <!-- LEFT PANE: Active Form -->
+          <div class="composer-card">
+            <!-- MODE A: Enroll RPM Device -->
+            <div id="panelRpm" role="tabpanel" aria-labelledby="tabModeRpm">
+              <div class="composer-card-head">
+                <div>
+                  <h2><i class="fas fa-heartbeat" style="color:var(--primary)"></i> New RPM Device Pathway Enrollment</h2>
+                  <p>Creates <code>HltRemotePatientDevice</code> and synced companion assignment alias with exact Decimal128 alert thresholds.</p>
+                </div>
+                <span class="tag tag-primary tabular" id="rpmHeaderRefTag">Ref: RPM-2026-0120</span>
+              </div>
+
+              <form id="rpmEnrollForm" class="form-sections" method="POST" action="#/enroll-rpm-drawer" novalidate aria-label="Enroll RPM Device Form">
+                <!-- Step 1: Patient & Ordering Clinician -->
+                <fieldset class="form-step">
+                  <legend>
+                    <span class="step-title"><span class="step-num">1</span> Patient &amp; Ordering Clinician</span>
+                    <span class="step-hint">Resolved from #151 Patient MPI &amp; #152 Provider Registry</span>
+                  </legend>
+                  <div class="field-grid-2">
+                    <div class="field">
+                      <label for="rpmPatientId"><span>Patient (MRN) <span class="req-star" aria-hidden="true">*</span></span></label>
+                      <select id="rpmPatientId" name="patientId" class="select-input" required data-error="rpmPatientError"></select>
+                      <span class="field-hint">Select active patient to auto-load caregiver phone and existing devices.</span>
+                      <div id="rpmPatientError" class="error-msg"><span role="img" aria-label="Error">⚠</span> Select a patient before enrolling a device.</div>
+                    </div>
+
+                    <div class="field">
+                      <label for="rpmOrderingProviderId"><span>Ordering Provider <span class="req-star" aria-hidden="true">*</span></span></label>
+                      <select id="rpmOrderingProviderId" name="orderingProviderId" class="select-input" required data-error="rpmProviderError"></select>
+                      <span class="field-hint">Supervising clinician authorizing monthly CPT 99453–99458 billing.</span>
+                      <div id="rpmProviderError" class="error-msg"><span role="img" aria-label="Error">⚠</span> Select an ordering clinician.</div>
+                    </div>
+                  </div>
+                  <div id="rpmPatientContextBanner" class="context-banner info" aria-live="polite"></div>
+                  <div id="rpmProviderCosignBanner" class="context-banner warn hidden" aria-live="polite"></div>
+                </fieldset>
+
+                <!-- Step 2: Pathway & Cellular Device -->
+                <fieldset class="form-step">
+                  <legend>
+                    <span class="step-title"><span class="step-num">2</span> Clinical Pathway &amp; Cellular Hardware</span>
+                    <button type="button" class="btn xs soft" id="btnResetDefaults">
+                      <i class="fas fa-undo"></i><span>Reset Evidence-Based Defaults</span>
+                    </button>
+                  </legend>
+
+                  <div class="field">
+                    <label><span>Chronic Care Pathway <span class="req-star" aria-hidden="true">*</span></span></label>
+                    <div class="pathway-grid" id="pathwayCards" role="radiogroup" aria-label="Clinical RPM pathway">
+                      <label class="radio-card selected" data-pathway="HEART_FAILURE">
+                        <input type="radio" name="pathwayType" value="HEART_FAILURE" checked>
+                        <span class="rc-icon"><i class="fas fa-heart"></i></span>
+                        <span class="rc-title">Heart Failure</span>
+                        <span class="rc-sub">CHF dry weight</span>
+                      </label>
+                      <label class="radio-card" data-pathway="HYPERTENSION">
+                        <input type="radio" name="pathwayType" value="HYPERTENSION">
+                        <span class="rc-icon"><i class="fas fa-tint"></i></span>
+                        <span class="rc-title">Hypertension</span>
+                        <span class="rc-sub">Systolic BP cuff</span>
+                      </label>
+                      <label class="radio-card" data-pathway="DIABETES">
+                        <input type="radio" name="pathwayType" value="DIABETES">
+                        <span class="rc-icon"><i class="fas fa-syringe"></i></span>
+                        <span class="rc-title">Diabetes</span>
+                        <span class="rc-sub">Glucose trends</span>
+                      </label>
+                      <label class="radio-card" data-pathway="COPD">
+                        <input type="radio" name="pathwayType" value="COPD">
+                        <span class="rc-icon"><i class="fas fa-lungs"></i></span>
+                        <span class="rc-title">COPD</span>
+                        <span class="rc-sub">SpO2 hypoxia</span>
+                      </label>
+                      <label class="radio-card" data-pathway="HIGH_RISK_OB">
+                        <input type="radio" name="pathwayType" value="HIGH_RISK_OB">
+                        <span class="rc-icon"><i class="fas fa-baby"></i></span>
+                        <span class="rc-title">High-Risk OB</span>
+                        <span class="rc-sub">Gestational BP</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label><span>Connected Cellular Device Category <span class="req-star" aria-hidden="true">*</span></span></label>
+                    <div class="device-grid" id="deviceCategoryCards" role="radiogroup" aria-label="Cellular device category">
+                      <label class="radio-card selected" data-device="CELLULAR_WEIGHT_SCALE">
+                        <input type="radio" name="deviceCategory" value="CELLULAR_WEIGHT_SCALE" checked>
+                        <span class="rc-icon"><i class="fas fa-weight"></i></span>
+                        <span class="rc-title">Weight Scale</span>
+                        <span class="rc-sub tabular">LOINC 29463-7 · kg</span>
+                      </label>
+                      <label class="radio-card" data-device="CELLULAR_BP_CUFF">
+                        <input type="radio" name="deviceCategory" value="CELLULAR_BP_CUFF">
+                        <span class="rc-icon"><i class="fas fa-tachometer-alt"></i></span>
+                        <span class="rc-title">BP Cuff</span>
+                        <span class="rc-sub tabular">LOINC 85354-9 · mmHg</span>
+                      </label>
+                      <label class="radio-card" data-device="GLUCOMETER">
+                        <input type="radio" name="deviceCategory" value="GLUCOMETER">
+                        <span class="rc-icon"><i class="fas fa-vial"></i></span>
+                        <span class="rc-title">Glucometer</span>
+                        <span class="rc-sub tabular">LOINC 2339-0 · mg/dL</span>
+                      </label>
+                      <label class="radio-card" data-device="PULSE_OXIMETER">
+                        <input type="radio" name="deviceCategory" value="PULSE_OXIMETER">
+                        <span class="rc-icon"><i class="fas fa-heartbeat"></i></span>
+                        <span class="rc-title">Pulse Oximeter</span>
+                        <span class="rc-sub tabular">LOINC 59408-5 · % SpO2</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="field-grid-2">
+                    <div class="field">
+                      <label for="rpmDeviceImei">
+                        <span>15-Digit Cellular IMEI <span class="req-star" aria-hidden="true">*</span></span>
+                        <span class="tabular field-hint" id="imeiDigitCount">0 / 15 digits</span>
+                      </label>
+                      <div class="input-action-row">
+                        <input
+                          type="text"
+                          id="rpmDeviceImei"
+                          name="deviceSerialImei"
+                          class="text-input tabular"
+                          inputmode="numeric"
+                          pattern="\d{15}"
+                          minlength="15"
+                          maxlength="15"
+                          autocorrect="off"
+                          autocapitalize="none"
+                          spellcheck="false"
+                          placeholder="358492014829770"
+                          required
+                          aria-describedby="imeiHint"
+                          data-error="imeiError"
+                        >
+                        <button type="button" class="btn sm" id="btnGenImei" title="Generate unique 15-digit cellular IMEI">
+                          <i class="fas fa-random"></i><span>Generate Test IMEI</span>
+                        </button>
+                      </div>
+                      <span id="imeiHint" class="field-hint">Exact 15-digit hardware serial checked for duplicate enrollments.</span>
+                      <div id="imeiError" class="error-msg"><span role="img" aria-label="Error">⚠</span> <span id="imeiErrorText">Enter a unique 15-digit numeric IMEI.</span></div>
+                    </div>
+
+                    <div class="field">
+                      <label for="rpmEnrollmentRef"><span>Auto-Generated Enrollment Ref</span></label>
+                      <input type="text" id="rpmEnrollmentRef" name="enrollmentRef" class="text-input tabular" readonly style="background:var(--canvas);font-weight:700;color:var(--primary)">
+                      <span class="field-hint">Assigned sequentially across active RPM cohorts (`CPT 99453/99454`).</span>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <!-- Step 3: Patient-Specific Alert Thresholds -->
+                <fieldset class="form-step">
+                  <legend>
+                    <span class="step-title"><span class="step-num">3</span> Biometric Alert Thresholds (Decimal128)</span>
+                    <span class="step-hint tabular" id="thresholdUnitTag">Unit: kg · Critical triggers Home WorkItem</span>
+                  </legend>
+                  <div class="field-grid-4">
+                    <div class="field">
+                      <label for="threshCritLow"><span>Critical Low <span class="req-star">*</span></span></label>
+                      <input type="number" step="0.1" id="threshCritLow" name="criticalLow" class="text-input tabular" required data-error="threshCritLowError">
+                      <div id="threshCritLowError" class="error-msg"><span role="img" aria-label="Error">⚠</span> Must be &le; Min Normal.</div>
+                    </div>
+                    <div class="field">
+                      <label for="threshMinNormal"><span>Min Normal <span class="req-star">*</span></span></label>
+                      <input type="number" step="0.1" id="threshMinNormal" name="minNormal" class="text-input tabular" required data-error="threshMinNormalError">
+                      <div id="threshMinNormalError" class="error-msg"><span role="img" aria-label="Error">⚠</span> Must be &lt; Max Normal.</div>
+                    </div>
+                    <div class="field">
+                      <label for="threshMaxNormal"><span>Max Normal <span class="req-star">*</span></span></label>
+                      <input type="number" step="0.1" id="threshMaxNormal" name="maxNormal" class="text-input tabular" required data-error="threshMaxNormalError">
+                      <div id="threshMaxNormalError" class="error-msg"><span role="img" aria-label="Error">⚠</span> Must be &gt; Min Normal.</div>
+                    </div>
+                    <div class="field">
+                      <label for="threshCritHigh"><span>Critical High <span class="req-star">*</span></span></label>
+                      <input type="number" step="0.1" id="threshCritHigh" name="criticalHigh" class="text-input tabular" required data-error="threshCritHighError">
+                      <div id="threshCritHighError" class="error-msg"><span role="img" aria-label="Error">⚠</span> Must be &ge; Max Normal.</div>
+                    </div>
+                  </div>
+                  <div id="thresholdValidationBanner" class="threshold-inline-msg ok" aria-live="polite">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Ordering invariant valid: Critical Low &le; Min Normal &lt; Max Normal &le; Critical High.</span>
+                  </div>
+                </fieldset>
+
+                <!-- Step 4: Emergency Caregiver Contact & CPT 99453 Onboarding -->
+                <fieldset class="form-step">
+                  <legend>
+                    <span class="step-title"><span class="step-num">4</span> Emergency Caregiver &amp; CPT 99453 Onboarding</span>
+                    <span class="step-hint">International E.164 validated via &lt;rapider-phone-input&gt;</span>
+                  </legend>
+                  <div class="field-grid-2">
+                    <div class="field span-2">
+                      <label for="emergencyCaregiverPhone">
+                        <span>Emergency Caregiver Contact Phone <span class="req-star" aria-hidden="true">*</span></span>
+                        <span class="field-hint">Auto-filled from selected patient chart</span>
+                      </label>
+                      <rapider-phone-input id="emergencyCaregiverPhone" default-country="US"></rapider-phone-input>
+                      <span class="field-hint">Used by on-call RN triage when CRITICAL home readings go unanswered during outreach.</span>
+                      <div id="caregiverPhoneError" class="error-msg" style="display:none"><span role="img" aria-label="Error">⚠</span> Enter a valid emergency caregiver phone number (at least 7 digits).</div>
+                    </div>
+                  </div>
+
+                  <label class="checkbox-card" id="setupEducatedCard" for="chkSetupEducated">
+                    <input type="checkbox" id="chkSetupEducated" name="setupEducated" checked>
+                    <span>
+                      <strong>Patient device onboarding &amp; education completed today (<code>setupEducatedAt</code>)</strong>
+                      <span>Unlocks one-time <strong>CPT 99453</strong> setup billing event and starts enrollment in <code>ACTIVE_MONITORING</code>. Leave unchecked to stage in <code>PENDING_SETUP</code>.</span>
+                    </span>
+                  </label>
+                </fieldset>
+
+                <!-- Form Action Footer -->
+                <div class="form-footer">
+                  <div class="footer-meta">
+                    <span class="tag tag-neutral"><i class="fas fa-lock"></i><span>expectedVersion: 1</span></span>
+                    <span id="rpmStatusPreviewInline">Initial status: <strong>ACTIVE_MONITORING</strong></span>
+                  </div>
+                  <div class="footer-actions">
+                    <button type="button" class="btn quiet" id="btnCancelRpm">Cancel</button>
+                    <button type="button" class="btn" id="btnResetRpm"><i class="fas fa-eraser"></i><span>Reset Form</span></button>
+                    <button type="submit" class="btn primary" id="btnSubmitRpm" style="color: #ffffff !important;">
+                      <i class="fas fa-check"></i><span>Enroll RPM Device</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <!-- MODE B: Submit Specialist eConsult / Async e-Visit -->
+            <div id="panelEconsult" role="tabpanel" aria-labelledby="tabModeEconsult" class="hidden">
+              <div class="composer-card-head">
+                <div>
+                  <h2><i class="fas fa-stethoscope" style="color:var(--primary)"></i> New Specialist eConsult / Async e-Visit</h2>
+                  <p>Creates <code>HltAsyncEVisitConsult</code> with red-flag acuity blocking, encrypted DriveFile attachments, and optional #152 referral link.</p>
+                </div>
+                <span class="tag tag-info tabular" id="ecHeaderRefTag">Ref: AEV-2026-407</span>
+              </div>
+
+              <form id="econsultForm" class="form-sections" method="POST" action="#/enroll-rpm-drawer" novalidate aria-label="Submit Specialist eConsult Form">
+                <!-- Step 1: Consult Kind & Routing -->
+                <fieldset class="form-step">
+                  <legend>
+                    <span class="step-title"><span class="step-num">1</span> Consult Type, Patient &amp; Clinician Routing</span>
+                    <span class="step-hint">Closes #152 referrals without 6-week clinic wait</span>
+                  </legend>
+
+                  <div class="kind-grid" id="consultKindCards" role="radiogroup" aria-label="Async consult kind">
+                    <label class="radio-card selected" data-kind="PROVIDER_TO_PROVIDER_ECONSULT">
+                      <input type="radio" name="consultKind" value="PROVIDER_TO_PROVIDER_ECONSULT" checked>
+                      <span class="kind-card-row">
+                        <span class="rc-icon"><i class="fas fa-user-md"></i></span>
+                        <span>
+                          <span class="rc-title" style="display:block">Specialist eConsult</span>
+                          <span class="rc-sub">Provider-to-provider · CPT 99451 / 99452</span>
+                        </span>
+                      </span>
+                    </label>
+                    <label class="radio-card" data-kind="PATIENT_STORE_FORWARD_EVISIT">
+                      <input type="radio" name="consultKind" value="PATIENT_STORE_FORWARD_EVISIT">
+                      <span class="kind-card-row">
+                        <span class="rc-icon"><i class="fas fa-notes-medical"></i></span>
+                        <span>
+                          <span class="rc-title" style="display:block">Patient Store-and-Forward e-Visit</span>
+                          <span class="rc-sub">Structured intake + photos · CPT 99421–99423</span>
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+
+                  <div class="field-grid-2">
+                    <div class="field">
+                      <label for="ecPatientId"><span>Patient (MRN) <span class="req-star">*</span></span></label>
+                      <select id="ecPatientId" name="patientId" class="select-input" required data-error="ecPatientError"></select>
+                      <div id="ecPatientError" class="error-msg"><span role="img" aria-label="Error">⚠</span> Select a patient for this async consult.</div>
+                    </div>
+
+                    <div class="field" id="ecRequestingWrap">
+                      <label for="ecRequestingProviderId"><span>Requesting PCP</span></label>
+                      <select id="ecRequestingProviderId" name="requestingProviderId" class="select-input"></select>
+                      <span class="field-hint">Primary care clinician requesting specialist guidance.</span>
+                    </div>
+
+                    <div class="field">
+                      <label for="ecReviewingProviderId"><span>Target Reviewing Specialist <span class="req-star">*</span></span></label>
+                      <select id="ecReviewingProviderId" name="reviewingProviderId" class="select-input" required data-error="ecReviewerError"></select>
+                      <span class="field-hint">Licensed specialty clinician accountable for response SLA.</span>
+                      <div id="ecReviewerError" class="error-msg"><span role="img" aria-label="Error">⚠</span> Select a target reviewing specialist.</div>
+                    </div>
+
+                    <div class="field">
+                      <label for="ecReferralOrderId"><span>Linked #152 Referral Order</span></label>
+                      <select id="ecReferralOrderId" name="referralOrderId" class="select-input"></select>
+                      <span class="field-hint">Optional — specialist response closes the referral loop.</span>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <!-- Step 2: Clinical Question & Structured Intake -->
+                <fieldset class="form-step">
+                  <legend>
+                    <span class="step-title"><span class="step-num">2</span> Clinical Question &amp; Structured Intake</span>
+                    <span class="step-hint">Never auto-replies — requires licensed clinician sign-off</span>
+                  </legend>
+
+                  <div class="preset-row" aria-label="Quick clinical scenario presets">
+                    <span style="font-size:11.5px;font-weight:600;color:var(--muted);margin-right:2px">Scenarios:</span>
+                    <button type="button" class="btn xs soft" data-preset="derm">
+                      <i class="fas fa-microscope"></i><span>Dermoscopy Lesion (Journey 5)</span>
+                    </button>
+                    <button type="button" class="btn xs soft" data-preset="chf">
+                      <i class="fas fa-heartbeat"></i><span>CHF Diuretic Co-Mgmt</span>
+                    </button>
+                    <button type="button" class="btn xs soft" data-preset="diabetes">
+                      <i class="fas fa-flask"></i><span>T2DM SGLT2i Cardiorenal</span>
+                    </button>
+                  </div>
+
+                  <div class="field">
+                    <label for="ecChiefQuestion"><span>Chief Clinical Question <span class="req-star">*</span></span></label>
+                    <textarea id="ecChiefQuestion" name="chiefQuestion" class="textarea-input" minlength="12" required placeholder="Summarize the focused clinical question, relevant history, and decision requested…" data-error="ecQuestionError"></textarea>
+                    <div id="ecQuestionError" class="error-msg"><span role="img" aria-label="Error">⚠</span> Provide a clinical question (at least 12 characters).</div>
+                  </div>
+
+                  <div class="field-grid-4" style="grid-template-columns: 1fr 1.2fr 0.8fr;">
+                    <div class="field">
+                      <label for="ecOnset"><span>Onset / Duration</span></label>
+                      <input type="text" id="ecOnset" name="onset" class="text-input" placeholder="e.g., Stable 14 months">
+                    </div>
+                    <div class="field">
+                      <label for="ecSiteLabs"><span>Anatomical Site / Key Labs</span></label>
+                      <input type="text" id="ecSiteLabs" name="siteLabs" class="text-input" placeholder="e.g., Left forearm, 6 mm macule">
+                    </div>
+                    <div class="field">
+                      <label for="ecReviewMinutes"><span>Est. Review Mins</span></label>
+                      <input type="number" step="0.5" min="1" max="120" id="ecReviewMinutes" name="specialistReviewMinutes" class="text-input tabular" value="10.0">
+                    </div>
+                  </div>
+                </fieldset>
+
+                <!-- Step 3: Red-Flag Symptom Acuity Escalation Gate (TELE-012) -->
+                <fieldset class="form-step">
+                  <legend>
+                    <span class="step-title"><span class="step-num">3</span> Red-Flag Symptom Acuity Escalation Gate</span>
+                    <span class="step-hint">TELE-012 · Blocks standard 24h queue if triggered</span>
+                  </legend>
+
+                  <div class="red-flag-grid" id="redFlagChecklist" role="group" aria-label="Acute red-flag symptom screening">
+                    <label class="rf-item">
+                      <input type="checkbox" name="redFlag" value="CHEST_TIGHTNESS">
+                      <span>Chest tightness or pressure</span>
+                    </label>
+                    <label class="rf-item">
+                      <input type="checkbox" name="redFlag" value="ACUTE_DYSPNEA">
+                      <span>Severe shortness of breath</span>
+                    </label>
+                    <label class="rf-item">
+                      <input type="checkbox" name="redFlag" value="FOCAL_NEURO_DEFICIT">
+                      <span>Focal weakness / stroke signs</span>
+                    </label>
+                    <label class="rf-item">
+                      <input type="checkbox" name="redFlag" value="SUICIDAL_IDEATION">
+                      <span>Active suicidal ideation (988)</span>
+                    </label>
+                    <label class="rf-item" style="grid-column: span 2;">
+                      <input type="checkbox" name="redFlag" value="SYNCOPAL_BLEEDING">
+                      <span>Syncope, diaphoresis, or uncontrolled acute bleeding</span>
+                    </label>
+                  </div>
+
+                  <div id="redFlagEmergencyBanner" class="red-flag-banner hidden" role="alert" aria-live="assertive">
+                    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                    <div>
+                      <h3>BLOCKED ASYNC — Immediate 911 / 988 Emergency Escalation</h3>
+                      <p>One or more acute red-flag symptoms are selected. Submission will override status to <strong>RED_FLAG_ESCALATED</strong>, display emergency 911 (or 988 crisis line) guidance to the patient, compress SLA to <strong>30 minutes urgent triage</strong>, and emit a high-priority Home <code>WorkItem</code>.</p>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <!-- Step 4: Encrypted Clinical Photos & Attachments -->
+                <fieldset class="form-step">
+                  <legend>
+                    <span class="step-title"><span class="step-num">4</span> Encrypted Clinical Attachments (DriveFile)</span>
+                    <span class="step-hint">AES-256 encrypted at rest under HIPAA BAA</span>
+                  </legend>
+
+                  <div class="dropzone" id="ecDropzone">
+                    <div class="dropzone-info">
+                      <div class="dropzone-icon" aria-hidden="true"><i class="fas fa-file-shield"></i></div>
+                      <div class="dropzone-text">
+                        <strong>Drop clinical photos, dermoscopy images, or EHR lab PDFs</strong>
+                        <span>Max 25 MB per file · Zero public URL exposure · Tokenized DriveFile storage</span>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                      <input type="file" id="ecFileInput" class="sr-only" multiple accept="image/*,.pdf">
+                      <button type="button" class="btn sm" id="btnBrowseFiles">
+                        <i class="fas fa-upload"></i><span>Browse Files</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="preset-row" aria-label="Quick attach sample clinical files">
+                    <span style="font-size:11.5px;font-weight:600;color:var(--muted)">Quick attach:</span>
+                    <button type="button" class="btn xs" data-sample-file="drv_derm_lesion_01.jpg">
+                      <i class="fas fa-paperclip"></i><span>drv_derm_lesion_01.jpg</span>
+                    </button>
+                    <button type="button" class="btn xs" data-sample-file="drv_derm_lesion_02.jpg">
+                      <i class="fas fa-paperclip"></i><span>drv_derm_lesion_02.jpg</span>
+                    </button>
+                    <button type="button" class="btn xs" data-sample-file="drv_ehr_labs_meds_snapshot.pdf">
+                      <i class="fas fa-paperclip"></i><span>drv_ehr_labs_meds_snapshot.pdf</span>
+                    </button>
+                  </div>
+
+                  <div class="attach-chips" id="ecAttachmentChips" aria-live="polite"></div>
+                </fieldset>
+
+                <!-- Form Action Footer -->
+                <div class="form-footer">
+                  <div class="footer-meta">
+                    <span class="tag tag-neutral"><i class="fas fa-lock"></i><span>idempotencyKey attached</span></span>
+                    <span id="ecStatusPreviewInline">Initial status: <strong>SUBMITTED · 24h SLA</strong></span>
+                  </div>
+                  <div class="footer-actions">
+                    <button type="button" class="btn quiet" id="btnCancelEconsult">Cancel</button>
+                    <button type="button" class="btn" id="btnResetEconsult"><i class="fas fa-eraser"></i><span>Reset Form</span></button>
+                    <button type="submit" class="btn primary" id="btnSubmitEconsult" style="color: #ffffff !important;">
+                      <i class="fas fa-paper-plane"></i><span>Submit Specialist eConsult</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- RIGHT PANE: Sticky Live Preview & Clinical Governance Rail -->
+          <aside class="preview-rail" aria-label="Live configuration preview and clinical context">
+            <!-- MODE A RAIL -->
+            <div id="railRpm" style="display:flex;flex-direction:column;gap:14px">
+              <div class="hero-preview">
+                <div class="hp-top">
+                  <div style="min-width:0">
+                    <div class="hp-kicker">Live Enrollment Preview</div>
+                    <div class="hp-ref tabular" id="prevRpmRef">RPM-2026-0120</div>
+                    <div class="hp-sub" id="prevRpmPatient">Select patient…</div>
+                  </div>
+                  <span class="hp-badge ok" id="prevRpmStatusBadge"><i class="fas fa-check-circle"></i> ACTIVE_MONITORING</span>
+                </div>
+                <div class="hp-kv-grid">
+                  <div class="hp-kv">
+                    <span>Pathway</span>
+                    <strong id="prevRpmPathway">HEART_FAILURE</strong>
+                  </div>
+                  <div class="hp-kv">
+                    <span>Device Category</span>
+                    <strong id="prevRpmDevice">Weight Scale</strong>
+                  </div>
+                  <div class="hp-kv">
+                    <span>IMEI Hardware</span>
+                    <strong class="tabular" id="prevRpmImei">Pending 15 digits</strong>
+                  </div>
+                  <div class="hp-kv">
+                    <span>Caregiver Line</span>
+                    <strong class="tabular" id="prevRpmPhone">—</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live SVG Biometric Threshold Range Visualizer + Reading Simulator -->
+              <div class="rail-card">
+                <div class="rail-card-head">
+                  <h3><i class="fas fa-chart-bar" style="color:var(--primary)"></i> Live Threshold Range Preview</h3>
+                  <span class="meta tabular" id="svgUnitLabel">kg</span>
+                </div>
+                <svg id="thresholdPreviewSvg" viewBox="0 0 340 120" width="100%" height="120" role="img" aria-label="Live biometric threshold range bar chart showing critical low, warning, normal target, and critical high zones"></svg>
+
+                <div class="sim-box">
+                  <div class="sim-top">
+                    <strong>Simulate Home Reading</strong>
+                    <span class="tag tag-ok tabular" id="simSeverityPill">NORMAL</span>
+                  </div>
+                  <input type="range" id="simReadingSlider" class="sim-slider" min="75" max="92" step="0.1" value="83.6" aria-label="Simulated home biometric reading">
+                  <div class="sim-result tabular" id="simReadingSummary">Reading: 83.6 kg · Within target band</div>
+                </div>
+              </div>
+
+              <!-- CMS RPM CPT Readiness Checklist -->
+              <div class="rail-card">
+                <div class="rail-card-head">
+                  <h3><i class="fas fa-file-invoice-dollar" style="color:var(--ok)"></i> CMS CPT Readiness</h3>
+                  <span class="meta">99453–99457</span>
+                </div>
+                <div class="check-list" id="rpmCptChecklist"></div>
+              </div>
+
+              <!-- Recent Enrolled RPM Devices -->
+              <div class="rail-card">
+                <div class="rail-card-head">
+                  <h3><i class="fas fa-history" style="color:var(--muted)"></i> Recent Enrolled Devices</h3>
+                  <a href="#/rpm-devices-cohorts" style="font-size:11.5px;color:var(--primary);font-weight:600;text-decoration:none">All Cohorts →</a>
+                </div>
+                <div class="recent-list" id="recentRpmList"></div>
+              </div>
+            </div>
+
+            <!-- MODE B RAIL -->
+            <div id="railEconsult" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+              <div class="hero-preview">
+                <div class="hp-top">
+                  <div style="min-width:0">
+                    <div class="hp-kicker">Live Async Routing Preview</div>
+                    <div class="hp-ref tabular" id="prevEcRef">AEV-2026-407</div>
+                    <div class="hp-sub" id="prevEcPatient">Select patient…</div>
+                  </div>
+                  <span class="hp-badge info" id="prevEcStatusBadge"><i class="fas fa-clock"></i> SUBMITTED</span>
+                </div>
+                <div class="hp-kv-grid">
+                  <div class="hp-kv">
+                    <span>Billing Code</span>
+                    <strong id="prevEcCpt">CPT 99451 / 99452</strong>
+                  </div>
+                  <div class="hp-kv">
+                    <span>SLA Window</span>
+                    <strong class="tabular" id="prevEcSla">24h Standard</strong>
+                  </div>
+                  <div class="hp-kv">
+                    <span>Reviewing MD</span>
+                    <strong id="prevEcReviewer">—</strong>
+                  </div>
+                  <div class="hp-kv">
+                    <span>Linked Referral</span>
+                    <strong class="tabular" id="prevEcReferral">None</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live SVG Clinical Routing Pipeline -->
+              <div class="rail-card">
+                <div class="rail-card-head">
+                  <h3><i class="fas fa-project-diagram" style="color:var(--primary)"></i> Acuity &amp; Routing Pipeline</h3>
+                  <span class="meta tabular" id="prevEcFileCount">0 DriveFiles</span>
+                </div>
+                <svg id="econsultFlowSvg" viewBox="0 0 340 94" width="100%" height="94" role="img" aria-label="eConsult routing pipeline from intake through red-flag gate, DriveFile vault, and specialist review"></svg>
+              </div>
+
+              <!-- Selected Patient #151 Clinical Context -->
+              <div class="rail-card">
+                <div class="rail-card-head">
+                  <h3><i class="fas fa-notes-medical" style="color:var(--info)"></i> #151 Chart Context</h3>
+                  <span class="meta" id="ecContextMrn">—</span>
+                </div>
+                <div class="ehr-list" id="ecPatientEhrList"></div>
+              </div>
+
+              <!-- Recent Async eConsults -->
+              <div class="rail-card">
+                <div class="rail-card-head">
+                  <h3><i class="fas fa-inbox" style="color:var(--muted)"></i> Recent Async Queue</h3>
+                  <a href="#/async-evisits" style="font-size:11.5px;color:var(--primary);font-weight:600;text-decoration:none">Open Inbox →</a>
+                </div>
+                <div class="recent-list" id="recentEconsultList"></div>
+              </div>
+            </div>
+          </aside>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Copilot Slide-Over Drawer -->
+  <div class="drawer-backdrop hidden" id="copilotDrawer" role="dialog" aria-modal="true" aria-labelledby="copilotTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h2 id="copilotTitle"><i class="fas fa-wand-magic-sparkles"></i> Virtual Care Intake Copilot</h2>
+          <p>Grounded threshold &amp; eConsult prep assistant · Never auto-submits or prescribes</p>
+        </div>
+        <button type="button" class="drawer-close" id="btnCloseCopilot" aria-label="Close Copilot">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <button type="button" class="prompt-chip" data-copilot-prompt="Suggest evidence-based normal and critical alert thresholds for a newly enrolled HEART_FAILURE cellular weight scale patient.">
+          Suggest HEART_FAILURE cellular weight thresholds
+        </button>
+        <button type="button" class="prompt-chip" data-copilot-prompt="Which existing RPM devices are pending setup (CPT 99453) or at adherence risk?">
+          Check pending CPT 99453 setups &amp; adherence risks
+        </button>
+        <button type="button" class="prompt-chip" data-copilot-prompt="List open #152 referrals eligible to close via specialist eConsult.">
+          List #152 referrals eligible for eConsult closure
+        </button>
+        <div class="copilot-thread" id="copilotThread">
+          <div class="copilot-msg ai">
+            I can recommend evidence-based RPM biometric bounds from existing cohort baselines or inspect open #152 referrals before you submit. Click a prompt above or ask a question below.
+          </div>
+        </div>
+      </div>
+      <form class="drawer-foot" id="copilotForm">
+        <label for="copilotInput" class="sr-only">Ask Virtual Care Copilot</label>
+        <input type="text" id="copilotInput" class="text-input" placeholder="Ask about thresholds, IMEIs, or referrals…" autocomplete="off">
+        <button type="submit" class="btn primary sm" style="color: #ffffff !important;">
+          <i class="fas fa-paper-plane"></i><span>Ask</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Polite Live Region Announcer (Modern Web Guidance) -->
+  <div id="ariaLiveAnnouncer" class="visually-hidden" aria-live="polite"></div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- Capture-Phase Collapsible Sidebar Script -->
+  <script data-collapsible-sidebar>
+    (function () {
+      const STORAGE_KEY = 'rapider_sidebar_collapsed';
+      const getEls = () => ({
+        shell: document.getElementById('appShell'),
+        sidebar: document.getElementById('suiteSidebar'),
+        shade: document.getElementById('mobileShade')
+      });
+
+      function applyCollapsed(collapsed) {
+        const { shell, sidebar } = getEls();
+        if (!shell || !sidebar) return;
+        shell.classList.toggle('sidebar-collapsed', collapsed);
+        sidebar.classList.toggle('sidebar-collapsed', collapsed);
+        if (collapsed) {
+          shell.style.gridTemplateColumns = '68px minmax(0, 1fr)';
+        } else {
+          shell.style.gridTemplateColumns = '224px minmax(0, 1fr)';
+        }
+      }
+
+      try {
+        if (localStorage.getItem(STORAGE_KEY) === 'true' && window.innerWidth > 768) {
+          applyCollapsed(true);
+        }
+      } catch (_) {}
+
+      window.addEventListener('click', function (ev) {
+        const target = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
+        if (!target) return;
+        const action = target.getAttribute('data-action');
+        const { sidebar, shade } = getEls();
+
+        if (action === 'collapse-sidebar') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          applyCollapsed(true);
+          try { localStorage.setItem(STORAGE_KEY, 'true'); } catch (_) {}
+        } else if (action === 'expand-sidebar') {
+          if (sidebar && sidebar.classList.contains('sidebar-collapsed')) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            applyCollapsed(false);
+            try { localStorage.setItem(STORAGE_KEY, 'false'); } catch (_) {}
+          }
+        } else if (action === 'menu') {
+          ev.preventDefault();
+          if (sidebar) sidebar.classList.add('mobile-open');
+          if (shade) shade.classList.add('mobile-open');
+        } else if (action === 'close-menu') {
+          if (sidebar) sidebar.classList.remove('mobile-open');
+          if (shade) shade.classList.remove('mobile-open');
+        }
+      }, true);
+    })();
+  </script>
+
+  <!-- Main Application Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---- Shared Safe Helpers (Exposed on window for multi-script integrity) ---- */
+      function esc(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function toast(message, type, actionLabel, actionFn) {
+        const stack = document.getElementById('toastStack');
+        if (!stack) return;
+        const el = document.createElement('div');
+        el.className = 'toast ' + (type || 'ok');
+        const iconClass = type === 'err' ? 'fa-exclamation-circle' : type === 'warn' ? 'fa-exclamation-triangle' : 'fa-check-circle';
+        el.innerHTML = `<i class="fas ${iconClass}" style="margin-top:2px"></i><div class="toast-body"><div>${esc(message)}</div></div>`;
+        if (actionLabel && typeof actionFn === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toast-action';
+          btn.textContent = actionLabel;
+          btn.addEventListener('click', () => {
+            actionFn();
+            el.remove();
+          });
+          el.querySelector('.toast-body').appendChild(btn);
+        }
+        stack.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.25s ease';
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 260);
+        }, actionLabel ? 6500 : 4200);
+      }
+
+      window.esc = esc;
+      window.toast = toast;
+
+      function announce(text) {
+        const node = document.getElementById('ariaLiveAnnouncer');
+        if (!node) return;
+        node.textContent = '';
+        setTimeout(() => { node.textContent = text; }, 80);
+      }
+
+      function genId(prefix) {
+        const rand = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID().slice(0, 12)
+          : Math.random().toString(16).slice(2, 14);
+        return `${prefix}-${rand}`;
+      }
+
+      function num(v, fallback) {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : (fallback ?? 0);
+      }
+
+      function parseThresholds(raw) {
+        if (!raw) return { minNormal: 82, maxNormal: 85.2, criticalHigh: 86.2, criticalLow: 80.5 };
+        if (typeof raw === 'object') return raw;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        } catch (_) {}
+        return { minNormal: 82, maxNormal: 85.2, criticalHigh: 86.2, criticalLow: 80.5 };
+      }
+
+      function clearSwrCache(entityName) {
+        try {
+          if (window.rapiderApi && typeof window.rapiderApi.clearCache === 'function') {
+            window.rapiderApi.clearCache(entityName);
+          }
+          const keysToRemove = [];
+          for (let i = 0; i < sessionStorage.length; i++) {
+            const k = sessionStorage.key(i);
+            if (!k) continue;
+            if ((k.startsWith('swr_find_') || k.startsWith('swr_count_')) && k.includes(entityName)) {
+              keysToRemove.push(k);
+            }
+          }
+          keysToRemove.forEach(k => sessionStorage.removeItem(k));
+        } catch (_) {}
+      }
+
+      function navigateToRoute(route, entityId) {
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          window.rapiderApi.navigate(entityId ? [route, entityId] : [route]);
+          return;
+        }
+        window.location.hash = entityId ? `#/${route}/${encodeURIComponent(entityId)}` : `#/${route}`;
+      }
+
+      /* ---- Domain Metadata & Evidence-Based Pathway Defaults ---- */
+      const PATHWAY_DEFAULTS = {
+        HEART_FAILURE: {
+          label: 'HEART_FAILURE',
+          device: 'CELLULAR_WEIGHT_SCALE',
+          unit: 'kg',
+          loinc: '29463-7',
+          thresholds: { criticalLow: 80.5, minNormal: 82.0, maxNormal: 85.2, criticalHigh: 86.2 },
+          simMin: 76.0, simMax: 91.0, simDefault: 84.0,
+          rationale: 'Dry weight baseline 84.2 kg; +2.0 kg / 48h triggers critical CHF escalation.'
+        },
+        HYPERTENSION: {
+          label: 'HYPERTENSION',
+          device: 'CELLULAR_BP_CUFF',
+          unit: 'mmHg',
+          loinc: '85354-9',
+          thresholds: { criticalLow: 85, minNormal: 95, maxNormal: 135, criticalHigh: 170 },
+          simMin: 70, simMax: 200, simDefault: 124,
+          rationale: 'ACC/AHA home systolic BP goal <130–135 mmHg; >=170 mmHg triggers urgent outreach.'
+        },
+        DIABETES: {
+          label: 'DIABETES',
+          device: 'GLUCOMETER',
+          unit: 'mg/dL',
+          loinc: '2339-0',
+          thresholds: { criticalLow: 55, minNormal: 70, maxNormal: 180, criticalHigh: 250 },
+          simMin: 40, simMax: 340, simDefault: 138,
+          rationale: 'ADA Time-in-Range 70–180 mg/dL; <55 hypoglycemia or >250 hyperglycemia.'
+        },
+        COPD: {
+          label: 'COPD',
+          device: 'PULSE_OXIMETER',
+          unit: '% SpO2',
+          loinc: '59408-5',
+          thresholds: { criticalLow: 88, minNormal: 92, maxNormal: 100, criticalHigh: 100 },
+          simMin: 82, simMax: 100, simDefault: 95,
+          rationale: 'Chronic COPD resting SpO2 target 92–100%; <=88% flags acute hypoxemia.'
+        },
+        HIGH_RISK_OB: {
+          label: 'HIGH_RISK_OB',
+          device: 'CELLULAR_BP_CUFF',
+          unit: 'mmHg',
+          loinc: '85354-9',
+          thresholds: { criticalLow: 85, minNormal: 95, maxNormal: 138, criticalHigh: 160 },
+          simMin: 75, simMax: 190, simDefault: 128,
+          rationale: 'ACOG gestational HTN severe-range alert at systolic >=160 mmHg.'
+        }
+      };
+
+      const DEVICE_META = {
+        CELLULAR_WEIGHT_SCALE: { label: 'Weight Scale', unit: 'kg', loinc: '29463-7' },
+        CELLULAR_BP_CUFF: { label: 'BP Cuff', unit: 'mmHg', loinc: '85354-9' },
+        GLUCOMETER: { label: 'Glucometer', unit: 'mg/dL', loinc: '2339-0' },
+        PULSE_OXIMETER: { label: 'Pulse Oximeter', unit: '% SpO2', loinc: '59408-5' }
+      };
+
+      /* ---- Preview Fallback Dataset (Aligned with sample-data.json, non-zero preview IDs) ---- */
+      const PREVIEW_DATA = {
+        patients: [
+          { id: 'pat-vance', mrn: 'MRN-884102', legalFirstName: 'Robert', legalLastName: 'Vance', dateOfBirth: '1958-04-14', preferredLanguage: 'en', emergencyContactPhone: '+15125550199', mobilePhone: '+15125550142', status: 'ACTIVE' },
+          { id: 'pat-morales', mrn: 'MRN-884109', legalFirstName: 'Elena', legalLastName: 'Morales', dateOfBirth: '1979-09-22', preferredLanguage: 'es', emergencyContactPhone: '+12105550165', mobilePhone: '+12105550164', status: 'ACTIVE' },
+          { id: 'pat-whitaker', mrn: 'MRN-884115', legalFirstName: 'Noah', legalLastName: 'Whitaker', dateOfBirth: '2004-11-03', preferredLanguage: 'en', emergencyContactPhone: '+14155550129', mobilePhone: '+14155550128', status: 'ACTIVE' },
+          { id: 'pat-carter', mrn: 'MRN-884121', legalFirstName: 'Evelyn', legalLastName: 'Carter', dateOfBirth: '1966-07-19', preferredLanguage: 'en', emergencyContactPhone: '+18065550174', mobilePhone: '+18065550173', status: 'ACTIVE' },
+          { id: 'pat-henderson', mrn: 'MRN-884128', legalFirstName: 'Marcus', legalLastName: 'Henderson', dateOfBirth: '1972-02-08', preferredLanguage: 'en', emergencyContactPhone: '+17135550152', mobilePhone: '+17135550151', status: 'ACTIVE' },
+          { id: 'pat-subramanian', mrn: 'MRN-884134', legalFirstName: 'Priya', legalLastName: 'Subramanian', dateOfBirth: '1991-06-30', preferredLanguage: 'en', emergencyContactPhone: '+16505550183', mobilePhone: '+16505550182', status: 'ACTIVE' },
+          { id: 'pat-kowalski', mrn: 'MRN-884140', legalFirstName: 'Arthur', legalLastName: 'Kowalski', dateOfBirth: '1952-12-05', preferredLanguage: 'en', emergencyContactPhone: '+13035550192', mobilePhone: '+13035550191', status: 'ACTIVE' },
+          { id: 'pat-delgado', mrn: 'MRN-884147', legalFirstName: 'Sofia', legalLastName: 'Delgado', dateOfBirth: '1985-03-17', preferredLanguage: 'es', emergencyContactPhone: '+13055550149', mobilePhone: '+13055550148', status: 'ACTIVE' }
+        ],
+        providers: [
+          { id: 'prov-patel', npiNumber: '1487293041', displayName: 'Dr. Maya Patel', credentialSuffix: 'MD', specialty: 'Internal Medicine', licensedStates: ['TX', 'CA', 'FL', 'CO'], requiresSupervisingCosign: false, isOnCallActive: true },
+          { id: 'prov-alvarez', npiNumber: '1629485103', displayName: 'Dr. David Alvarez', credentialSuffix: 'MD, FACC', specialty: 'Cardiology & CHF RPM', licensedStates: ['CO', 'TX', 'AZ', 'NM'], requiresSupervisingCosign: false, isOnCallActive: true },
+          { id: 'prov-brooks', npiNumber: '1750384296', displayName: 'Dr. Hannah Brooks', credentialSuffix: 'PsyD', specialty: 'Behavioral Health', licensedStates: ['CA', 'NV'], requiresSupervisingCosign: false, isOnCallActive: false },
+          { id: 'prov-osei', npiNumber: '1839472615', displayName: 'Dr. Samuel Osei', credentialSuffix: 'MD, FAAD', specialty: 'Dermatology', licensedStates: ['TX', 'CA', 'NY', 'WA'], requiresSupervisingCosign: false, isOnCallActive: true },
+          { id: 'prov-kim', npiNumber: '1948573620', displayName: 'Dr. Rachel Kim', credentialSuffix: 'MD, FCCP', specialty: 'Pulmonology & Urgent Care', licensedStates: ['TX', 'NY', 'NJ', 'PA', 'CO'], requiresSupervisingCosign: false, isOnCallActive: true },
+          { id: 'prov-bennett', npiNumber: '1398475612', displayName: 'Claire Bennett', credentialSuffix: 'RN, BSN, CCM', specialty: 'RPM Care Management', licensedStates: ['TX', 'CO', 'CA'], requiresSupervisingCosign: true, isOnCallActive: true }
+        ],
+        devices: [
+          { id: 'rpm-0114', enrollmentRef: 'RPM-2026-0114', patientId: 'pat-vance', orderingProviderId: 'prov-alvarez', pathwayType: 'HEART_FAILURE', deviceCategory: 'CELLULAR_WEIGHT_SCALE', deviceSerialImei: '358492014829104', alertThresholds: { minNormal: 82, maxNormal: 85.2, criticalHigh: 86.2, criticalLow: 80.5 }, emergencyCaregiverPhone: '+15125550199', setupEducatedAt: '2026-10-08T14:00:00Z', currentCycleTransmissionDays: 19, status: 'ACTIVE_MONITORING' },
+          { id: 'rpm-0115', enrollmentRef: 'RPM-2026-0115', patientId: 'pat-vance', orderingProviderId: 'prov-alvarez', pathwayType: 'HYPERTENSION', deviceCategory: 'CELLULAR_BP_CUFF', deviceSerialImei: '358492014829219', alertThresholds: { minNormal: 100, maxNormal: 135, criticalHigh: 170, criticalLow: 85 }, emergencyCaregiverPhone: '+15125550199', setupEducatedAt: '2026-10-08T14:20:00Z', currentCycleTransmissionDays: 19, status: 'ACTIVE_MONITORING' },
+          { id: 'rpm-0116', enrollmentRef: 'RPM-2026-0116', patientId: 'pat-subramanian', orderingProviderId: 'prov-patel', pathwayType: 'HIGH_RISK_OB', deviceCategory: 'CELLULAR_BP_CUFF', deviceSerialImei: '358492014829332', alertThresholds: { minNormal: 95, maxNormal: 138, criticalHigh: 160, criticalLow: 85 }, emergencyCaregiverPhone: '+16505550183', setupEducatedAt: '2026-11-04T12:15:00Z', currentCycleTransmissionDays: 18, status: 'ACTIVE_MONITORING' },
+          { id: 'rpm-0117', enrollmentRef: 'RPM-2026-0117', patientId: 'pat-delgado', orderingProviderId: 'prov-patel', pathwayType: 'DIABETES', deviceCategory: 'GLUCOMETER', deviceSerialImei: '358492014829447', alertThresholds: { minNormal: 70, maxNormal: 180, criticalHigh: 250, criticalLow: 55 }, emergencyCaregiverPhone: '+13055550149', setupEducatedAt: '2026-10-21T09:30:00Z', currentCycleTransmissionDays: 22, status: 'ACTIVE_MONITORING' },
+          { id: 'rpm-0118', enrollmentRef: 'RPM-2026-0118', patientId: 'pat-kowalski', orderingProviderId: 'prov-alvarez', pathwayType: 'HEART_FAILURE', deviceCategory: 'PULSE_OXIMETER', deviceSerialImei: '358492014829558', alertThresholds: { minNormal: 93, maxNormal: 100, criticalHigh: 100, criticalLow: 88 }, emergencyCaregiverPhone: '+13035550192', setupEducatedAt: '2026-11-11T10:00:00Z', currentCycleTransmissionDays: 9, status: 'ADHERENCE_RISK' },
+          { id: 'rpm-0119', enrollmentRef: 'RPM-2026-0119', patientId: 'pat-henderson', orderingProviderId: 'prov-patel', pathwayType: 'COPD', deviceCategory: 'PULSE_OXIMETER', deviceSerialImei: '358492014829663', alertThresholds: { minNormal: 94, maxNormal: 100, criticalHigh: 100, criticalLow: 89 }, emergencyCaregiverPhone: '+17135550152', setupEducatedAt: '', currentCycleTransmissionDays: 4, status: 'PENDING_SETUP' }
+        ],
+        econsults: [
+          { id: 'aev-401', consultRef: 'AEV-2026-401', consultKind: 'PATIENT_STORE_FORWARD_EVISIT', patientId: 'pat-delgado', reviewingProviderId: 'prov-patel', chiefQuestion: 'Mild chest tightness and sweating after morning walk', hasRedFlagSymptoms: true, status: 'RED_FLAG_ESCALATED' },
+          { id: 'aev-402', consultRef: 'AEV-2026-402', consultKind: 'PROVIDER_TO_PROVIDER_ECONSULT', patientId: 'pat-henderson', requestingProviderId: 'prov-patel', reviewingProviderId: 'prov-osei', referralOrderId: 'ref-0301', chiefQuestion: 'Evaluate 6 mm pigmented macule on left forearm (2 dermoscopy photos)', hasRedFlagSymptoms: false, status: 'RESPONDED_CLOSED' },
+          { id: 'aev-403', consultRef: 'AEV-2026-403', consultKind: 'PATIENT_STORE_FORWARD_EVISIT', patientId: 'pat-morales', reviewingProviderId: 'prov-patel', chiefQuestion: 'Itchy red rash on right wrist after detergent change', hasRedFlagSymptoms: false, status: 'SUBMITTED' },
+          { id: 'aev-404', consultRef: 'AEV-2026-404', consultKind: 'PROVIDER_TO_PROVIDER_ECONSULT', patientId: 'pat-delgado', requestingProviderId: 'prov-patel', reviewingProviderId: 'prov-alvarez', referralOrderId: 'ref-0303', chiefQuestion: 'Cardiorenal risk review for adding SGLT2i vs GLP-1', hasRedFlagSymptoms: false, status: 'IN_CLINICIAN_REVIEW' },
+          { id: 'aev-405', consultRef: 'AEV-2026-405', consultKind: 'PATIENT_STORE_FORWARD_EVISIT', patientId: 'pat-whitaker', reviewingProviderId: 'prov-kim', chiefQuestion: 'Persistent sinus congestion & sore throat x6 days', hasRedFlagSymptoms: false, status: 'SUBMITTED' },
+          { id: 'aev-406', consultRef: 'AEV-2026-406', consultKind: 'PROVIDER_TO_PROVIDER_ECONSULT', patientId: 'pat-kowalski', requestingProviderId: 'prov-patel', reviewingProviderId: 'prov-kim', referralOrderId: 'ref-0304', chiefQuestion: 'Nocturnal SpO2 dips to 91% in COPD — live video check', hasRedFlagSymptoms: false, status: 'CONVERTED_TO_LIVE_VISIT' }
+        ],
+        referrals: [
+          { id: 'ref-0301', referralRef: 'REF-2026-0301', patientId: 'pat-henderson', targetSpecialty: 'Dermatology', reasonIcd10Code: 'D23.9', urgency: 'ROUTINE', status: 'LOOP_CLOSED', externalProviderName: 'Dr. Samuel Osei, MD' },
+          { id: 'ref-0302', referralRef: 'REF-2026-0302', patientId: 'pat-vance', targetSpecialty: 'Cardiology', reasonIcd10Code: 'I50.22', urgency: 'URGENT', status: 'SCHEDULED', externalProviderName: 'Dr. David Alvarez, MD' },
+          { id: 'ref-0303', referralRef: 'REF-2026-0303', patientId: 'pat-delgado', targetSpecialty: 'Endocrinology', reasonIcd10Code: 'E11.65', urgency: 'ROUTINE', status: 'NEW_UNSCHEDULED', externalProviderName: 'Dr. Nora Halvorsen, MD' },
+          { id: 'ref-0304', referralRef: 'REF-2026-0304', patientId: 'pat-kowalski', targetSpecialty: 'Pulmonology', reasonIcd10Code: 'J44.1', urgency: 'URGENT', status: 'AUTH_PENDING', externalProviderName: 'Dr. Rachel Kim, MD' },
+          { id: 'ref-0305', referralRef: 'REF-2026-0305', patientId: 'pat-whitaker', targetSpecialty: 'Behavioral Health', reasonIcd10Code: 'F41.1', urgency: 'ROUTINE', status: 'NEW_UNSCHEDULED', externalProviderName: 'Dr. David Alvarez (CO On-Call)' }
+        ],
+        problems: [
+          { patientId: 'pat-vance', icd10Code: 'I50.22', displayName: 'Chronic systolic heart failure (HFrEF, EF 34%)', clinicalStatus: 'ACTIVE' },
+          { patientId: 'pat-morales', icd10Code: 'I10', displayName: 'Essential (primary) hypertension', clinicalStatus: 'ACTIVE' },
+          { patientId: 'pat-whitaker', icd10Code: 'F41.1', displayName: 'Generalized anxiety disorder', clinicalStatus: 'ACTIVE' },
+          { patientId: 'pat-carter', icd10Code: 'F41.1', displayName: 'Generalized anxiety disorder (rural TX)', clinicalStatus: 'ACTIVE' },
+          { patientId: 'pat-henderson', icd10Code: 'D23.9', displayName: 'Benign pigmented skin lesion, left forearm', clinicalStatus: 'ACTIVE' },
+          { patientId: 'pat-henderson', icd10Code: 'J44.9', displayName: 'COPD, mild-moderate', clinicalStatus: 'ACTIVE' },
+          { patientId: 'pat-subramanian', icd10Code: 'O13.3', displayName: 'Gestational hypertension, third trimester', clinicalStatus: 'ACTIVE' },
+          { patientId: 'pat-kowalski', icd10Code: 'J44.1', displayName: 'COPD with acute exacerbation risk', clinicalStatus: 'ACTIVE' },
+          { patientId: 'pat-delgado', icd10Code: 'E11.65', displayName: 'Type 2 diabetes mellitus with hyperglycemia', clinicalStatus: 'ACTIVE' }
+        ],
+        meds: [
+          { patientId: 'pat-vance', rxNumber: 'RX-2026-4410', medicationName: 'Furosemide', dosageStrength: 40, dosageUnit: 'mg', frequencySig: 'BID (up-titrated from 20 mg)' },
+          { patientId: 'pat-morales', rxNumber: 'RX-2026-4411', medicationName: 'Lisinopril', dosageStrength: 20, dosageUnit: 'mg', frequencySig: 'Daily every morning' },
+          { patientId: 'pat-carter', rxNumber: 'RX-2026-4412', medicationName: 'Sertraline', dosageStrength: 50, dosageUnit: 'mg', frequencySig: 'Daily' },
+          { patientId: 'pat-delgado', rxNumber: 'RX-2026-4413', medicationName: 'Metformin ER', dosageStrength: 1000, dosageUnit: 'mg', frequencySig: 'With evening meal' },
+          { patientId: 'pat-kowalski', rxNumber: 'RX-2026-4414', medicationName: 'Tiotropium', dosageStrength: 18, dosageUnit: 'mcg', frequencySig: 'Inhale daily' }
+        ]
+      };
+
+      /* ---- Reactive State ---- */
+      const state = {
+        mode: 'rpm',
+        isLiveApi: false,
+        patients: [],
+        providers: [],
+        devices: [],
+        econsults: [],
+        referrals: [],
+        problems: [],
+        meds: [],
+        attachments: []
+      };
+
+      function detectInitialMode() {
+        try {
+          const fromSdk = window.rapiderApi && typeof window.rapiderApi.getRouteParam === 'function'
+            ? window.rapiderApi.getRouteParam('mode')
+            : '';
+          if (String(fromSdk || '').toLowerCase() === 'econsult') return 'econsult';
+        } catch (_) {}
+        const raw = (window.location.search || '') + ' ' + (window.location.hash || '');
+        if (/mode=econsult|econsult/i.test(raw)) return 'econsult';
+        return 'rpm';
+      }
+
+      /* ---- Progressive Enhancement Fallback for <rapider-phone-input> ---- */
+      function ensurePhoneInputFallback(el) {
+        if (!el) return null;
+        if (window.customElements && window.customElements.get('rapider-phone-input')) {
+          return el;
+        }
+        if (el.dataset.rpiFallbackReady === '1') return el;
+        el.dataset.rpiFallbackReady = '1';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'rpi-fallback';
+
+        const dial = document.createElement('select');
+        dial.className = 'rpi-dial-select';
+        dial.setAttribute('aria-label', 'Country dial code');
+        [
+          { code: '+1', label: 'US +1' },
+          { code: '+44', label: 'UK +44' },
+          { code: '+52', label: 'MX +52' },
+          { code: '+61', label: 'AU +61' },
+          { code: 'FREE', label: 'Custom' }
+        ].forEach(opt => {
+          const o = document.createElement('option');
+          o.value = opt.code;
+          o.textContent = opt.label;
+          dial.appendChild(o);
+        });
+
+        const input = document.createElement('input');
+        input.type = 'tel';
+        input.className = 'rpi-num-input tabular';
+        input.id = el.id + '_fallbackInput';
+        input.placeholder = '(512) 555-0199';
+        input.autocomplete = 'tel-national';
+
+        wrap.appendChild(dial);
+        wrap.appendChild(input);
+        el.innerHTML = '';
+        el.appendChild(wrap);
+
+        const computeValue = () => {
+          const raw = input.value.trim();
+          if (!raw) return '';
+          if (dial.value === 'FREE') return raw;
+          if (raw.startsWith('+')) return raw;
+          const digits = raw.replace(/\D/g, '');
+          return digits ? `${dial.value}${digits}` : '';
+        };
+
+        const applyValue = (val) => {
+          const str = String(val || '').trim();
+          if (!str) {
+            input.value = '';
+            return;
+          }
+          const matched = ['+1', '+44', '+52', '+61'].find(code => str.startsWith(code));
+          if (matched) {
+            dial.value = matched;
+            input.value = str.slice(matched.length).trim();
+          } else {
+            dial.value = 'FREE';
+            input.value = str;
+          }
+        };
+
+        Object.defineProperty(el, 'value', {
+          configurable: true,
+          get: computeValue,
+          set: (v) => {
+            applyValue(v);
+            el.setAttribute('value', computeValue());
+          }
+        });
+
+        const emit = () => {
+          el.setAttribute('value', computeValue());
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        dial.addEventListener('change', emit);
+        input.addEventListener('input', emit);
+        input.addEventListener('blur', () => {
+          const val = computeValue();
+          if (val) validateCaregiverPhone(true);
+        });
+
+        return el;
+      }
+
+      function getCaregiverPhoneValue() {
+        const el = document.getElementById('emergencyCaregiverPhone');
+        if (!el) return '';
+        if (typeof el.value === 'string') return el.value.trim();
+        const inner = el.querySelector('input');
+        return inner ? inner.value.trim() : (el.getAttribute('value') || '').trim();
+      }
+
+      function setCaregiverPhoneValue(val) {
+        const el = document.getElementById('emergencyCaregiverPhone');
+        if (!el) return;
+        ensurePhoneInputFallback(el);
+        try {
+          el.value = val || '';
+        } catch (_) {
+          el.setAttribute('value', val || '');
+          const inner = el.querySelector('input');
+          if (inner) inner.value = val || '';
+        }
+        updateRpmLivePreview();
+      }
+
+      /* ---- Drawer Dismissal Contract ---- */
+      function closeComposerDrawer(reason) {
+        const fallbackRoute = state.mode === 'econsult' ? 'async-evisits' : 'rpm-devices-cohorts';
+        if (window.rapiderApi && typeof window.rapiderApi.closePageDrawer === 'function') {
+          window.rapiderApi.closePageDrawer({ reason, route: 'enroll-rpm-drawer' });
+          return;
+        }
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.postMessage({ type: 'RAPIDER_UI_ACTION', action: { type: 'closePageDrawer', reason } }, '*');
+            if (reason === 'cancelled' || reason === 'dismissed') {
+              navigateToRoute(fallbackRoute);
+            }
+            return;
+          } catch (_) {}
+        }
+        if (reason === 'cancelled' || reason === 'dismissed') {
+          navigateToRoute(fallbackRoute);
+        }
+      }
+
+      /* ---- Mode Switching ---- */
+      function setMode(nextMode) {
+        state.mode = nextMode === 'econsult' ? 'econsult' : 'rpm';
+        const isRpm = state.mode === 'rpm';
+
+        document.getElementById('panelRpm').classList.toggle('hidden', !isRpm);
+        document.getElementById('railRpm').classList.toggle('hidden', !isRpm);
+        document.getElementById('panelEconsult').classList.toggle('hidden', isRpm);
+        document.getElementById('railEconsult').classList.toggle('hidden', isRpm);
+
+        const tabRpm = document.getElementById('tabModeRpm');
+        const tabEc = document.getElementById('tabModeEconsult');
+        tabRpm.classList.toggle('active', isRpm);
+        tabRpm.setAttribute('aria-selected', String(isRpm));
+        tabEc.classList.toggle('active', !isRpm);
+        tabEc.setAttribute('aria-selected', String(!isRpm));
+
+        document.getElementById('btnGoBackLabel').textContent = isRpm ? 'Back to RPM Cohorts' : 'Back to Async e-Visits';
+
+        if (isRpm) {
+          updateRpmLivePreview();
+        } else {
+          updateEconsultLivePreview();
+        }
+      }
+
+      /* ---- Data Hydration (Live SWR with Clean Queries + Preview Fallback) ---- */
+      async function safeFind(entityName) {
+        if (!window.rapiderApi || typeof window.rapiderApi.findSWR !== 'function') return null;
+        try {
+          const res = await window.rapiderApi.findSWR(entityName, {});
+          if (Array.isArray(res)) {
+            return res.filter(item => item && item.isDeleted !== true);
+          }
+          if (res && Array.isArray(res.data)) {
+            return res.data.filter(item => item && item.isDeleted !== true);
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      async function loadWorkspaceData() {
+        const modeLabel = document.getElementById('dataModeLabel');
+        let usedLive = false;
+
+        if (window.rapiderApi && typeof window.rapiderApi.findSWR === 'function') {
+          const [patients, providers, devices, econsults, referrals, problems, meds] = await Promise.all([
+            safeFind('HltPatient'),
+            safeFind('HltProviderProfile'),
+            safeFind('HltRemotePatientDevice'),
+            safeFind('HltAsyncEVisitConsult'),
+            safeFind('HltReferralOrder'),
+            safeFind('HltProblemCondition'),
+            safeFind('HltMedicationPrescription')
+          ]);
+
+          if (patients && patients.length > 0) {
+            usedLive = true;
+            state.patients = patients;
+            state.providers = (providers && providers.length) ? providers : PREVIEW_DATA.providers;
+            state.devices = devices || [];
+            state.econsults = econsults || [];
+            state.referrals = referrals || [];
+            state.problems = problems || [];
+            state.meds = meds || [];
+          }
+        }
+
+        if (!usedLive) {
+          state.patients = PREVIEW_DATA.patients.map(x => ({ ...x }));
+          state.providers = PREVIEW_DATA.providers.map(x => ({ ...x }));
+          state.devices = PREVIEW_DATA.devices.map(x => ({ ...x, alertThresholds: { ...x.alertThresholds } }));
+          state.econsults = PREVIEW_DATA.econsults.map(x => ({ ...x }));
+          state.referrals = PREVIEW_DATA.referrals.map(x => ({ ...x }));
+          state.problems = PREVIEW_DATA.problems.map(x => ({ ...x }));
+          state.meds = PREVIEW_DATA.meds.map(x => ({ ...x }));
+        }
+
+        state.isLiveApi = usedLive;
+        if (modeLabel) {
+          modeLabel.textContent = usedLive ? 'Live SWR · Connected' : 'Preview Mode · Seeded Baseline';
+        }
+
+        populateSelectors();
+        computeNextRefs();
+        renderPulseRibbon();
+        renderRecentLists();
+        applyPathwayDefaults('HEART_FAILURE');
+        syncRpmPatientContext();
+        syncEconsultPatientContext();
+        updateRpmLivePreview();
+        updateEconsultLivePreview();
+      }
+
+      function computeNextRefs() {
+        let maxRpm = 119;
+        state.devices.forEach(d => {
+          const m = String(d.enrollmentRef || '').match(/(\d+)$/);
+          if (m) maxRpm = Math.max(maxRpm, parseInt(m[1], 10));
+        });
+        const nextRpmRef = `RPM-2026-${String(maxRpm + 1).padStart(4, '0')}`;
+        document.getElementById('rpmEnrollmentRef').value = nextRpmRef;
+        document.getElementById('rpmHeaderRefTag').textContent = `Ref: ${nextRpmRef}`;
+        document.getElementById('prevRpmRef').textContent = nextRpmRef;
+
+        let maxEc = 406;
+        state.econsults.forEach(e => {
+          const m = String(e.consultRef || '').match(/(\d+)$/);
+          if (m) maxEc = Math.max(maxEc, parseInt(m[1], 10));
+        });
+        const nextEcRef = `AEV-2026-${String(maxEc + 1).padStart(3, '0')}`;
+        document.getElementById('ecHeaderRefTag').textContent = `Ref: ${nextEcRef}`;
+        document.getElementById('prevEcRef').textContent = nextEcRef;
+      }
+
+      function patientDisplay(p) {
+        if (!p) return 'Unknown Patient';
+        const name = `${p.legalFirstName || ''} ${p.legalLastName || ''}`.trim() || 'Unnamed Patient';
+        return `${p.mrn || 'MRN'} · ${name}`;
+      }
+
+      function providerDisplay(pr) {
+        if (!pr) return 'Unassigned';
+        return `${pr.displayName}${pr.credentialSuffix ? ', ' + pr.credentialSuffix : ''}`;
+      }
+
+      function populateSelectors() {
+        const rpmPat = document.getElementById('rpmPatientId');
+        const ecPat = document.getElementById('ecPatientId');
+        const patOpts = state.patients.map(p => `<option value="${esc(p.id)}">${esc(patientDisplay(p))} (${esc((p.preferredLanguage || 'en').toUpperCase())})</option>`).join('');
+        rpmPat.innerHTML = patOpts;
+        ecPat.innerHTML = patOpts;
+
+        // Default to Robert Vance in RPM and Marcus Henderson (Journey 5) in eConsult if present
+        const marcus = state.patients.find(p => p.mrn === 'MRN-884128');
+        if (marcus) ecPat.value = marcus.id;
+
+        const rpmProv = document.getElementById('rpmOrderingProviderId');
+        const ecReq = document.getElementById('ecRequestingProviderId');
+        const ecRev = document.getElementById('ecReviewingProviderId');
+
+        rpmProv.innerHTML = state.providers.map(pr => {
+          const states = Array.isArray(pr.licensedStates) ? pr.licensedStates.join(', ') : '';
+          return `<option value="${esc(pr.id)}">${esc(providerDisplay(pr))} — ${esc(pr.specialty || '')} [${esc(states)}]</option>`;
+        }).join('');
+        const alvarez = state.providers.find(pr => String(pr.displayName).includes('Alvarez'));
+        if (alvarez) rpmProv.value = alvarez.id;
+
+        ecReq.innerHTML = `<option value="">None (Direct / Unspecified)</option>` + state.providers.map(pr =>
+          `<option value="${esc(pr.id)}">${esc(providerDisplay(pr))} — ${esc(pr.specialty || '')}</option>`
+        ).join('');
+        const patel = state.providers.find(pr => String(pr.displayName).includes('Patel'));
+        if (patel) ecReq.value = patel.id;
+
+        ecRev.innerHTML = state.providers.map(pr => {
+          const callLabel = pr.isOnCallActive ? 'On-Call' : 'Off-Call';
+          return `<option value="${esc(pr.id)}">${esc(providerDisplay(pr))} — ${esc(pr.specialty || '')} · ${callLabel}</option>`;
+        }).join('');
+        const osei = state.providers.find(pr => String(pr.displayName).includes('Osei'));
+        if (osei) ecRev.value = osei.id;
+
+        const ecRef = document.getElementById('ecReferralOrderId');
+        ecRef.innerHTML = `<option value="">No linked #152 referral order</option>` + state.referrals.map(r => {
+          const p = state.patients.find(pt => pt.id === r.patientId);
+          return `<option value="${esc(r.id)}">${esc(r.referralRef)} · ${esc(r.targetSpecialty)} (${esc(r.reasonIcd10Code || '')}) — ${esc(p ? p.legalLastName : '')} [${esc(r.status)}]</option>`;
+        }).join('');
+      }
+
+      function renderPulseRibbon() {
+        const rpmCount = state.devices.length;
+        const educatedCount = state.devices.filter(d => Boolean(d.setupEducatedAt)).length;
+        const pendingCount = state.devices.filter(d => d.status === 'PENDING_SETUP').length;
+        document.getElementById('kpiRpmTotal').innerHTML =
+          `${rpmCount} <span class="sub">${educatedCount} educated (99453) · ${pendingCount} pending setup</span>`;
+
+        const ecTotal = state.econsults.length;
+        const specCount = state.econsults.filter(e => e.consultKind === 'PROVIDER_TO_PROVIDER_ECONSULT').length;
+        const redCount = state.econsults.filter(e => e.status === 'RED_FLAG_ESCALATED').length;
+        document.getElementById('kpiEconsultTotal').innerHTML =
+          `${ecTotal} <span class="sub">${specCount} eConsults · ${redCount} red-flag</span>`;
+      }
+
+      function renderRecentLists() {
+        const rpmList = document.getElementById('recentRpmList');
+        const topDevices = [...state.devices].reverse().slice(0, 4);
+        rpmList.innerHTML = topDevices.map(d => {
+          const p = state.patients.find(x => x.id === d.patientId);
+          const tagCls = d.status === 'ACTIVE_MONITORING' ? 'tag-ok' : d.status === 'ADHERENCE_RISK' ? 'tag-warn' : 'tag-neutral';
+          return `
+            <a class="recent-item" href="#/rpm-patient-detail/${encodeURIComponent(d.id)}">
+              <div class="ri-left">
+                <span class="ri-ref tabular">${esc(d.enrollmentRef)}</span>
+                <span class="ri-sub">${esc(p ? `${p.legalFirstName} ${p.legalLastName}` : 'Patient')} · ${esc(d.pathwayType)}</span>
+              </div>
+              <span class="tag ${tagCls}">${esc(d.status === 'ACTIVE_MONITORING' ? `${num(d.currentCycleTransmissionDays)}/16d` : d.status.replace('_', ' '))}</span>
+            </a>
+          `;
+        }).join('') || `<div class="field-hint">No enrolled RPM devices yet.</div>`;
+
+        const ecList = document.getElementById('recentEconsultList');
+        const topEc = [...state.econsults].reverse().slice(0, 4);
+        ecList.innerHTML = topEc.map(e => {
+          const p = state.patients.find(x => x.id === e.patientId);
+          const tagCls = e.status === 'RED_FLAG_ESCALATED' ? 'tag-crit' : e.status === 'RESPONDED_CLOSED' ? 'tag-ok' : 'tag-info';
+          const shortStatus = e.status === 'RED_FLAG_ESCALATED' ? 'RED FLAG' : e.status === 'RESPONDED_CLOSED' ? 'CLOSED' : e.status === 'CONVERTED_TO_LIVE_VISIT' ? 'CONVERTED' : 'OPEN';
+          return `
+            <a class="recent-item" href="#/async-evisits">
+              <div class="ri-left">
+                <span class="ri-ref tabular">${esc(e.consultRef)}</span>
+                <span class="ri-sub">${esc(p ? `${p.legalFirstName} ${p.legalLastName}` : 'Patient')} · ${esc((e.chiefQuestion || '').slice(0, 36))}…</span>
+              </div>
+              <span class="tag ${tagCls}">${esc(shortStatus)}</span>
+            </a>
+          `;
+        }).join('') || `<div class="field-hint">No async consults logged yet.</div>`;
+      }
+
+      /* ---- Mode A Logic: Pathways, Thresholds, SVG Visualizer & Simulator ---- */
+      function getSelectedRadio(name) {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        return checked ? checked.value : '';
+      }
+
+      function syncRadioCardClasses(containerId, activeAttr, value) {
+        document.querySelectorAll(`#${containerId} .radio-card`).forEach(card => {
+          card.classList.toggle('selected', card.getAttribute(activeAttr) === value);
+        });
+      }
+
+      function applyPathwayDefaults(pathwayKey) {
+        const cfg = PATHWAY_DEFAULTS[pathwayKey] || PATHWAY_DEFAULTS.HEART_FAILURE;
+
+        const pathRadio = document.querySelector(`input[name="pathwayType"][value="${pathwayKey}"]`);
+        if (pathRadio) pathRadio.checked = true;
+        syncRadioCardClasses('pathwayCards', 'data-pathway', pathwayKey);
+
+        const devRadio = document.querySelector(`input[name="deviceCategory"][value="${cfg.device}"]`);
+        if (devRadio) devRadio.checked = true;
+        syncRadioCardClasses('deviceCategoryCards', 'data-device', cfg.device);
+
+        document.getElementById('threshCritLow').value = cfg.thresholds.criticalLow;
+        document.getElementById('threshMinNormal').value = cfg.thresholds.minNormal;
+        document.getElementById('threshMaxNormal').value = cfg.thresholds.maxNormal;
+        document.getElementById('threshCritHigh').value = cfg.thresholds.criticalHigh;
+
+        const slider = document.getElementById('simReadingSlider');
+        slider.min = String(cfg.simMin);
+        slider.max = String(cfg.simMax);
+        slider.step = cfg.unit === 'kg' ? '0.1' : '1';
+        slider.value = String(cfg.simDefault);
+
+        document.getElementById('thresholdUnitTag').textContent = `Unit: ${cfg.unit} · LOINC ${cfg.loinc}`;
+        document.getElementById('svgUnitLabel').textContent = cfg.unit;
+
+        validateThresholds();
+        updateRpmLivePreview();
+      }
+
+      function syncRpmPatientContext() {
+        const patId = document.getElementById('rpmPatientId').value;
+        const p = state.patients.find(x => x.id === patId);
+        const banner = document.getElementById('rpmPatientContextBanner');
+        if (!p) {
+          banner.innerHTML = '<span>Select a patient to view active #151 diagnoses and existing RPM devices.</span>';
+          return;
+        }
+        const activeProbs = state.problems.filter(pr => pr.patientId === p.id && pr.clinicalStatus === 'ACTIVE');
+        const existingDevs = state.devices.filter(d => d.patientId === p.id);
+        const probText = activeProbs.length
+          ? activeProbs.map(pr => `${esc(pr.icd10Code)} ${esc(pr.displayName)}`).join(' · ')
+          : 'No active chronic problems synced';
+        const devBadges = existingDevs.length
+          ? existingDevs.map(d => `<span class="tag tag-neutral tabular">${esc(d.enrollmentRef)}</span>`).join(' ')
+          : `<span class="tag tag-info">First RPM Device</span>`;
+
+        banner.innerHTML = `
+          <div style="min-width:0;flex:1">
+            <strong>${esc(patientDisplay(p))}</strong> · DOB ${esc(p.dateOfBirth || '—')} · Lang: <strong>${esc((p.preferredLanguage || 'en').toUpperCase())}</strong><br>
+            <span>${probText}</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">${devBadges}</div>
+        `;
+
+        if (p.emergencyContactPhone) {
+          setCaregiverPhoneValue(p.emergencyContactPhone);
+        }
+        syncRpmProviderCosign();
+        updateRpmLivePreview();
+      }
+
+      function syncRpmProviderCosign() {
+        const provId = document.getElementById('rpmOrderingProviderId').value;
+        const pr = state.providers.find(x => x.id === provId);
+        const banner = document.getElementById('rpmProviderCosignBanner');
+        if (pr && pr.requiresSupervisingCosign) {
+          banner.classList.remove('hidden');
+          banner.innerHTML = `<div><strong>Supervising MD Co-Sign Required:</strong> ${esc(providerDisplay(pr))} can initiate RPM onboarding, but monthly <strong>CPT 99457</strong> attestation requires a supervising physician signature (e.g., Dr. Alvarez or Dr. Patel).</div>`;
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      function validateImeiField() {
+        const input = document.getElementById('rpmDeviceImei');
+        const errText = document.getElementById('imeiErrorText');
+        const raw = (input.value || '').trim();
+        document.getElementById('imeiDigitCount').textContent = `${raw.length} / 15 digits`;
+        input.setCustomValidity('');
+
+        if (!raw) {
+          errText.textContent = 'Enter a 15-digit numeric cellular IMEI.';
+          return false;
+        }
+        if (!/^\d{15}$/.test(raw)) {
+          input.setCustomValidity('IMEI must be exactly 15 numeric digits.');
+          errText.textContent = 'IMEI must be exactly 15 numeric digits (0-9 only).';
+          return false;
+        }
+        const dup = state.devices.find(d => String(d.deviceSerialImei) === raw);
+        if (dup) {
+          input.setCustomValidity(`IMEI already assigned to ${dup.enrollmentRef}.`);
+          errText.textContent = `IMEI already enrolled on ${dup.enrollmentRef}. Generate or enter a unique serial.`;
+          return false;
+        }
+        return true;
+      }
+
+      function validateThresholds() {
+        const cLowEl = document.getElementById('threshCritLow');
+        const minEl = document.getElementById('threshMinNormal');
+        const maxEl = document.getElementById('threshMaxNormal');
+        const cHighEl = document.getElementById('threshCritHigh');
+        const banner = document.getElementById('thresholdValidationBanner');
+
+        [cLowEl, minEl, maxEl, cHighEl].forEach(el => el.setCustomValidity(''));
+
+        const cLow = num(cLowEl.value, NaN);
+        const minN = num(minEl.value, NaN);
+        const maxN = num(maxEl.value, NaN);
+        const cHigh = num(cHighEl.value, NaN);
+
+        if ([cLow, minN, maxN, cHigh].some(v => !Number.isFinite(v))) {
+          banner.className = 'threshold-inline-msg err';
+          banner.innerHTML = `<i class="fas fa-exclamation-circle"></i><span>All four threshold bounds must be valid numeric values.</span>`;
+          return false;
+        }
+
+        let valid = true;
+        if (cLow > minN) {
+          cLowEl.setCustomValidity('Critical Low must be less than or equal to Min Normal.');
+          valid = false;
+        }
+        if (minN >= maxN) {
+          minEl.setCustomValidity('Min Normal must be strictly less than Max Normal.');
+          maxEl.setCustomValidity('Max Normal must be strictly greater than Min Normal.');
+          valid = false;
+        }
+        if (cHigh < maxN) {
+          cHighEl.setCustomValidity('Critical High must be greater than or equal to Max Normal.');
+          valid = false;
+        }
+
+        if (valid) {
+          banner.className = 'threshold-inline-msg ok';
+          banner.innerHTML = `<i class="fas fa-check-circle"></i><span>Ordering invariant valid: ${cLow} &le; ${minN} &lt; ${maxN} &le; ${cHigh}.</span>`;
+        } else {
+          banner.className = 'threshold-inline-msg err';
+          banner.innerHTML = `<i class="fas fa-exclamation-triangle"></i><span>Fix bounds: Critical Low &le; Min Normal &lt; Max Normal &le; Critical High is required.</span>`;
+        }
+        return valid;
+      }
+
+      function validateCaregiverPhone(showErr) {
+        const val = getCaregiverPhoneValue();
+        const digits = val.replace(/\D/g, '');
+        const ok = digits.length >= 7;
+        const err = document.getElementById('caregiverPhoneError');
+        if (err) err.style.display = (!ok && showErr) ? 'flex' : 'none';
+        return ok;
+      }
+
+      function renderThresholdSvg() {
+        const svg = document.getElementById('thresholdPreviewSvg');
+        if (!svg) return;
+        const devKey = getSelectedRadio('deviceCategory') || 'CELLULAR_WEIGHT_SCALE';
+        const unit = (DEVICE_META[devKey] || {}).unit || 'kg';
+        const cLow = num(document.getElementById('threshCritLow').value, 80.5);
+        const minN = num(document.getElementById('threshMinNormal').value, 82);
+        const maxN = num(document.getElementById('threshMaxNormal').value, 85.2);
+        const cHigh = num(document.getElementById('threshCritHigh').value, 86.2);
+        const slider = document.getElementById('simReadingSlider');
+        const simVal = num(slider.value, (minN + maxN) / 2);
+
+        const padSpan = Math.max((cHigh - cLow) * 0.28, 3);
+        const domMin = Math.min(cLow, num(slider.min, cLow)) - padSpan * 0.2;
+        const domMax = Math.max(cHigh, num(slider.max, cHigh)) + padSpan * 0.2;
+        const safeRange = Math.max(domMax - domMin, 1);
+
+        const x = (val) => 16 + Math.max(0, Math.min(1, (val - domMin) / safeRange)) * 308;
+
+        const xCL = x(cLow);
+        const xMN = x(minN);
+        const xMX = x(maxN);
+        const xCH = x(cHigh);
+        const xSim = x(simVal);
+
+        let severity = 'NORMAL';
+        let pillCls = 'tag-ok';
+        let markerColor = '#047857';
+        let summary = `Reading: ${simVal} ${unit} · Within target normal band (${minN}–${maxN} ${unit}).`;
+        const midTarget = Number(((minN + maxN) / 2).toFixed(1));
+        const delta = Number((simVal - midTarget).toFixed(1));
+        const deltaStr = delta >= 0 ? `+${delta}` : `${delta}`;
+
+        if (simVal < cLow || (cHigh > maxN && simVal > cHigh)) {
+          severity = 'CRITICAL';
+          pillCls = 'tag-crit';
+          markerColor = '#b91c1c';
+          summary = `Reading: ${simVal} ${unit} (${deltaStr}) · Breaches critical bound -> Auto-creates urgent Home WorkItem!`;
+        } else if (simVal < minN || simVal > maxN) {
+          severity = 'WARNING';
+          pillCls = 'tag-warn';
+          markerColor = '#b45309';
+          summary = `Reading: ${simVal} ${unit} (${deltaStr}) · Outside normal target -> Queued for RN triage review.`;
+        }
+
+        const pill = document.getElementById('simSeverityPill');
+        pill.className = `tag ${pillCls} tabular`;
+        pill.textContent = severity === 'CRITICAL' ? 'CRITICAL · WorkItem' : severity;
+        document.getElementById('simReadingSummary').textContent = summary;
+
+        svg.innerHTML = `
+          <rect x="16" y="42" width="${Math.max(0, xCL - 16).toFixed(1)}" height="24" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+          <rect x="${xCL.toFixed(1)}" y="42" width="${Math.max(0, xMN - xCL).toFixed(1)}" height="24" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
+          <rect x="${xMN.toFixed(1)}" y="42" width="${Math.max(0, xMX - xMN).toFixed(1)}" height="24" fill="#d1fae5" stroke="#34d399" stroke-width="1.2"/>
+          <rect x="${xMX.toFixed(1)}" y="42" width="${Math.max(0, xCH - xMX).toFixed(1)}" height="24" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
+          <rect x="${xCH.toFixed(1)}" y="42" width="${Math.max(0, 324 - xCH).toFixed(1)}" height="24" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+
+          <!-- Threshold Divider Lines & Labels -->
+          <line x1="${xCL.toFixed(1)}" y1="36" x2="${xCL.toFixed(1)}" y2="74" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <line x1="${xCH.toFixed(1)}" y1="36" x2="${xCH.toFixed(1)}" y2="74" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <text x="${xCL.toFixed(1)}" y="86" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c">${cLow}</text>
+          <text x="${xMN.toFixed(1)}" y="100" text-anchor="middle" font-size="9" font-weight="600" fill="#047857">${minN}</text>
+          <text x="${xMX.toFixed(1)}" y="100" text-anchor="middle" font-size="9" font-weight="600" fill="#047857">${maxN}</text>
+          <text x="${xCH.toFixed(1)}" y="86" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c">${cHigh}</text>
+
+          <!-- Zone Legend -->
+          <text x="20" y="114" font-size="8.5" font-weight="600" fill="#b91c1c">Crit Low</text>
+          <text x="170" y="114" text-anchor="middle" font-size="8.5" font-weight="700" fill="#047857">Normal Target (${unit})</text>
+          <text x="320" y="114" text-anchor="end" font-size="8.5" font-weight="600" fill="#b91c1c">Crit High</text>
+
+          <!-- Simulated Reading Pin -->
+          <line x1="${xSim.toFixed(1)}" y1="22" x2="${xSim.toFixed(1)}" y2="70" stroke="${markerColor}" stroke-width="2.2"/>
+          <circle cx="${xSim.toFixed(1)}" cy="54" r="5.5" fill="${markerColor}" stroke="#ffffff" stroke-width="1.8"/>
+          <rect x="${Math.max(16, Math.min(276, xSim - 24)).toFixed(1)}" y="4" width="48" height="17" rx="4" fill="${markerColor}"/>
+          <text x="${Math.max(40, Math.min(300, xSim)).toFixed(1)}" y="15.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">${simVal}</text>
+        `;
+      }
+
+      function updateRpmLivePreview() {
+        const pat = state.patients.find(p => p.id === document.getElementById('rpmPatientId').value);
+        const pathway = getSelectedRadio('pathwayType') || 'HEART_FAILURE';
+        const device = getSelectedRadio('deviceCategory') || 'CELLULAR_WEIGHT_SCALE';
+        const imei = (document.getElementById('rpmDeviceImei').value || '').trim();
+        const phone = getCaregiverPhoneValue();
+        const educated = document.getElementById('chkSetupEducated').checked;
+        const status = educated ? 'ACTIVE_MONITORING' : 'PENDING_SETUP';
+
+        document.getElementById('setupEducatedCard').classList.toggle('checked-ok', educated);
+        document.getElementById('prevRpmPatient').textContent = pat ? patientDisplay(pat) : 'Select patient…';
+        document.getElementById('prevRpmPathway').textContent = pathway;
+        document.getElementById('prevRpmDevice').textContent = (DEVICE_META[device] || {}).label || device;
+        document.getElementById('prevRpmImei').textContent = /^\d{15}$/.test(imei) ? `…${imei.slice(-6)} (Valid)` : `${imei.length}/15 digits`;
+        document.getElementById('prevRpmPhone').textContent = phone || 'Not set';
+
+        const badge = document.getElementById('prevRpmStatusBadge');
+        badge.className = `hp-badge ${educated ? 'ok' : 'warn'}`;
+        badge.innerHTML = educated ? '<i class="fas fa-check-circle"></i> ACTIVE_MONITORING' : '<i class="fas fa-clock"></i> PENDING_SETUP';
+        document.getElementById('rpmStatusPreviewInline').innerHTML = `Initial status: <strong>${status}</strong>`;
+
+        const checklist = document.getElementById('rpmCptChecklist');
+        checklist.innerHTML = `
+          <div class="check-row">
+            <span class="check-row-left"><i class="fas ${educated ? 'fa-check-circle ok' : 'fa-clock warn'}"></i> CPT 99453 · Device Setup</span>
+            <span class="tag ${educated ? 'tag-ok' : 'tag-warn'}">${educated ? 'Unlocked' : 'Pending'}</span>
+          </div>
+          <div class="check-row">
+            <span class="check-row-left"><i class="fas fa-calendar-check info"></i> CPT 99454 · Supply Days</span>
+            <span class="tag tag-info tabular">0 / 16d target</span>
+          </div>
+          <div class="check-row">
+            <span class="check-row-left"><i class="fas fa-stopwatch info"></i> CPT 99457 · Care Minutes</span>
+            <span class="tag tag-info tabular">0 / 20m + call</span>
+          </div>
+          <div class="check-row">
+            <span class="check-row-left"><i class="fas fa-link ok"></i> Companion Alias Sync</span>
+            <span class="tag tag-ok">Auto-Mirrored</span>
+          </div>
+        `;
+
+        renderThresholdSvg();
+      }
+
+      /* ---- Mode B Logic: eConsult Kind, Presets, Red Flags, Attachments & Pipeline SVG ---- */
+      function getSelectedRedFlags() {
+        return Array.from(document.querySelectorAll('#redFlagChecklist input[type="checkbox"]:checked')).map(cb => cb.value);
+      }
+
+      function syncEconsultPatientContext() {
+        const patId = document.getElementById('ecPatientId').value;
+        const p = state.patients.find(x => x.id === patId);
+        document.getElementById('ecContextMrn').textContent = p ? p.mrn : '—';
+        const list = document.getElementById('ecPatientEhrList');
+        if (!p) {
+          list.innerHTML = '<div class="field-hint">Select a patient to inspect active #151 context.</div>';
+          return;
+        }
+        const probs = state.problems.filter(x => x.patientId === p.id);
+        const meds = state.meds.filter(x => x.patientId === p.id);
+
+        const rows = [];
+        probs.forEach(pr => {
+          rows.push(`<div class="ehr-row"><strong><span><i class="fas fa-notes-medical" style="color:var(--primary)"></i> ${esc(pr.displayName)}</span><span class="tag tag-primary tabular">${esc(pr.icd10Code)}</span></strong><span>Condition · ${esc(pr.clinicalStatus)}</span></div>`);
+        });
+        meds.forEach(m => {
+          rows.push(`<div class="ehr-row"><strong><span><i class="fas fa-pills" style="color:var(--info)"></i> ${esc(m.medicationName)} ${esc(m.dosageStrength)} ${esc(m.dosageUnit)}</span><span class="tag tag-neutral tabular">${esc(m.rxNumber)}</span></strong><span>${esc(m.frequencySig)}</span></div>`);
+        });
+        list.innerHTML = rows.join('') || `<div class="ehr-row"><strong>NKA Verified</strong><span>No chronic conditions or active Rx synced for ${esc(p.mrn)}.</span></div>`;
+        updateEconsultLivePreview();
+      }
+
+      function renderAttachmentChips() {
+        const wrap = document.getElementById('ecAttachmentChips');
+        if (state.attachments.length === 0) {
+          wrap.innerHTML = `<span class="field-hint">No clinical attachments added yet.</span>`;
+        } else {
+          wrap.innerHTML = state.attachments.map((file, idx) => `
+            <span class="attach-chip">
+              <i class="fas fa-lock lock" title="AES-256 encrypted DriveFile"></i>
+              <span>${esc(file)}</span>
+              <button type="button" data-remove-file="${idx}" aria-label="Remove ${esc(file)}">&times;</button>
+            </span>
+          `).join('');
+        }
+        updateEconsultLivePreview();
+      }
+
+      function addAttachment(name) {
+        const clean = String(name || '').trim();
+        if (!clean || state.attachments.includes(clean)) return;
+        state.attachments.push(clean);
+        renderAttachmentChips();
+      }
+
+      function applyEconsultPreset(presetKey) {
+        const findPat = mrn => state.patients.find(p => p.mrn === mrn);
+        const findProv = txt => state.providers.find(pr => String(pr.displayName).includes(txt));
+        const findRef = code => state.referrals.find(r => r.referralRef === code);
+
+        if (presetKey === 'derm') {
+          const p = findPat('MRN-884128');
+          const r = findProv('Osei');
+          const ref = findRef('REF-2026-0301');
+          if (p) document.getElementById('ecPatientId').value = p.id;
+          if (r) document.getElementById('ecReviewingProviderId').value = r.id;
+          if (ref) document.getElementById('ecReferralOrderId').value = ref.id;
+          document.getElementById('ecChiefQuestion').value = 'Evaluate 6 mm pigmented macule on left volar forearm (2 dermoscopy photos attached) — rule out atypia and confirm whether biopsy or routine monitoring is indicated.';
+          document.getElementById('ecOnset').value = 'Stable 14 months';
+          document.getElementById('ecSiteLabs').value = 'Left volar forearm · 6 mm symmetric macule';
+          document.getElementById('ecReviewMinutes').value = '10.0';
+          addAttachment('drv_derm_lesion_01.jpg');
+          addAttachment('drv_derm_lesion_02.jpg');
+        } else if (presetKey === 'chf') {
+          const p = findPat('MRN-884102');
+          const r = findProv('Alvarez');
+          const ref = findRef('REF-2026-0302');
+          if (p) document.getElementById('ecPatientId').value = p.id;
+          if (r) document.getElementById('ecReviewingProviderId').value = r.id;
+          if (ref) document.getElementById('ecReferralOrderId').value = ref.id;
+          document.getElementById('ecChiefQuestion').value = 'CHF dry weight increased +2.3 kg over 48h with morning BP 178/104. Recommend Furosemide titration schedule and potassium/BMP timing?';
+          document.getElementById('ecOnset').value = '48 hours';
+          document.getElementById('ecSiteLabs').value = 'Weight 86.5 kg · Baseline 84.2 kg · K+ 4.1';
+          document.getElementById('ecReviewMinutes').value = '12.0';
+        } else if (presetKey === 'diabetes') {
+          const p = findPat('MRN-884147');
+          const r = findProv('Alvarez');
+          const ref = findRef('REF-2026-0303');
+          if (p) document.getElementById('ecPatientId').value = p.id;
+          if (r) document.getElementById('ecReviewingProviderId').value = r.id;
+          if (ref) document.getElementById('ecReferralOrderId').value = ref.id;
+          document.getElementById('ecChiefQuestion').value = 'Cardiorenal risk review for adding SGLT2i vs GLP-1 alongside Metformin ER 1000 mg with recent glucose spike to 296 mg/dL.';
+          document.getElementById('ecOnset').value = '3 months trend';
+          document.getElementById('ecSiteLabs').value = 'Glucose 296 mg/dL · HbA1c 8.4%';
+          document.getElementById('ecReviewMinutes').value = '10.0';
+          addAttachment('drv_ehr_labs_meds_snapshot.pdf');
+        }
+        syncEconsultPatientContext();
+        toast('Applied clinical scenario template.', 'ok');
+      }
+
+      function renderEconsultPipelineSvg(hasRedFlag, fileCount, hasRef) {
+        const svg = document.getElementById('econsultFlowSvg');
+        if (!svg) return;
+        const gateFill = hasRedFlag ? '#fef2f2' : '#ecfdf5';
+        const gateStroke = hasRedFlag ? '#b91c1c' : '#047857';
+        const gateText = hasRedFlag ? '911 / 988' : 'Cleared';
+        const finalTitle = hasRedFlag ? 'Home WorkItem' : (hasRef ? 'Close #152' : 'MD Review');
+        const finalSub = hasRedFlag ? '30m Urgent' : '24h SLA';
+        const finalFill = hasRedFlag ? '#fef2f2' : '#f3f0ff';
+        const finalStroke = hasRedFlag ? '#b91c1c' : '#6854df';
+
+        svg.innerHTML = `
+          <defs>
+            <marker id="arrHead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#94a3b8"/>
+            </marker>
+          </defs>
+          <!-- Connectors -->
+          <line x1="76" y1="44" x2="90" y2="44" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrHead)"/>
+          <line x1="164" y1="44" x2="178" y2="44" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrHead)"/>
+          <line x1="250" y1="44" x2="264" y2="44" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrHead)"/>
+
+          <!-- Node 1: Intake -->
+          <rect x="6" y="20" width="70" height="48" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.2"/>
+          <text x="41" y="41" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">1. Intake</text>
+          <text x="41" y="55" text-anchor="middle" font-size="8.5" fill="#475569">Structured</text>
+
+          <!-- Node 2: Red-Flag Gate -->
+          <rect x="92" y="20" width="72" height="48" rx="8" fill="${gateFill}" stroke="${gateStroke}" stroke-width="1.4"/>
+          <text x="128" y="41" text-anchor="middle" font-size="9.5" font-weight="700" fill="${gateStroke}">2. Acuity</text>
+          <text x="128" y="55" text-anchor="middle" font-size="8.5" font-weight="600" fill="${gateStroke}">${gateText}</text>
+
+          <!-- Node 3: DriveFile Vault -->
+          <rect x="180" y="20" width="70" height="48" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+          <text x="215" y="41" text-anchor="middle" font-size="9.5" font-weight="700" fill="#172137">3. Vault</text>
+          <text x="215" y="55" text-anchor="middle" font-size="8.5" fill="#475569">${fileCount} File${fileCount === 1 ? '' : 's'}</text>
+
+          <!-- Node 4: Routing Destination -->
+          <rect x="266" y="20" width="68" height="48" rx="8" fill="${finalFill}" stroke="${finalStroke}" stroke-width="1.4"/>
+          <text x="300" y="41" text-anchor="middle" font-size="8.5" font-weight="700" fill="${finalStroke}">${finalTitle}</text>
+          <text x="300" y="55" text-anchor="middle" font-size="8.5" fill="#475569">${finalSub}</text>
+        `;
+      }
+
+      function updateEconsultLivePreview() {
+        const kind = getSelectedRadio('consultKind') || 'PROVIDER_TO_PROVIDER_ECONSULT';
+        const isSpec = kind === 'PROVIDER_TO_PROVIDER_ECONSULT';
+        document.getElementById('ecRequestingWrap').classList.toggle('hidden', !isSpec);
+        syncRadioCardClasses('consultKindCards', 'data-kind', kind);
+
+        const pat = state.patients.find(p => p.id === document.getElementById('ecPatientId').value);
+        const rev = state.providers.find(pr => pr.id === document.getElementById('ecReviewingProviderId').value);
+        const ref = state.referrals.find(r => r.id === document.getElementById('ecReferralOrderId').value);
+        const flags = getSelectedRedFlags();
+        const hasRedFlag = flags.length > 0;
+
+        document.getElementById('redFlagEmergencyBanner').classList.toggle('hidden', !hasRedFlag);
+        document.getElementById('prevEcPatient').textContent = pat ? patientDisplay(pat) : 'Select patient…';
+        document.getElementById('prevEcCpt').textContent = isSpec ? 'CPT 99451 / 99452' : 'CPT 99421–99423';
+        document.getElementById('prevEcSla').textContent = hasRedFlag ? '30m Urgent Triage' : '24h Standard';
+        document.getElementById('prevEcReviewer').textContent = rev ? rev.displayName : '—';
+        document.getElementById('prevEcReferral').textContent = ref ? ref.referralRef : 'None';
+        document.getElementById('prevEcFileCount').textContent = `${state.attachments.length} DriveFile${state.attachments.length === 1 ? '' : 's'}`;
+
+        const badge = document.getElementById('prevEcStatusBadge');
+        badge.className = `hp-badge ${hasRedFlag ? 'crit' : 'info'}`;
+        badge.innerHTML = hasRedFlag ? '<i class="fas fa-exclamation-triangle"></i> RED_FLAG_ESCALATED' : '<i class="fas fa-clock"></i> SUBMITTED';
+
+        const submitBtn = document.getElementById('btnSubmitEconsult');
+        if (hasRedFlag) {
+          submitBtn.className = 'btn danger';
+          submitBtn.style.setProperty('color', '#ffffff', 'important');
+          submitBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i><span>Escalate Red-Flag &amp; Alert Triage</span>';
+          document.getElementById('ecStatusPreviewInline').innerHTML = 'Status: <strong style="color:var(--crit)">RED_FLAG_ESCALATED · 30m Urgent</strong>';
+        } else {
+          submitBtn.className = 'btn primary';
+          submitBtn.style.setProperty('color', '#ffffff', 'important');
+          submitBtn.innerHTML = isSpec
+            ? '<i class="fas fa-paper-plane"></i><span>Submit Specialist eConsult</span>'
+            : '<i class="fas fa-paper-plane"></i><span>Submit Patient e-Visit</span>';
+          document.getElementById('ecStatusPreviewInline').innerHTML = 'Initial status: <strong>SUBMITTED · 24h SLA</strong>';
+        }
+
+        renderEconsultPipelineSvg(hasRedFlag, state.attachments.length, Boolean(ref));
+      }
+
+      /* ---- Submit Handlers (Mandatory try ... catch ... finally Reset) ---- */
+      async function handleRpmSubmit(ev) {
+        ev.preventDefault();
+        const form = ev.currentTarget;
+        const btn = document.getElementById('btnSubmitRpm');
+        const origHtml = btn.innerHTML;
+
+        const imeiOk = validateImeiField();
+        const threshOk = validateThresholds();
+        const phoneOk = validateCaregiverPhone(true);
+        const nativeOk = form.checkValidity();
+
+        if (!nativeOk || !imeiOk || !threshOk || !phoneOk) {
+          form.querySelectorAll('input, select, textarea').forEach(el => {
+            if (!el.checkValidity()) el.classList.add('user-invalid-fallback');
+          });
+          const firstInvalid = form.querySelector(':invalid, .user-invalid-fallback');
+          if (firstInvalid) firstInvalid.focus();
+          else if (!phoneOk) {
+            const ph = document.getElementById('emergencyCaregiverPhone');
+            if (ph) ph.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          toast('Please fix the highlighted RPM enrollment fields before saving.', 'warn');
+          announce('Form validation failed. Please review highlighted fields.');
+          return;
+        }
+
+        const educated = document.getElementById('chkSetupEducated').checked;
+        const nowIso = new Date().toISOString();
+        const thresholds = {
+          criticalLow: num(document.getElementById('threshCritLow').value),
+          minNormal: num(document.getElementById('threshMinNormal').value),
+          maxNormal: num(document.getElementById('threshMaxNormal').value),
+          criticalHigh: num(document.getElementById('threshCritHigh').value)
+        };
+
+        const payload = {
+          enrollmentRef: document.getElementById('rpmEnrollmentRef').value,
+          patientId: document.getElementById('rpmPatientId').value,
+          orderingProviderId: document.getElementById('rpmOrderingProviderId').value,
+          pathwayType: getSelectedRadio('pathwayType'),
+          deviceCategory: getSelectedRadio('deviceCategory'),
+          deviceSerialImei: document.getElementById('rpmDeviceImei').value.trim(),
+          alertThresholds: thresholds,
+          emergencyCaregiverPhone: getCaregiverPhoneValue(),
+          setupEducatedAt: educated ? nowIso : '',
+          currentCycleTransmissionDays: 0,
+          status: educated ? 'ACTIVE_MONITORING' : 'PENDING_SETUP',
+          version: 1,
+          idempotencyKey: genId('idem-rpm'),
+          correlationId: genId('corr-rpm')
+        };
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Saving…</span>';
+        btn.style.setProperty('color', '#ffffff', 'important');
+
+        try {
+          let created = { id: genId('rpm-prev'), ...payload };
+          if (window.rapiderApi && typeof window.rapiderApi.create === 'function') {
+            const res = await window.rapiderApi.create('HltRemotePatientDevice', payload);
+            if (res && res.id) created = res;
+            try {
+              await window.rapiderApi.create('HltRpmDeviceAssignment', {
+                assignmentRef: payload.enrollmentRef.replace('RPM-', 'ASG-'),
+                enrollmentRef: payload.enrollmentRef,
+                patientId: payload.patientId,
+                pathwayType: payload.pathwayType,
+                deviceCategory: payload.deviceCategory,
+                deviceType: payload.deviceCategory,
+                deviceSerialImei: payload.deviceSerialImei,
+                alertThresholds: `${thresholds.minNormal}–${thresholds.maxNormal} (Crit: <${thresholds.criticalLow} / >${thresholds.criticalHigh})`,
+                maxNormal: thresholds.maxNormal,
+                criticalHigh: thresholds.criticalHigh,
+                criticalLow: thresholds.criticalLow,
+                emergencyCaregiverPhone: payload.emergencyCaregiverPhone,
+                setupEducatedAt: payload.setupEducatedAt,
+                currentCycleTransmissionDays: 0,
+                status: payload.status,
+                version: 1
+              });
+            } catch (_) {}
+          }
+
+          state.devices.push(created);
+          clearSwrCache('HltRemotePatientDevice');
+          clearSwrCache('HltRpmDeviceAssignment');
+          if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+            window.rapiderApi.broadcast('RECORD_CREATED', { entity: 'HltRemotePatientDevice', record: created });
+          }
+          if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+            window.rapiderApi.showNotification({ type: 'success', message: `Enrolled ${created.enrollmentRef} (${created.status}).` });
+          }
+
+          renderPulseRibbon();
+          renderRecentLists();
+          computeNextRefs();
+          document.getElementById('rpmDeviceImei').value = '';
+          validateImeiField();
+
+          toast(
+            `Enrolled ${created.enrollmentRef} in ${created.pathwayType} (${educated ? 'CPT 99453 unlocked' : 'Pending Setup'}).`,
+            'ok',
+            'Open Flowsheet',
+            () => navigateToRoute('rpm-patient-detail', created.id)
+          );
+          announce(`Enrolled RPM device ${created.enrollmentRef}.`);
+          closeComposerDrawer('saved');
+        } catch (err) {
+          const msg = (err && err.message) ? err.message : 'Unable to save RPM device enrollment.';
+          if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+            window.rapiderApi.showNotification({ type: 'error', message: msg });
+          }
+          toast(msg, 'err');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+          btn.style.setProperty('color', '#ffffff', 'important');
+        }
+      }
+
+      async function handleEconsultSubmit(ev) {
+        ev.preventDefault();
+        const form = ev.currentTarget;
+        const btn = document.getElementById('btnSubmitEconsult');
+        const origHtml = btn.innerHTML;
+
+        if (!form.checkValidity()) {
+          form.querySelectorAll('input, select, textarea').forEach(el => {
+            if (!el.checkValidity()) el.classList.add('user-invalid-fallback');
+          });
+          const firstInvalid = form.querySelector(':invalid, .user-invalid-fallback');
+          if (firstInvalid) firstInvalid.focus();
+          toast('Please complete the required eConsult patient, specialist, and clinical question fields.', 'warn');
+          return;
+        }
+
+        const redFlags = getSelectedRedFlags();
+        const hasRedFlag = redFlags.length > 0;
+        const consultKind = getSelectedRadio('consultKind') || 'PROVIDER_TO_PROVIDER_ECONSULT';
+        const now = Date.now();
+        const slaDueAt = new Date(now + (hasRedFlag ? 30 * 60 * 1000 : 24 * 60 * 60 * 1000)).toISOString();
+        const consultRef = document.getElementById('ecHeaderRefTag').textContent.replace('Ref: ', '').trim();
+
+        const payload = {
+          consultRef,
+          consultKind,
+          patientId: document.getElementById('ecPatientId').value,
+          requestingProviderId: consultKind === 'PROVIDER_TO_PROVIDER_ECONSULT' ? document.getElementById('ecRequestingProviderId').value : '',
+          reviewingProviderId: document.getElementById('ecReviewingProviderId').value,
+          referralOrderId: document.getElementById('ecReferralOrderId').value,
+          chiefQuestion: document.getElementById('ecChiefQuestion').value.trim(),
+          structuredIntakeJson: {
+            onset: document.getElementById('ecOnset').value.trim(),
+            siteOrLabs: document.getElementById('ecSiteLabs').value.trim(),
+            redFlagsTriggered: redFlags,
+            attachmentsCount: state.attachments.length
+          },
+          attachmentFileIds: [...state.attachments],
+          hasRedFlagSymptoms: hasRedFlag,
+          specialistReviewMinutes: num(document.getElementById('ecReviewMinutes').value, 10),
+          slaDueAt,
+          status: hasRedFlag ? 'RED_FLAG_ESCALATED' : 'SUBMITTED',
+          version: 1,
+          idempotencyKey: genId('idem-ec'),
+          correlationId: genId('corr-ec')
+        };
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Submitting…</span>';
+        btn.style.setProperty('color', '#ffffff', 'important');
+
+        try {
+          let created = { id: genId('aev-prev'), ...payload };
+          if (window.rapiderApi && typeof window.rapiderApi.create === 'function') {
+            const res = await window.rapiderApi.create('HltAsyncEVisitConsult', payload);
+            if (res && res.id) created = res;
+          }
+
+          state.econsults.push(created);
+          clearSwrCache('HltAsyncEVisitConsult');
+          if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+            window.rapiderApi.broadcast('RECORD_CREATED', { entity: 'HltAsyncEVisitConsult', record: created });
+          }
+          if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+            window.rapiderApi.showNotification({
+              type: hasRedFlag ? 'warning' : 'success',
+              message: hasRedFlag
+                ? `RED FLAG ESCALATED (${created.consultRef}): Urgent 30m Home WorkItem triggered.`
+                : `Submitted ${created.consultRef} (24h SLA).`
+            });
+          }
+
+          renderPulseRibbon();
+          renderRecentLists();
+          computeNextRefs();
+
+          toast(
+            hasRedFlag
+              ? `${created.consultRef} blocked from async queue -> RED_FLAG_ESCALATED (911/988 & Home WorkItem).`
+              : `${created.consultRef} dispatched with ${state.attachments.length} encrypted DriveFile(s).`,
+            hasRedFlag ? 'warn' : 'ok',
+            'Open Async Queue',
+            () => navigateToRoute('async-evisits')
+          );
+          announce(hasRedFlag ? `Red flag escalated on ${created.consultRef}` : `Submitted ${created.consultRef}`);
+          closeComposerDrawer('saved');
+        } catch (err) {
+          const msg = (err && err.message) ? err.message : 'Unable to submit async consult.';
+          if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+            window.rapiderApi.showNotification({ type: 'error', message: msg });
+          }
+          toast(msg, 'err');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+          updateEconsultLivePreview();
+        }
+      }
+
+      /* ---- Copilot Drawer ---- */
+      function openCopilot() {
+        document.getElementById('copilotDrawer').classList.remove('hidden');
+        document.getElementById('copilotInput').focus();
+      }
+      function closeCopilot() {
+        document.getElementById('copilotDrawer').classList.add('hidden');
+      }
+
+      function answerCopilot(question) {
+        const q = String(question || '').toLowerCase();
+        const thread = document.getElementById('copilotThread');
+        const userMsg = document.createElement('div');
+        userMsg.className = 'copilot-msg user';
+        userMsg.textContent = question;
+        thread.appendChild(userMsg);
+
+        const aiMsg = document.createElement('div');
+        aiMsg.className = 'copilot-msg ai';
+
+        if (q.includes('heart_failure') || q.includes('threshold') || q.includes('weight')) {
+          aiMsg.innerHTML = `
+            <strong>Evidence-Based HEART_FAILURE Weight Scale Defaults</strong> (aligned with <code>RPM-2026-0114</code>):
+            <ul>
+              <li><strong>Critical Low:</strong> <code>80.5 kg</code> (dehydration / over-diuresis risk)</li>
+              <li><strong>Normal Target:</strong> <code>82.0 – 85.2 kg</code> (around dry weight 84.2 kg)</li>
+              <li><strong>Critical High:</strong> <code>86.2 kg</code> (+2.0 kg / 48h triggers urgent Home <code>WorkItem</code>)</li>
+            </ul>
+            <button type="button" class="btn xs soft" id="btnApplyHfTip" style="margin-top:8px"><i class="fas fa-magic"></i> Apply to RPM Form</button>
+          `;
+          setTimeout(() => {
+            const btn = document.getElementById('btnApplyHfTip');
+            if (btn) btn.addEventListener('click', () => {
+              setMode('rpm');
+              applyPathwayDefaults('HEART_FAILURE');
+              closeCopilot();
+              toast('Applied HEART_FAILURE threshold defaults.', 'ok');
+            });
+          }, 10);
+        } else if (q.includes('99453') || q.includes('pending') || q.includes('adherence')) {
+          const pending = state.devices.filter(d => d.status === 'PENDING_SETUP' || !d.setupEducatedAt);
+          const risk = state.devices.filter(d => d.status === 'ADHERENCE_RISK');
+          aiMsg.innerHTML = `
+            <strong>Active RPM Onboarding &amp; Adherence Snapshot:</strong>
+            <ul>
+              ${pending.map(d => `<li><code>${esc(d.enrollmentRef)}</code> — <strong>PENDING_SETUP</strong> (${esc(d.pathwayType)}, education required for CPT 99453).</li>`).join('') || '<li>No pending CPT 99453 setups.</li>'}
+              ${risk.map(d => `<li><code>${esc(d.enrollmentRef)}</code> — <strong>ADHERENCE_RISK</strong> (${num(d.currentCycleTransmissionDays)}/16 transmission days).</li>`).join('') || '<li>No adherence risks flagged.</li>'}
+            </ul>
+          `;
+        } else if (q.includes('referral') || q.includes('152') || q.includes('econsult')) {
+          const openRefs = state.referrals.filter(r => r.status !== 'LOOP_CLOSED');
+          aiMsg.innerHTML = `
+            <strong>Open #152 Referrals Eligible for eConsult Linkage:</strong>
+            <ul>
+              ${openRefs.map(r => `<li><code>${esc(r.referralRef)}</code> · ${esc(r.targetSpecialty)} (${esc(r.reasonIcd10Code || '—')}) — ${esc(r.status)}.</li>`).join('') || '<li>All referrals closed.</li>'}
+            </ul>
+          `;
+        } else {
+          aiMsg.innerHTML = `Grounded against <strong>${state.devices.length}</strong> RPM devices, <strong>${state.econsults.length}</strong> async consults, and <strong>${state.referrals.length}</strong> #152 referrals. Remember: clinicians must verify patient-specific thresholds and red-flag answers before submission.`;
+        }
+
+        thread.appendChild(aiMsg);
+        thread.scrollTop = thread.scrollHeight;
+      }
+
+      /* ---- Event Wiring ---- */
+      document.addEventListener('DOMContentLoaded', () => {
+        ensurePhoneInputFallback(document.getElementById('emergencyCaregiverPhone'));
+        setMode(detectInitialMode());
+        loadWorkspaceData();
+
+        // Mode tabs
+        document.getElementById('tabModeRpm').addEventListener('click', () => setMode('rpm'));
+        document.getElementById('tabModeEconsult').addEventListener('click', () => setMode('econsult'));
+
+        // Back / Dismiss / Cancel
+        document.getElementById('btnGoBack').addEventListener('click', () => closeComposerDrawer('dismissed'));
+        document.getElementById('btnDismissTop').addEventListener('click', () => closeComposerDrawer('dismissed'));
+        document.getElementById('btnCancelRpm').addEventListener('click', () => closeComposerDrawer('cancelled'));
+        document.getElementById('btnCancelEconsult').addEventListener('click', () => closeComposerDrawer('cancelled'));
+
+        // Reset forms
+        document.getElementById('btnResetRpm').addEventListener('click', () => {
+          document.getElementById('rpmEnrollForm').reset();
+          computeNextRefs();
+          applyPathwayDefaults('HEART_FAILURE');
+          syncRpmPatientContext();
+          document.querySelectorAll('#rpmEnrollForm .user-invalid-fallback').forEach(el => el.classList.remove('user-invalid-fallback'));
+          toast('RPM enrollment form reset.', 'ok');
+        });
+        document.getElementById('btnResetEconsult').addEventListener('click', () => {
+          document.getElementById('econsultForm').reset();
+          state.attachments = [];
+          renderAttachmentChips();
+          document.querySelectorAll('#econsultForm .user-invalid-fallback').forEach(el => el.classList.remove('user-invalid-fallback'));
+          syncEconsultPatientContext();
+          toast('eConsult form reset.', 'ok');
+        });
+
+        // RPM Form bindings
+        document.getElementById('rpmPatientId').addEventListener('change', syncRpmPatientContext);
+        document.getElementById('rpmOrderingProviderId').addEventListener('change', syncRpmProviderCosign);
+        document.querySelectorAll('input[name="pathwayType"]').forEach(r => {
+          r.addEventListener('change', () => applyPathwayDefaults(r.value));
+        });
+        document.querySelectorAll('input[name="deviceCategory"]').forEach(r => {
+          r.addEventListener('change', () => {
+            syncRadioCardClasses('deviceCategoryCards', 'data-device', r.value);
+            const meta = DEVICE_META[r.value] || {};
+            if (meta.unit) {
+              document.getElementById('thresholdUnitTag').textContent = `Unit: ${meta.unit} · LOINC ${meta.loinc}`;
+              document.getElementById('svgUnitLabel').textContent = meta.unit;
+            }
+            updateRpmLivePreview();
+          });
+        });
+        document.getElementById('btnResetDefaults').addEventListener('click', () => {
+          applyPathwayDefaults(getSelectedRadio('pathwayType') || 'HEART_FAILURE');
+          toast('Restored evidence-based pathway threshold defaults.', 'ok');
+        });
+        document.getElementById('btnGenImei').addEventListener('click', () => {
+          const tail = String(Math.floor(100000 + Math.random() * 899999));
+          const imei = '358492014' + tail;
+          const inp = document.getElementById('rpmDeviceImei');
+          inp.value = imei;
+          inp.classList.remove('user-invalid-fallback');
+          validateImeiField();
+          updateRpmLivePreview();
+        });
+        document.getElementById('rpmDeviceImei').addEventListener('input', () => {
+          const inp = document.getElementById('rpmDeviceImei');
+          inp.value = inp.value.replace(/\D/g, '').slice(0, 15);
+          inp.classList.remove('user-invalid-fallback');
+          validateImeiField();
+          updateRpmLivePreview();
+        });
+        document.getElementById('rpmDeviceImei').addEventListener('blur', () => {
+          const ok = validateImeiField();
+          document.getElementById('rpmDeviceImei').classList.toggle('user-invalid-fallback', !ok);
+        });
+
+        ['threshCritLow', 'threshMinNormal', 'threshMaxNormal', 'threshCritHigh'].forEach(id => {
+          document.getElementById(id).addEventListener('input', () => {
+            validateThresholds();
+            renderThresholdSvg();
+          });
+        });
+        document.getElementById('simReadingSlider').addEventListener('input', renderThresholdSvg);
+        document.getElementById('chkSetupEducated').addEventListener('change', updateRpmLivePreview);
+        document.getElementById('emergencyCaregiverPhone').addEventListener('input', () => {
+          validateCaregiverPhone(false);
+          updateRpmLivePreview();
+        });
+        document.getElementById('rpmEnrollForm').addEventListener('submit', handleRpmSubmit);
+
+        // eConsult Form bindings
+        document.querySelectorAll('input[name="consultKind"]').forEach(r => {
+          r.addEventListener('change', updateEconsultLivePreview);
+        });
+        document.getElementById('ecPatientId').addEventListener('change', syncEconsultPatientContext);
+        document.getElementById('ecReviewingProviderId').addEventListener('change', updateEconsultLivePreview);
+        document.getElementById('ecReferralOrderId').addEventListener('change', updateEconsultLivePreview);
+        document.querySelectorAll('#redFlagChecklist input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', updateEconsultLivePreview);
+        });
+        document.querySelectorAll('[data-preset]').forEach(btn => {
+          btn.addEventListener('click', () => applyEconsultPreset(btn.getAttribute('data-preset')));
+        });
+        document.querySelectorAll('[data-sample-file]').forEach(btn => {
+          btn.addEventListener('click', () => addAttachment(btn.getAttribute('data-sample-file')));
+        });
+
+        // File dropzone
+        const dz = document.getElementById('ecDropzone');
+        const fi = document.getElementById('ecFileInput');
+        document.getElementById('btnBrowseFiles').addEventListener('click', () => fi.click());
+        fi.addEventListener('change', () => {
+          Array.from(fi.files || []).forEach(f => addAttachment(f.name));
+          fi.value = '';
+        });
+        dz.addEventListener('dragover', ev => { ev.preventDefault(); dz.classList.add('dragover'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+        dz.addEventListener('drop', ev => {
+          ev.preventDefault();
+          dz.classList.remove('dragover');
+          Array.from(ev.dataTransfer.files || []).forEach(f => addAttachment(f.name));
+        });
+        document.getElementById('ecAttachmentChips').addEventListener('click', ev => {
+          const btn = ev.target.closest('[data-remove-file]');
+          if (!btn) return;
+          const idx = parseInt(btn.getAttribute('data-remove-file'), 10);
+          if (Number.isFinite(idx)) {
+            state.attachments.splice(idx, 1);
+            renderAttachmentChips();
+          }
+        });
+        renderAttachmentChips();
+        document.getElementById('econsultForm').addEventListener('submit', handleEconsultSubmit);
+
+        // Copilot drawer bindings
+        document.getElementById('btnOpenCopilot').addEventListener('click', openCopilot);
+        document.getElementById('btnCloseCopilot').addEventListener('click', closeCopilot);
+        document.getElementById('copilotDrawer').addEventListener('click', ev => {
+          if (ev.target.id === 'copilotDrawer') closeCopilot();
+        });
+        document.querySelectorAll('[data-copilot-prompt]').forEach(chip => {
+          chip.addEventListener('click', () => answerCopilot(chip.getAttribute('data-copilot-prompt')));
+        });
+        document.getElementById('copilotForm').addEventListener('submit', ev => {
+          ev.preventDefault();
+          const inp = document.getElementById('copilotInput');
+          const val = inp.value.trim();
+          if (!val) return;
+          inp.value = '';
+          answerCopilot(val);
+        });
+        document.getElementById('copilotInput').addEventListener('keydown', ev => {
+          if (ev.key === 'Enter' && ev.isComposing) ev.preventDefault();
+        });
+
+        // Keyboard Escape handling
+        document.addEventListener('keydown', ev => {
+          if (ev.key !== 'Escape') return;
+          if (!document.getElementById('copilotDrawer').classList.contains('hidden')) {
+            closeCopilot();
+          }
+        });
+
+        // Sync ARIA error descriptors for fields with data-error
+        document.addEventListener('invalid', ev => {
+          const el = ev.target;
+          if (!el || !el.dataset || !el.dataset.error) return;
+          el.setAttribute('aria-invalid', 'true');
+          const existing = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+          if (!existing.includes(el.dataset.error)) existing.push(el.dataset.error);
+          el.setAttribute('aria-describedby', existing.join(' '));
+        }, true);
+        document.addEventListener('input', ev => {
+          const el = ev.target;
+          if (!el || !el.matches || !el.matches('input, select, textarea')) return;
+          if (el.checkValidity()) {
+            el.classList.remove('user-invalid-fallback');
+            el.setAttribute('aria-invalid', 'false');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

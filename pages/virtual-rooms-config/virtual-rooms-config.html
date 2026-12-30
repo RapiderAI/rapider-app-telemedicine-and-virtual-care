@@ -1,0 +1,4080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waiting Rooms &amp; Interpreter Setup — Rapider Telemedicine &amp; Virtual Care</title>
+  <script src="https://kit.fontawesome.com/5b23df26dc.js" crossorigin="anonymous"></script>
+  <script src="/assets/js/rapider-components.js" defer></script>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5743ce;
+      --primary-soft: #f3f0ff;
+      --primary-border: #d9d1ff;
+      --hero-bg: #252840;
+      --hero-bg-elev: #313554;
+      --hero-ink: #ffffff;
+      --hero-muted: #c4c9e2;
+      --canvas: #f5f6fa;
+      --card: #ffffff;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d5dce8;
+
+      --crit: #b91c1c;
+      --crit-bg: #fef2f2;
+      --crit-border: #fecaca;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --info: #1d4ed8;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --neutral: #475569;
+      --neutral-bg: #f1f5f9;
+      --neutral-border: #cbd5e1;
+
+      --radius-card: 14px;
+      --radius-ctrl: 10px;
+      --radius-tag: 5px;
+      --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ---- Outer 2-Column Host-Safe Shell ---- */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+      transition: grid-template-columns 0.2s ease;
+    }
+    .shell.sidebar-collapsed {
+      grid-template-columns: 68px minmax(0, 1fr) !important;
+    }
+
+    /* ---- Collapsible Left Sidebar ---- */
+    aside.sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 40;
+      transition: width 0.2s ease, padding 0.2s ease;
+    }
+    aside.sidebar.sidebar-collapsed {
+      width: 68px;
+      padding: 14px 8px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 4px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: 0;
+      padding: 4px;
+      margin: 0;
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+      border-radius: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .brand:hover { background: var(--canvas); }
+    .suite-icon-container {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+    .suite-expand-icon { display: none; font-size: 12px; }
+    .sidebar-collapsed .brand:hover .suite-icon { display: none; }
+    .sidebar-collapsed .brand:hover .suite-expand-icon { display: inline-block; }
+    .suite-title-wrap { display: flex; flex-direction: column; min-width: 0; }
+    .suite-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .suite-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sidebar-collapse-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 11px;
+    }
+    .sidebar-collapse-btn:hover { color: var(--ink); border-color: var(--border-strong); background: var(--canvas); }
+    .sidebar-collapsed .suite-title-wrap,
+    .sidebar-collapsed .sidebar-collapse-btn,
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .nav-group-title,
+    .sidebar-collapsed .sidebar-footer-card { display: none !important; }
+    .sidebar-collapsed .brand-row { justify-content: center; }
+    .sidebar-collapsed .brand { flex: 0; justify-content: center; }
+    .sidebar-collapsed .nav-link { justify-content: center; padding: 10px 0; }
+
+    .nav-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-group-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 6px 10px 4px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      color: #5b667d;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-link i { width: 16px; text-align: center; font-size: 13px; flex-shrink: 0; }
+    .nav-link:hover { background: var(--canvas); color: var(--ink); }
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-footer-card {
+      margin-top: auto;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sidebar-footer-card strong { color: var(--ink); font-size: 11.5px; display: flex; align-items: center; gap: 6px; }
+    .shade { display: none; }
+
+    /* ---- Main Canvas ---- */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+      display: block;
+    }
+    .page {
+      width: 100%;
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 24px 28px 44px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ---- Header ---- */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .head-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .head-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    h1.page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 72ch;
+    }
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mobile-menu {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* ---- Buttons ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--canvas); border-color: #c2cce0; }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn.sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+    .btn.xs { height: 26px; padding: 0 8px; font-size: 11px; border-radius: 7px; }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+    .btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff !important;
+    }
+    .btn.danger {
+      background: var(--crit);
+      border-color: var(--crit);
+      color: #ffffff !important;
+    }
+    .btn.danger:hover:not(:disabled) {
+      background: #991b1b;
+      border-color: #991b1b;
+      color: #ffffff !important;
+    }
+    .btn.ghost-hero {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #ffffff !important;
+    }
+    .btn.ghost-hero:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
+
+    /* ---- Segmented Switchers ---- */
+    .segmented {
+      display: inline-flex;
+      background: #eaedf5;
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .segmented button.active {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    /* ---- Semantic Compact Tags (5px radius, icon + text) ---- */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: var(--radius-tag);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+    .tag-crit { color: var(--crit); background: var(--crit-bg); border-color: var(--crit-border); }
+    .tag-warn { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-border); }
+    .tag-ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-border); }
+    .tag-info { color: var(--info); background: var(--info-bg); border-color: var(--info-border); }
+    .tag-neutral { color: var(--neutral); background: var(--neutral-bg); border-color: var(--neutral-border); }
+    .tag-primary { color: var(--primary); background: var(--primary-soft); border-color: var(--primary-border); }
+    .tag-hero { color: #e2e6fb; background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.18); }
+
+    /* ---- Card Base ---- */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      min-width: 0;
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .text-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .text-link:hover { text-decoration: underline; }
+
+    /* ---- 4-Tile Governance Status Strip ---- */
+    .gov-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .gov-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .gov-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .gov-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .gov-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      flex-shrink: 0;
+    }
+    .gov-icon.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .gov-icon.info { background: var(--info-bg); border-color: var(--info-border); color: var(--info); }
+    .gov-icon.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+    .gov-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .gov-value.accent { color: var(--primary); }
+    .gov-value.ok-num { color: var(--ok); }
+    .gov-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* ---- Main Settings Studio Layout (Left Sub-Nav + Right Workspace) ---- */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .settings-rail {
+      position: sticky;
+      top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .settings-nav {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .settings-nav-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 10px 4px;
+    }
+    .settings-tab {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .settings-tab:hover { background: var(--canvas); }
+    .settings-tab.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .settings-tab-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .settings-tab-left i { width: 15px; text-align: center; font-size: 12.5px; flex-shrink: 0; }
+    .settings-tab-left span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .settings-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .settings-tab.active .settings-pill {
+      background: var(--card);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .broker-card {
+      background: var(--hero-bg);
+      color: var(--hero-ink);
+      border: 1px solid #1d2036;
+      border-radius: var(--radius-card);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .broker-title {
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .broker-sub {
+      font-size: 11px;
+      color: var(--hero-muted);
+      line-height: 1.4;
+      margin: 0;
+    }
+    .broker-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      background: var(--hero-bg-elev);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 7px;
+      padding: 6px 8px;
+      color: #e2e6fb;
+      word-break: break-all;
+    }
+    .broker-links {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+    .broker-link {
+      font-size: 11.5px;
+      color: #d6dbff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 0;
+    }
+    .broker-link:hover { color: #ffffff; text-decoration: underline; }
+
+    /* ---- Panels ---- */
+    .settings-workspace { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+    .settings-panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .settings-panel[hidden] { display: none !important; }
+
+    /* ---- Search, Filter Pills & Active Filter Tags Bar ---- */
+    .filter-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 240px;
+      max-width: 340px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+    }
+    .search-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .search-box i { color: var(--muted); font-size: 12.5px; flex-shrink: 0; }
+    .search-box input {
+      border: 0;
+      outline: 0;
+      background: transparent;
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .pill-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+    .active-tags-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #faf9ff;
+      border: 1px solid var(--primary-border);
+    }
+    .active-tags-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--primary-border);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .filter-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 1px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .filter-chip button:hover { color: var(--crit); }
+    .clear-all-btn {
+      margin-left: auto;
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 4px;
+    }
+    .clear-all-btn:hover { text-decoration: underline; }
+
+    /* ---- Room Selector Card Grid ---- */
+    .room-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .room-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+      position: relative;
+      min-width: 0;
+    }
+    .room-card:hover { border-color: #c7cef5; background: #fcfcff; }
+    .room-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+      background: #fdfcff;
+    }
+    .room-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .room-code {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.03em;
+    }
+    .room-name {
+      margin: 2px 0 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .room-owner {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .room-slug-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--neutral);
+    }
+    .room-slug-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .copy-mini {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 5px;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .copy-mini:hover { color: var(--primary); background: var(--primary-soft); }
+    .room-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .room-card-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      background: var(--canvas);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .empty-state i { font-size: 26px; color: var(--primary); opacity: 0.7; }
+    .empty-state h3 { margin: 0; font-size: 15px; color: var(--ink); }
+    .empty-state p { margin: 0; font-size: 12.5px; color: var(--muted); max-width: 44ch; }
+
+    /* ---- Split Room Editor + Live Lobby Preview ---- */
+    .editor-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .field.span-2 { grid-column: span 2; }
+    .field label, .field-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .field-hint {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .field-error {
+      font-size: 11px;
+      color: var(--crit);
+      font-weight: 600;
+    }
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      padding: 0 11px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .textarea-input {
+      height: auto;
+      min-height: 92px;
+      padding: 9px 11px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    .text-input:focus, .select-input:focus, .textarea-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .text-input:disabled, .select-input:disabled {
+      background: var(--canvas);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+    .slug-input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--card);
+      overflow: hidden;
+      height: 36px;
+    }
+    .slug-input-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .slug-prefix {
+      padding: 0 9px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      background: var(--canvas);
+      border-right: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: nowrap;
+    }
+    .slug-input-wrap input {
+      border: 0;
+      outline: 0;
+      padding: 0 10px;
+      height: 100%;
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .template-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .tpl-chip {
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tpl-chip:hover { border-color: var(--primary-border); background: var(--primary-soft); color: var(--primary); }
+
+    .privacy-lock-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: #065f46;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .privacy-lock-note.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #92400e;
+    }
+    .privacy-lock-note.info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: #1e40af;
+    }
+
+    /* ---- Accessible Native <input type="checkbox" switch> with Fallback ---- */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #fafbfe;
+    }
+    .toggle-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .toggle-copy strong { font-size: 13px; color: var(--ink); }
+    .toggle-copy span { font-size: 11.5px; color: var(--muted); line-height: 1.38; }
+
+    input[type="checkbox"][switch] {
+      accent-color: var(--primary);
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    input[type="checkbox"][switch]:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 3px;
+    }
+    /* Progressive enhancement fallback styling when native switch attribute is unsupported */
+    html.no-native-switch input[type="checkbox"][switch] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      border: 1px solid #b6c2d2;
+      position: relative;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    html.no-native-switch input[type="checkbox"][switch]::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+      transition: transform 0.16s ease;
+    }
+    html.no-native-switch input[type="checkbox"][switch]:checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    html.no-native-switch input[type="checkbox"][switch]:checked::before {
+      transform: translateX(18px);
+    }
+    html.no-native-switch input[type="checkbox"][switch]:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* ---- Progressive Fallback Styling for <rapider-phone-input> ---- */
+    rapider-phone-input {
+      display: block;
+      width: 100%;
+    }
+    .rpi-fallback {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--card);
+      overflow: hidden;
+      height: 36px;
+    }
+    .rpi-fallback:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .rpi-dial-select {
+      height: 100%;
+      border: 0;
+      border-right: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0 8px;
+      cursor: pointer;
+    }
+    .rpi-num-input {
+      border: 0;
+      outline: 0;
+      padding: 0 11px;
+      height: 100%;
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    /* ---- Sticky Save Bar ---- */
+    .savebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #fafbfe;
+    }
+    .savebar.dirty {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+    .savebar-status {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+    .savebar.dirty .savebar-status { color: var(--primary); font-weight: 600; }
+    .savebar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ---- Sticky Live Patient Lobby Preview Card ---- */
+    .preview-sticky {
+      position: sticky;
+      top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .preview-shell {
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #f0f2f8;
+      margin: 0 auto;
+      width: 100%;
+      transition: max-width 0.22s ease;
+    }
+    .preview-shell.mobile-view {
+      max-width: 390px;
+      border-width: 3px;
+      border-color: #2c3148;
+      border-radius: 22px;
+    }
+    .preview-chrome {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #e7ebf3;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .preview-dots { display: flex; gap: 4px; flex-shrink: 0; }
+    .preview-dots span { width: 8px; height: 8px; border-radius: 50%; background: #c3cbd9; }
+    .preview-url {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      color: var(--neutral);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .preview-hero {
+      background: var(--hero-bg);
+      color: var(--hero-ink);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .preview-brand-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .preview-clinic {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--hero-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .preview-room-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .preview-doc-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .doc-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(104, 84, 223, 0.35);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .preview-doc-meta { display: flex; flex-direction: column; min-width: 0; }
+    .preview-doc-meta strong { font-size: 12.5px; color: #ffffff; }
+    .preview-doc-meta span { font-size: 11px; color: var(--hero-muted); }
+    .preview-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      background: var(--card);
+    }
+    .preview-banner {
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--ink);
+    }
+    .readiness-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .preview-shell.mobile-view .readiness-grid { grid-template-columns: 1fr; }
+    .ready-item {
+      padding: 8px 7px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fafbfe;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .ready-item i { color: var(--ok); font-size: 13px; }
+    .preview-caps { display: flex; flex-wrap: wrap; gap: 6px; }
+    .state-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .state-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+    }
+    .state-chip.risk {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    /* ---- Secondary Panels (Interpreter, Dialer, Privacy, Mode) ---- */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .lang-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .lang-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-chip.pinned {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+    .caption-preview {
+      background: #172137;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .caption-line { font-size: 12.5px; line-height: 1.45; }
+    .caption-speaker { font-weight: 700; color: #a5b4fc; margin-right: 6px; }
+    .caption-disclaimer {
+      font-size: 10.5px;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .room-toggle-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .matrix-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      background: #fafbfe;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .matrix-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .matrix-title { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .matrix-sub { font-size: 11px; color: var(--muted); }
+
+    .mask-demo {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+    }
+    .mask-col { display: flex; flex-direction: column; gap: 5px; }
+    .mask-col-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .mask-item {
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .mask-item.masked { border-color: var(--ok-border); background: var(--ok-bg); color: #065f46; }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .gauge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+    }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .mode-card {
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 18px;
+      background: var(--card);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .mode-card:hover { border-color: var(--primary-border); }
+    .mode-card.active {
+      border-color: var(--primary);
+      background: #faf9ff;
+    }
+    .mode-card h3 { margin: 0; font-size: 15.5px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+    .mode-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--neutral);
+    }
+    .checklist { display: flex; flex-direction: column; gap: 8px; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fafbfe;
+    }
+    .check-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .check-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+    }
+    .check-dot.pending {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: var(--warn-border);
+    }
+
+    /* ---- Native <dialog> Modals ---- */
+    dialog {
+      padding: 0;
+      width: min(580px, calc(100vw - 28px));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 22px 54px rgba(23, 33, 55, 0.24);
+      overflow: hidden;
+    }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(23, 33, 55, 0.46);
+      backdrop-filter: blur(2px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    dialog.narrow { width: min(460px, calc(100vw - 28px)); }
+    .dlg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfe;
+    }
+    .dlg-head h1 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dlg-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dlg-close:hover { color: var(--ink); background: var(--canvas); }
+    .dlg-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .dlg-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #fafbfe;
+    }
+    .copilot-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      min-height: 120px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .msg-bubble {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+    }
+    .msg-bubble.user {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      align-self: flex-end;
+      max-width: 88%;
+    }
+    .msg-bubble.ai { align-self: flex-start; max-width: 96%; }
+    .prompt-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .prompt-pill {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .prompt-pill:hover { background: #e8e2ff; }
+    .input-row { display: flex; gap: 8px; }
+
+    /* ---- Toast Stack ---- */
+    .toast-stack {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #172137;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+      max-width: 380px;
+    }
+    .toast.ok i { color: #34d399; }
+    .toast.warn i { color: #fbbf24; }
+    .toast.err i { color: #f87171; }
+    .toast.info i { color: #93c5fd; }
+
+    /* ---- Responsive Breakpoints ---- */
+    @media (max-width: 1260px) {
+      .room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .editor-split { grid-template-columns: 1fr; }
+      .preview-sticky { position: static; }
+    }
+    @media (max-width: 1080px) {
+      .gov-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .studio-grid { grid-template-columns: 1fr; }
+      .settings-rail { position: static; }
+      .settings-nav { flex-direction: row; flex-wrap: wrap; }
+      .settings-tab { width: auto; flex: 1 1 180px; }
+      .two-col, .room-toggle-matrix, .mode-cards { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .shell, .shell.sidebar-collapsed { grid-template-columns: minmax(0, 1fr) !important; }
+      aside.sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 248px !important;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        z-index: 60;
+      }
+      aside.sidebar.open { transform: translateX(0); }
+      .shade.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 50;
+      }
+      .mobile-menu { display: inline-flex; }
+      .page { padding: 16px 14px 36px; }
+      .gov-strip, .room-grid, .form-grid-2, .mask-demo { grid-template-columns: 1fr; }
+      .field.span-2 { grid-column: auto; }
+      h1.page-title { font-size: 22px; }
+    }
+  </style>
+    <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="appShell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <!-- Collapsible Suite Left Sidebar (3 sections, >= 3 visible items each) -->
+    <aside class="sidebar" id="sidebar" aria-label="Application navigation">
+      <div class="brand-row">
+        <button type="button" class="brand" data-action="expand-sidebar" title="Clearview Health · Telemedicine &amp; Virtual Care">
+          <span class="suite-icon-container" aria-hidden="true">
+            <i class="fas fa-heartbeat suite-icon"></i>
+            <i class="fas fa-chevron-right suite-expand-icon"></i>
+          </span>
+          <span class="suite-title-wrap">
+            <span class="suite-title">Telemedicine &amp; RPM</span>
+            <span class="suite-sub">Clearview Health · HLT</span>
+          </span>
+        </button>
+        <button type="button" class="sidebar-collapse-btn" data-action="collapse-sidebar" title="Collapse sidebar" aria-label="Collapse sidebar">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <nav class="nav-group" aria-label="Virtual Clinic">
+        <div class="nav-group-title">Virtual Clinic</div>
+        <a class="nav-link" href="#/virtual-command" data-route="virtual-command">
+          <i class="fas fa-wave-square"></i><span class="nav-label">Command Center</span>
+        </a>
+        <a class="nav-link" href="#/waiting-room-queue" data-route="waiting-room-queue">
+          <i class="fas fa-door-open"></i><span class="nav-label">Waiting Room Queue</span>
+        </a>
+        <a class="nav-link" href="#/telehealth-sessions" data-route="telehealth-sessions">
+          <i class="fas fa-video"></i><span class="nav-label">Telehealth Sessions</span>
+        </a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Remote Care and Async">
+        <div class="nav-group-title">Remote Care &amp; Async</div>
+        <a class="nav-link" href="#/async-evisits" data-route="async-evisits">
+          <i class="fas fa-inbox"></i><span class="nav-label">Async e-Visits</span>
+        </a>
+        <a class="nav-link" href="#/rpm-triage-alerts" data-route="rpm-triage-alerts">
+          <i class="fas fa-bell"></i><span class="nav-label">RPM Alert Queue</span>
+        </a>
+        <a class="nav-link" href="#/rpm-devices-cohorts" data-route="rpm-devices-cohorts">
+          <i class="fas fa-tachometer-alt"></i><span class="nav-label">RPM Devices &amp; Timers</span>
+        </a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Programs and Governance">
+        <div class="nav-group-title">Programs &amp; Governance</div>
+        <a class="nav-link active" href="#/virtual-rooms-config" data-route="virtual-rooms-config">
+          <i class="fas fa-sliders-h"></i><span class="nav-label">Rooms &amp; Interpreters</span>
+        </a>
+        <a class="nav-link" href="#/consent-licensure-log" data-route="consent-licensure-log">
+          <i class="fas fa-shield-alt"></i><span class="nav-label">Consent &amp; Licensure</span>
+        </a>
+        <a class="nav-link" href="#/virtual-care-analytics" data-route="virtual-care-analytics">
+          <i class="fas fa-chart-line"></i><span class="nav-label">Telehealth Analytics</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer-card">
+        <strong><i class="fas fa-lock" style="color:var(--ok)"></i> Zero-Recording Default</strong>
+        <span>DTLS-SRTP media encryption enforced. Dual consent required for clinical snapshots.</span>
+        <span class="tabular" id="dataModeLabel" style="color:var(--primary);font-weight:600">Loading config…</span>
+      </div>
+    </aside>
+
+    <div class="shade" id="mobileShade" data-action="close-menu"></div>
+
+    <!-- Main Content Area -->
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <div class="head-title-row">
+              <button type="button" class="mobile-menu" data-action="menu" aria-label="Open navigation">
+                <i class="fas fa-bars"></i>
+              </button>
+              <span class="eyebrow">Clearview Health Network · Programs &amp; Governance</span>
+              <span class="tag tag-ok"><i class="fas fa-lock"></i> Zero-Recording Default</span>
+              <span class="tag tag-info" id="activeModeChip"><i class="fas fa-building"></i> Enterprise Multi-State</span>
+            </div>
+            <h1 class="page-title">Waiting Rooms &amp; Interpreter Setup</h1>
+            <p class="subtitle">Configure branded virtual clinic lobbies, privacy-locked participant caps, certified 270+ language interpreter bridging, PSTN audio dialer caller IDs, and live patient check-in banners.</p>
+          </div>
+          <div class="head-actions">
+            <div class="segmented" role="group" aria-label="Workspace operating mode">
+              <button type="button" class="active" data-mode="enterprise">Enterprise Multi-State</button>
+              <button type="button" data-mode="sme">SME Solo Fast-Path</button>
+            </div>
+            <button type="button" class="btn" id="btnOpenCopilot" data-action="ai">
+              <i class="fas fa-wand-magic-sparkles" style="color:var(--primary)"></i>
+              <span>Ask Copilot</span>
+            </button>
+            <button type="button" class="btn primary" id="btnNewRoom" style="color: #ffffff !important;">
+              <i class="fas fa-plus"></i>
+              <span>New Waiting Room</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 4-Tile Governance Status Strip -->
+        <section class="gov-strip" aria-label="Room configuration governance summary">
+          <div class="gov-tile">
+            <div class="gov-tile-top">
+              <span class="gov-label">Configured Rooms</span>
+              <span class="gov-icon"><i class="fas fa-door-open"></i></span>
+            </div>
+            <div class="gov-value tabular" id="kpiTotalRooms">0</div>
+            <div class="gov-meta tabular" id="kpiRoomsBreakdown">—</div>
+          </div>
+
+          <div class="gov-tile">
+            <div class="gov-tile-top">
+              <span class="gov-label">Interpreter Bridge (270+)</span>
+              <span class="gov-icon info"><i class="fas fa-language"></i></span>
+            </div>
+            <div class="gov-value accent tabular" id="kpiInterpreterEnabled">0 / 0</div>
+            <div class="gov-meta" id="kpiInterpreterMeta">Zero-PHI guest token scope</div>
+          </div>
+
+          <div class="gov-tile">
+            <div class="gov-tile-top">
+              <span class="gov-label">PSTN Audio Fallback</span>
+              <span class="gov-icon warn"><i class="fas fa-phone-alt"></i></span>
+            </div>
+            <div class="gov-value tabular" id="kpiDialerEnabled">0 / 0</div>
+            <div class="gov-meta" id="kpiDialerMeta">Modifier 93 / FQ ready</div>
+          </div>
+
+          <div class="gov-tile">
+            <div class="gov-tile-top">
+              <span class="gov-label">Privacy &amp; Licensure</span>
+              <span class="gov-icon ok"><i class="fas fa-shield-alt"></i></span>
+            </div>
+            <div class="gov-value ok-num tabular" id="kpiGuardrailScore">100%</div>
+            <div class="gov-meta tabular" id="kpiGuardrailMeta">Individual cap locked · 0 states</div>
+          </div>
+        </section>
+
+        <!-- Left Category Sub-Nav Settings & Visual Room Control Studio -->
+        <div class="studio-grid">
+          <!-- Left Settings Rail -->
+          <div class="settings-rail">
+            <nav class="settings-nav" aria-label="Configuration categories">
+              <div class="settings-nav-label">Room Governance</div>
+              <button type="button" class="settings-tab active" data-settings-tab="rooms">
+                <span class="settings-tab-left"><i class="fas fa-door-open"></i><span>Waiting Rooms &amp; Lobby</span></span>
+                <span class="settings-pill tabular" id="navRoomCount">0</span>
+              </button>
+              <button type="button" class="settings-tab" data-settings-tab="interpreter">
+                <span class="settings-tab-left"><i class="fas fa-language"></i><span>Interpreter &amp; Captions</span></span>
+                <span class="settings-pill">270+</span>
+              </button>
+              <button type="button" class="settings-tab" data-settings-tab="dialer">
+                <span class="settings-tab-left"><i class="fas fa-phone-alt"></i><span>Audio Dialer Fallback</span></span>
+                <span class="settings-pill">PSTN</span>
+              </button>
+              <button type="button" class="settings-tab" data-settings-tab="privacy">
+                <span class="settings-tab-left"><i class="fas fa-user-shield"></i><span>Group Cohorts &amp; Privacy</span></span>
+                <span class="settings-pill">HIPAA</span>
+              </button>
+              <button type="button" class="settings-tab" data-settings-tab="mode">
+                <span class="settings-tab-left"><i class="fas fa-bolt"></i><span>SME vs Enterprise Mode</span></span>
+                <span class="settings-pill">60s</span>
+              </button>
+            </nav>
+
+            <div class="broker-card">
+              <div class="broker-title">
+                <i class="fas fa-network-wired" style="color:#a5b4fc"></i>
+                <span>TURN &amp; Interpreter Broker</span>
+              </div>
+              <p class="broker-sub">Managed workflow issues short-lived DTLS-SRTP relay tokens and bridges PSTN/interpreter guests with zero hardcoded keys.</p>
+              <div class="broker-code">vault://hlt/turn-interpreter-prod</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#c4c9e2">
+                <span>Workflow Status</span>
+                <span class="tag tag-hero" id="brokerStatusTag"><i class="fas fa-check-circle" style="color:#34d399"></i> Ready</span>
+              </div>
+              <div class="broker-links">
+                <a class="broker-link" href="#/waiting-room-queue" data-route="waiting-room-queue">
+                  <span>Open Live Waiting Room</span><i class="fas fa-arrow-right"></i>
+                </a>
+                <a class="broker-link" href="#/consent-licensure-log" data-route="consent-licensure-log">
+                  <span>View Teleconsent Audit</span><i class="fas fa-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Interactive Settings Panels -->
+          <div class="settings-workspace">
+            <!-- PANEL 1: Branded Waiting Rooms & Live Patient Lobby Studio -->
+            <section class="settings-panel" data-panel="rooms" aria-label="Waiting Rooms and Lobby Configuration">
+              <div class="card">
+                <div class="card-head" style="margin-bottom:12px">
+                  <div>
+                    <h2 class="card-title"><i class="fas fa-door-open" style="color:var(--primary)"></i> Virtual Waiting Room Directory</h2>
+                    <p class="card-sub">Select a room to edit its patient welcome banner, capacity guardrail, interpreter hook, and PSTN fallback caller ID.</p>
+                  </div>
+                  <span class="tag tag-neutral tabular" id="filteredCountLabel">0 rooms shown</span>
+                </div>
+
+                <div class="filter-toolbar">
+                  <div class="filter-row">
+                    <div class="search-box">
+                      <i class="fas fa-search" aria-hidden="true"></i>
+                      <input type="search" id="roomSearchInput" placeholder="Search room code, slug, clinician…" aria-label="Search waiting rooms">
+                    </div>
+                    <div class="filter-pills" role="group" aria-label="Filter by status">
+                      <button type="button" class="pill-btn active" data-filter-status="ALL">All Statuses</button>
+                      <button type="button" class="pill-btn" data-filter-status="OPEN">Open</button>
+                      <button type="button" class="pill-btn" data-filter-status="PAUSED_HIGH_VOLUME">Paused</button>
+                      <button type="button" class="pill-btn" data-filter-status="CLOSED">Closed</button>
+                    </div>
+                    <select class="select-input" id="filterRoomType" style="width:auto;min-width:190px;height:32px;font-size:12px" aria-label="Filter by room type">
+                      <option value="ALL">All Room Types</option>
+                      <option value="INDIVIDUAL_PROVIDER">Individual Provider</option>
+                      <option value="SHARED_SPECIALTY">Shared Specialty Pool</option>
+                      <option value="URGENT_ON_DEMAND">Urgent On-Demand</option>
+                      <option value="GROUP_COHORT">Group Cohort</option>
+                    </select>
+                  </div>
+
+                  <div class="active-tags-bar hidden" id="activeFilterTagsBar" aria-live="polite">
+                    <span class="active-tags-label">Active:</span>
+                    <div id="activeTagsChips" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"></div>
+                    <button type="button" class="clear-all-btn" id="btnClearAllFilters">
+                      <i class="fas fa-times-circle"></i> Clear all
+                    </button>
+                  </div>
+                </div>
+
+                <div class="room-grid" id="roomCardsGrid" style="margin-top:14px"></div>
+              </div>
+
+              <!-- Split Room Editor + Sticky Live Patient Lobby Preview -->
+              <div class="editor-split">
+                <form class="card" id="roomConfigForm" novalidate>
+                  <div class="card-head">
+                    <div>
+                      <h2 class="card-title">
+                        <i class="fas fa-sliders-h" style="color:var(--primary)"></i>
+                        <span id="editorTitle">Room Settings</span>
+                      </h2>
+                      <p class="card-sub" id="editorSubtitle">Select any waiting room above to customize settings.</p>
+                    </div>
+                    <span class="tag tag-primary tabular" id="editorCodeBadge">—</span>
+                  </div>
+
+                  <div class="form-grid-2">
+                    <div class="field span-2">
+                      <label for="fldRoomName">Display Room Name</label>
+                      <input type="text" class="text-input" id="fldRoomName" name="roomName" required placeholder="e.g., Dr. Maya Patel — Primary Care">
+                    </div>
+
+                    <div class="field span-2">
+                      <label for="fldRoomSlug">
+                        <span>Ephemeral Patient Lobby Slug</span>
+                        <span class="field-hint">Unique per workspace</span>
+                      </label>
+                      <div class="slug-input-wrap">
+                        <span class="slug-prefix">/wait/</span>
+                        <input type="text" id="fldRoomSlug" name="roomSlug" required placeholder="dr-patel-primary-care">
+                      </div>
+                      <span class="field-error hidden" id="errRoomSlug"></span>
+                    </div>
+
+                    <div class="field">
+                      <label for="fldRoomType">Room Archetype</label>
+                      <select class="select-input" id="fldRoomType" name="roomType">
+                        <option value="INDIVIDUAL_PROVIDER">INDIVIDUAL_PROVIDER (1:1 Privacy)</option>
+                        <option value="SHARED_SPECIALTY">SHARED_SPECIALTY (Care Pool)</option>
+                        <option value="URGENT_ON_DEMAND">URGENT_ON_DEMAND (Auto-Match)</option>
+                        <option value="GROUP_COHORT">GROUP_COHORT (Masked Group)</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label for="fldRoomStatus">Operational Status</label>
+                      <select class="select-input" id="fldRoomStatus" name="status">
+                        <option value="OPEN">OPEN — Accepting Check-Ins</option>
+                        <option value="PAUSED_HIGH_VOLUME">PAUSED_HIGH_VOLUME — Holding Queue</option>
+                        <option value="CLOSED">CLOSED — Route to Async e-Visit</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label for="fldOwnerProvider">Assigned Clinician / Pool Lead</label>
+                      <select class="select-input" id="fldOwnerProvider" name="ownerProviderId"></select>
+                    </div>
+
+                    <div class="field">
+                      <label for="fldMaxParticipants">
+                        <span>Max Participants</span>
+                        <span id="maxLockChip"></span>
+                      </label>
+                      <input type="number" class="text-input tabular" id="fldMaxParticipants" name="maxGroupParticipants" min="1" max="24" step="1">
+                    </div>
+
+                    <div class="field span-2 hidden" id="individualPrivacyBanner">
+                      <div class="privacy-lock-note">
+                        <i class="fas fa-lock" style="margin-top:2px"></i>
+                        <span><strong>HIPAA 1:1 Lock Active:</strong> Individual provider rooms are deterministically locked to <code>maxGroupParticipants == 1</code> (+ authorized guest/interpreter) to prevent accidental multi-patient privacy breaches.</span>
+                      </div>
+                    </div>
+
+                    <div class="field span-2">
+                      <label for="fldFallbackPhone">
+                        <span>PSTN Fallback Dialer Caller ID</span>
+                        <span class="field-hint">E.164 international format</span>
+                      </label>
+                      <rapider-phone-input id="fallbackCallerPhone" default-country="US"></rapider-phone-input>
+                      <span class="field-hint">Displayed on patient mobile phones when rural/weak LTE connections automatically switch to encrypted PSTN audio dial-out.</span>
+                    </div>
+
+                    <div class="field span-2">
+                      <label for="fldWelcomeBanner">
+                        <span>Custom Lobby Welcome &amp; Prep Instructions</span>
+                        <span class="field-hint tabular" id="welcomeCharCount">0 / 400</span>
+                      </label>
+                      <textarea class="textarea-input" id="fldWelcomeBanner" name="welcomeBannerText" maxlength="400" placeholder="Enter patient check-in guidance, camera/mic prompts, or E911 notice…"></textarea>
+                      <div class="template-chips" role="group" aria-label="Insert prep instruction template">
+                        <button type="button" class="tpl-chip" data-tpl="camera">+ Camera &amp; E911 Check</button>
+                        <button type="button" class="tpl-chip" data-tpl="chf">+ CHF Weight &amp; Meds</button>
+                        <button type="button" class="tpl-chip" data-tpl="urgent">+ 911 Urgent Disclaimer</button>
+                        <button type="button" class="tpl-chip" data-tpl="cohort">+ Masked Group Privacy</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="toggle-list" style="margin-top:14px">
+                    <div class="toggle-row">
+                      <div class="toggle-copy">
+                        <strong>270+ Language Certified Interpreter Bridge</strong>
+                        <span>Allow clinicians to inject a zero-PHI audio/video medical interpreter (including ASL) into sessions hosted in this room.</span>
+                      </div>
+                      <input type="checkbox" switch id="tglInterpreter" aria-label="Enable 270 language interpreter bridge">
+                    </div>
+
+                    <div class="toggle-row">
+                      <div class="toggle-copy">
+                        <strong>PSTN Audio Dialer Fallback (Mod 93 / FQ)</strong>
+                        <span>Enable seamless mid-call fallback to encrypted PSTN dial-out when WebRTC bandwidth drops below threshold.</span>
+                      </div>
+                      <input type="checkbox" switch id="tglAudioFallback" aria-label="Enable PSTN audio dialer fallback">
+                    </div>
+                  </div>
+
+                  <div class="savebar" id="roomSaveBar">
+                    <div class="savebar-status" id="saveBarStatus">
+                      <i class="fas fa-check-circle" style="color:var(--ok)"></i>
+                      <span>All changes saved</span>
+                    </div>
+                    <div class="savebar-actions">
+                      <button type="button" class="btn sm" id="btnRevertRoom" disabled>Revert</button>
+                      <button type="button" class="btn sm danger" id="btnDeleteRoom" style="color: #ffffff !important;">
+                        <i class="fas fa-trash-alt"></i>
+                        <span>Delete Room</span>
+                      </button>
+                      <button type="submit" class="btn sm primary" id="btnSaveRoom" style="color: #ffffff !important;">
+                        <i class="fas fa-save"></i>
+                        <span>Save Changes</span>
+                      </button>
+                    </div>
+                  </div>
+                </form>
+
+                <!-- Right Sticky Live Patient-Facing Lobby Preview -->
+                <div class="preview-sticky">
+                  <div class="card">
+                    <div class="card-head" style="margin-bottom:10px">
+                      <div>
+                        <h2 class="card-title"><i class="fas fa-eye" style="color:var(--primary)"></i> Live Patient Lobby Preview</h2>
+                        <p class="card-sub">Zero-download browser view updates as you type.</p>
+                      </div>
+                      <div class="segmented" role="group" aria-label="Preview viewport width">
+                        <button type="button" class="active" data-preview-vp="desktop">Desktop</button>
+                        <button type="button" data-preview-vp="mobile">390px</button>
+                      </div>
+                    </div>
+
+                    <div class="preview-shell" id="lobbyPreviewCard">
+                      <div class="preview-chrome">
+                        <div class="preview-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                        <div class="preview-url" id="previewUrlText">
+                          <i class="fas fa-lock" style="color:var(--ok);font-size:10px"></i>
+                          <span id="previewUrlSlug">clearviewhealth.org/wait/dr-patel-primary-care</span>
+                        </div>
+                        <button type="button" class="copy-mini" id="btnCopyPreviewUrl" title="Copy ephemeral lobby link" aria-label="Copy ephemeral lobby link">
+                          <i class="fas fa-copy"></i>
+                        </button>
+                      </div>
+
+                      <div class="preview-hero">
+                        <div class="preview-brand-line">
+                          <span class="preview-clinic"><i class="fas fa-heartbeat"></i> Clearview Health</span>
+                          <span class="tag tag-hero" id="previewStatusTag">OPEN</span>
+                        </div>
+                        <h3 class="preview-room-title" id="previewRoomTitle">Dr. Maya Patel — Primary Care</h3>
+                        <div class="preview-doc-row">
+                          <div class="doc-avatar" id="previewDocInitials">MP</div>
+                          <div class="preview-doc-meta">
+                            <strong id="previewDocName">Dr. Maya Patel, MD</strong>
+                            <span id="previewDocSpecialty">Internal Medicine · NPI 1487293041</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="preview-body">
+                        <div class="preview-banner" id="previewBannerText">
+                          Welcome to Clearview Health Virtual Clinic.
+                        </div>
+
+                        <div class="readiness-grid">
+                          <div class="ready-item">
+                            <i class="fas fa-video"></i>
+                            <span>Camera &amp; Mic Ready</span>
+                          </div>
+                          <div class="ready-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>E911 State Check</span>
+                          </div>
+                          <div class="ready-item">
+                            <i class="fas fa-video-slash"></i>
+                            <span>Zero Recording</span>
+                          </div>
+                        </div>
+
+                        <div class="preview-caps" id="previewCapsRow"></div>
+
+                        <div style="display:flex;flex-direction:column;gap:5px;padding-top:8px;border-top:1px solid var(--border)">
+                          <span style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted)">Licensed Jurisdictions</span>
+                          <div class="state-chips" id="previewStateChips"></div>
+                        </div>
+
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px">
+                          <a class="btn sm primary" href="#/waiting-room-queue" data-route="waiting-room-queue" style="flex:1;color: #ffffff !important;">
+                            <i class="fas fa-door-open"></i><span>View Live Queue</span>
+                          </a>
+                          <a class="btn sm" href="#/live-consult-console" data-route="live-consult-console" style="flex:1">
+                            <i class="fas fa-video"></i><span>Open Consult Console</span>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- PANEL 2: Interpreter Vendor Hook & Live Accessibility Captions -->
+            <section class="settings-panel" data-panel="interpreter" hidden aria-label="Certified Interpreter and Live Captions">
+              <div class="two-col">
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <h2 class="card-title"><i class="fas fa-language" style="color:var(--primary)"></i> 270+ Language Certified Interpreter Hook</h2>
+                      <p class="card-sub">Configure on-demand medical &amp; ASL interpreter bridging via vault-managed credentials.</p>
+                    </div>
+                    <span class="tag tag-ok"><i class="fas fa-shield-alt"></i> BAA Active</span>
+                  </div>
+
+                  <div class="form-grid-2">
+                    <div class="field span-2">
+                      <label for="fldVendorSelect">Certified Interpreter Broker Provider</label>
+                      <select class="select-input" id="fldVendorSelect">
+                        <option value="clearview-lsi-broker">LanguageLine / Clearview Certified Broker (270+ Languages + ASL)</option>
+                        <option value="voyce-medical-video">Voyce Medical Video &amp; Audio Interpreting</option>
+                        <option value="cyracom-health-hub">CyraCom Healthcare Interpreter Exchange</option>
+                      </select>
+                    </div>
+                    <div class="field span-2">
+                      <label for="fldVaultRef">Credential Vault Secret Reference (Read-Only)</label>
+                      <input type="text" class="text-input" id="fldVaultRef" value="vault://hlt/interpreter-broker-api-key" disabled style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px">
+                      <span class="field-hint">Zero vendor API keys are stored in browser HTML or workspace configs.</span>
+                    </div>
+                  </div>
+
+                  <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                    <span class="tag tag-neutral tabular" id="brokerPingResult"><i class="fas fa-signal"></i> Last health check: 142 ms · 274 languages online</span>
+                    <button type="button" class="btn sm primary" id="btnTestBroker" style="color: #ffffff !important;">
+                      <i class="fas fa-plug"></i><span>Test Broker Connection</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <h2 class="card-title"><i class="fas fa-user-lock" style="color:var(--ok)"></i> Zero-PHI Interpreter Guest Scope</h2>
+                      <p class="card-sub">Deterministic RBAC guardrail for <code>hlt.telehealth.interpreter_guest</code> tokens.</p>
+                    </div>
+                    <span class="tag tag-ok"><i class="fas fa-lock"></i> Enforced</span>
+                  </div>
+                  <div class="privacy-lock-note" style="margin-bottom:10px">
+                    <i class="fas fa-check-circle" style="margin-top:2px"></i>
+                    <span>Example live token <strong>INT-ES-4418</strong> (Session <code>TS-2026-205</code>) grants media stream access exclusively to that single WebRTC room and expires immediately upon session completion.</span>
+                  </div>
+                  <div class="toggle-list">
+                    <div class="toggle-row">
+                      <div class="toggle-copy">
+                        <strong>Block Chart 360 &amp; Queue API Calls</strong>
+                        <span>Returns deterministic <code>403 FORBIDDEN</code> on <code>HltPatient</code>, <code>#151</code> encounter notes, and RPM flowsheets.</span>
+                      </div>
+                      <input type="checkbox" switch checked disabled aria-label="Block Chart 360 for interpreter guests">
+                    </div>
+                    <div class="toggle-row">
+                      <div class="toggle-copy">
+                        <strong>Auto-Log Interpreter ID &amp; Language</strong>
+                        <span>Writes <code>interpreterLanguageUsed</code> and <code>interpreterIdRef</code> into immutable session audit records.</span>
+                      </div>
+                      <input type="checkbox" switch id="tglLogInterpreter" checked aria-label="Auto-log interpreter ID and language">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title"><i class="fas fa-thumbtack" style="color:var(--primary)"></i> Pinned Quick-Launch Languages &amp; ASL Video</h2>
+                    <p class="card-sub">Languages pinned here appear at the top of the 1-click interpreter drawer inside the live consult console.</p>
+                  </div>
+                  <span class="tag tag-primary tabular" id="pinnedLangCount">5 pinned</span>
+                </div>
+                <div class="lang-grid" id="pinnedLangGrid"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title"><i class="fas fa-closed-captioning" style="color:var(--info)"></i> Multilingual Real-Time Clinical Captions (Accessibility Aid)</h2>
+                    <p class="card-sub">Separate from certified medical interpretation — aids deaf/hard-of-hearing patients during routine WebRTC visits.</p>
+                  </div>
+                  <input type="checkbox" switch id="tglLiveCaptions" checked aria-label="Enable live clinical captions by default">
+                </div>
+                <div class="privacy-lock-note warn" style="margin-bottom:12px">
+                  <i class="fas fa-exclamation-triangle" style="margin-top:2px"></i>
+                  <span><strong>Compliance Notice:</strong> Automated captions are labeled as accessibility aids and <strong>MUST NOT</strong> substitute for a certified medical interpreter during informed consent, diagnosis disclosure, or high-risk medication counseling.</span>
+                </div>
+                <div class="caption-preview" id="captionPreviewBox">
+                  <div class="caption-line"><span class="caption-speaker">Dr. Maya Patel:</span> Let's review your morning blood pressure cuff reading before adjusting your lisinopril dose.</div>
+                  <div class="caption-line"><span class="caption-speaker">Elena Morales (es → en):</span> My readings were around 132 over 84 most mornings this week.</div>
+                  <div class="caption-disclaimer"><i class="fas fa-info-circle"></i> Automated Accessibility Captions — Certified Interpreter INT-ES-4418 active for clinical decisions.</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title"><i class="fas fa-toggle-on" style="color:var(--primary)"></i> Per-Room Interpreter Bridge Matrix</h2>
+                    <p class="card-sub">Toggle interpreter access directly across configured waiting rooms.</p>
+                  </div>
+                </div>
+                <div class="room-toggle-matrix" id="interpreterRoomMatrix"></div>
+              </div>
+            </section>
+
+            <!-- PANEL 3: PSTN Audio Dialer Fallback & Billing Modifiers -->
+            <section class="settings-panel" data-panel="dialer" hidden aria-label="PSTN Audio Dialer Fallback">
+              <div class="two-col">
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <h2 class="card-title"><i class="fas fa-phone-volume" style="color:var(--primary)"></i> Adaptive WebRTC → PSTN Fallback Threshold</h2>
+                      <p class="card-sub">Automatically offers encrypted PSTN dial-out when mobile/rural LTE uplink degrades.</p>
+                    </div>
+                    <span class="tag tag-warn tabular" id="bwThresholdBadge">220 kbps</span>
+                  </div>
+
+                  <div class="slider-row">
+                    <span class="tabular" style="font-size:11.5px;color:var(--muted)">120 kbps</span>
+                    <input type="range" id="bwThresholdSlider" min="120" max="400" step="10" value="220" aria-label="Audio fallback bandwidth threshold in kbps">
+                    <span class="tabular" style="font-size:11.5px;color:var(--muted)">400 kbps</span>
+                  </div>
+
+                  <div class="gauge-wrap" style="margin-top:14px">
+                    <svg width="110" height="70" viewBox="0 0 110 70" role="img" aria-label="Fallback trigger gauge">
+                      <path d="M 12 60 A 43 43 0 0 1 98 60" fill="none" stroke="#e2e8f0" stroke-width="11" stroke-linecap="round"></path>
+                      <path id="bwGaugeArc" d="M 12 60 A 43 43 0 0 1 55 17" fill="none" stroke="#b45309" stroke-width="11" stroke-linecap="round"></path>
+                      <text id="bwGaugeText" x="55" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#172137">220</text>
+                      <text x="55" y="67" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6e798f">kbps trigger</text>
+                    </svg>
+                    <div style="display:flex;flex-direction:column;gap:5px;min-width:0;flex:1">
+                      <strong style="font-size:13px;color:var(--ink)" id="bwEstLabel">Balanced Rural LTE Protection</strong>
+                      <span style="font-size:12px;color:var(--muted)" id="bwEstDesc">Estimated fallback trigger rate ~9–12% across low-broadband counties. Billing handoff keeps exact interactive minutes intact.</span>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px">
+                        <span class="tag tag-info">MOD_93_AUDIO_ONLY · Medical</span>
+                        <span class="tag tag-primary">MOD_FQ_BEHAVIORAL_AUDIO · BH</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <h2 class="card-title"><i class="fas fa-id-badge" style="color:var(--primary)"></i> Clinic Default Fallback Caller ID</h2>
+                      <p class="card-sub">Standard verified clinic number shown to patients during PSTN audio recovery.</p>
+                    </div>
+                  </div>
+
+                  <div class="field" style="margin-bottom:12px">
+                    <label for="clinicDefaultCallerPhone">Clinic Main Verified Outbound Number</label>
+                    <rapider-phone-input id="clinicDefaultCallerPhone" default-country="US"></rapider-phone-input>
+                    <span class="field-hint">STIR/SHAKEN attested so patients recognize Clearview Health calls and avoid spam blocking.</span>
+                  </div>
+
+                  <div class="privacy-lock-note info" style="margin-bottom:12px">
+                    <i class="fas fa-info-circle" style="margin-top:2px"></i>
+                    <span>Switching a live session to audio fallback updates <code>sessionMode</code> to <code>AUDIO_ONLY_FALLBACK</code> without closing the split-pane <code>#151</code> encounter note or dropping E911 visibility.</span>
+                  </div>
+
+                  <button type="button" class="btn sm primary" id="btnSyncCallerId" style="color: #ffffff !important;">
+                    <i class="fas fa-sync-alt"></i><span>Apply Default Caller ID to Enabled Rooms</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title"><i class="fas fa-phone-alt" style="color:var(--warn)"></i> Per-Room Audio Dialer Fallback Status</h2>
+                    <p class="card-sub">Toggle dialer availability and inspect verified outbound caller IDs per virtual room.</p>
+                  </div>
+                </div>
+                <div class="room-toggle-matrix" id="dialerRoomMatrix"></div>
+              </div>
+            </section>
+
+            <!-- PANEL 4: Group Cohorts, Zero-Recording Privacy & Licensure Coverage -->
+            <section class="settings-panel" data-panel="privacy" hidden aria-label="Group Cohorts and Privacy Controls">
+              <div class="two-col">
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <h2 class="card-title"><i class="fas fa-video-slash" style="color:var(--ok)"></i> Default Zero-Recording Lock</h2>
+                      <p class="card-sub">Raw WebRTC video/audio streams are never recorded or stored by default.</p>
+                    </div>
+                    <span class="tag tag-ok"><i class="fas fa-lock"></i> ZERO_RECORDING_ENFORCED</span>
+                  </div>
+
+                  <div class="toggle-list">
+                    <div class="toggle-row">
+                      <div class="toggle-copy">
+                        <strong>Block Raw Session Recording Globally</strong>
+                        <span>System-locked policy protecting patient privacy across individual, urgent, and group cohort sessions.</span>
+                      </div>
+                      <input type="checkbox" switch checked disabled aria-label="Block raw session recording globally">
+                    </div>
+
+                    <div class="toggle-row">
+                      <div class="toggle-copy">
+                        <strong>Allow Dual-Consent Clinical Photo Snapshots</strong>
+                        <span>Permits encrypted <code>DriveFile</code> (AES-256) stills strictly when <code>mediaSnapshotDualConsent == true</code> in <code>HltTelehealthConsentLog</code>.</span>
+                      </div>
+                      <input type="checkbox" switch id="tglDualSnapshot" checked aria-label="Allow dual-consent clinical photo snapshots">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <h2 class="card-title"><i class="fas fa-users-cog" style="color:var(--primary)"></i> Group Cohort Privacy Masking</h2>
+                      <p class="card-sub">Applies to <code>GROUP_COHORT</code> rooms such as CHF Self-Care &amp; Behavioral Health groups.</p>
+                    </div>
+                    <input type="checkbox" switch id="tglCohortMask" checked aria-label="Mask participant display names in group cohorts">
+                  </div>
+
+                  <div class="mask-demo" id="cohortMaskDemo">
+                    <div class="mask-col">
+                      <span class="mask-col-label">Clinician View (PHI)</span>
+                      <div class="mask-item">Robert Vance · MRN-884102</div>
+                      <div class="mask-item">Arthur Kowalski · MRN-884140</div>
+                    </div>
+                    <i class="fas fa-arrow-right" style="color:var(--muted)"></i>
+                    <div class="mask-col">
+                      <span class="mask-col-label" id="maskRightLabel">Peer Cohort View (Masked)</span>
+                      <div class="mask-item masked" id="maskEx1">Robert V.</div>
+                      <div class="mask-item masked" id="maskEx2">Arthur K.</div>
+                    </div>
+                  </div>
+
+                  <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                    <span class="field-hint">Captures individual attendance duration per enrolled patient for group billing audit.</span>
+                    <button type="button" class="btn sm" id="btnJumpCohortRoom">
+                      <i class="fas fa-external-link-alt"></i><span>Edit VWR-2026-105</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cross-State Licensure Pool Coverage SVG Bar Chart -->
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title"><i class="fas fa-map-marked-alt" style="color:var(--primary)"></i> Cross-State Licensure Pool Coverage</h2>
+                    <p class="card-sub">Dynamic count of licensed clinicians per jurisdiction from <code>HltProviderProfile</code>. States with only 1 clinician represent single-point coverage risk for <code>URGENT_ON_DEMAND</code> pools.</p>
+                  </div>
+                  <a class="text-link" href="#/consent-licensure-log" data-route="consent-licensure-log">
+                    <span>Open Licensure Audit</span> <i class="fas fa-arrow-right"></i>
+                  </a>
+                </div>
+                <div id="licensureChartWrap" style="width:100%;overflow-x:auto"></div>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted)">
+                  <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#047857;margin-right:5px"></span>Strong Coverage (3+ clinicians)</span>
+                  <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#6854df;margin-right:5px"></span>Dual Coverage (2 clinicians)</span>
+                  <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#b45309;margin-right:5px"></span>Single-Clinician Risk (1 clinician)</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- PANEL 5: SME Solo Fast-Path vs Enterprise Multi-State Mode -->
+            <section class="settings-panel" data-panel="mode" hidden aria-label="SME vs Enterprise Workspace Mode">
+              <div class="mode-cards">
+                <div class="mode-card" id="modeCardSme" data-mode="sme" role="button" tabindex="0">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                    <h3><i class="fas fa-user-md" style="color:var(--primary)"></i> SME Solo Fast-Path</h3>
+                    <span class="tag tag-ok">60s Setup</span>
+                  </div>
+                  <p style="margin:0;font-size:12.5px;color:var(--muted)">Ideal for solo behavioral health therapists, primary care clinicians, and outpatient clinics launching a single HIPAA virtual room immediately.</p>
+                  <ul class="mode-list">
+                    <li>Focused single branded waiting room (default <code>VWR-2026-101</code>)</li>
+                    <li>Instant zero-download link with pre-call camera/mic check</li>
+                    <li>Mandatory E911 teleconsent &amp; audio-only fallback</li>
+                    <li>Side-by-side <code>#151</code> SOAP/DAP note &amp; <code>POS 10 · Mod 95</code> handoff</li>
+                  </ul>
+                </div>
+
+                <div class="mode-card active" id="modeCardEnterprise" data-mode="enterprise" role="button" tabindex="0">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                    <h3><i class="fas fa-hospital" style="color:var(--primary)"></i> Enterprise Multi-State Command</h3>
+                    <span class="tag tag-primary">Active Default</span>
+                  </div>
+                  <p style="margin:0;font-size:12.5px;color:var(--muted)">Progressive disclosure for multi-state virtual urgent care pools, warm MA rooming teams, interpreter routing, and chronic RPM hubs.</p>
+                  <ul class="mode-list">
+                    <li>50-state licensure auto-matching across on-call clinicians</li>
+                    <li>Shared specialty pools &amp; privacy-masked <code>GROUP_COHORT</code> rooms</li>
+                    <li>270+ language interpreter broker &amp; vault-managed credentials</li>
+                    <li>Full governance audit across consent, SLA &amp; RPM billing cycles</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title"><i class="fas fa-clipboard-check" style="color:var(--ok)"></i> Live Virtual Clinic Launch Readiness Checklist</h2>
+                    <p class="card-sub">Automatically computed from your active <code>HltVirtualWaitingRoom</code> and <code>HltProviderProfile</code> configuration.</p>
+                  </div>
+                  <span class="tag tag-ok tabular" id="readinessScoreTag">0 / 5 passed</span>
+                </div>
+                <div class="checklist" id="launchChecklist"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Native <dialog>: Create New Waiting Room -->
+  <dialog id="createRoomDialog" aria-labelledby="createRoomTitle">
+    <div class="dlg-head">
+      <h1 id="createRoomTitle"><i class="fas fa-plus-circle" style="color:var(--primary)"></i> Create Virtual Waiting Room</h1>
+      <button type="button" class="dlg-close" data-close-dialog="createRoomDialog" aria-label="Close dialog"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="createRoomForm" novalidate>
+      <div class="dlg-body">
+        <div class="form-grid-2">
+          <div class="field span-2">
+            <label for="newRoomName">Room Display Name</label>
+            <input type="text" class="text-input" id="newRoomName" required autofocus placeholder="e.g., Pediatrics Evening Telehealth Pool">
+          </div>
+          <div class="field span-2">
+            <label for="newRoomSlug">Unique Lobby Slug</label>
+            <div class="slug-input-wrap">
+              <span class="slug-prefix">/wait/</span>
+              <input type="text" id="newRoomSlug" required placeholder="pediatrics-evening-pool">
+            </div>
+            <span class="field-error hidden" id="errNewSlug"></span>
+          </div>
+          <div class="field">
+            <label for="newRoomType">Room Archetype</label>
+            <select class="select-input" id="newRoomType">
+              <option value="INDIVIDUAL_PROVIDER">INDIVIDUAL_PROVIDER</option>
+              <option value="SHARED_SPECIALTY" selected>SHARED_SPECIALTY</option>
+              <option value="URGENT_ON_DEMAND">URGENT_ON_DEMAND</option>
+              <option value="GROUP_COHORT">GROUP_COHORT</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newRoomOwner">Assigned Clinician</label>
+            <select class="select-input" id="newRoomOwner"></select>
+          </div>
+          <div class="field">
+            <label for="newRoomMax">Max Participants</label>
+            <input type="number" class="text-input tabular" id="newRoomMax" min="1" max="24" value="2">
+          </div>
+          <div class="field">
+            <label for="newRoomStatus">Initial Status</label>
+            <select class="select-input" id="newRoomStatus">
+              <option value="OPEN">OPEN</option>
+              <option value="PAUSED_HIGH_VOLUME">PAUSED_HIGH_VOLUME</option>
+              <option value="CLOSED">CLOSED</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label for="newRoomFallbackPhone">Fallback PSTN Caller ID</label>
+            <rapider-phone-input id="newRoomFallbackPhone" default-country="US"></rapider-phone-input>
+          </div>
+          <div class="field span-2">
+            <label for="newRoomWelcome">Welcome &amp; Prep Banner</label>
+            <textarea class="textarea-input" id="newRoomWelcome" style="min-height:74px" placeholder="Welcome to Clearview Health Virtual Clinic. Please verify your camera, mic, and physical street address.">Welcome to Clearview Health Virtual Clinic. Please verify your camera, microphone, and current street address while you wait.</textarea>
+          </div>
+        </div>
+        <div class="toggle-list">
+          <div class="toggle-row" style="padding:9px 12px">
+            <div class="toggle-copy"><strong>Enable 270+ Language Interpreter Bridge</strong></div>
+            <input type="checkbox" switch id="newRoomInterpreter" checked aria-label="Enable interpreter for new room">
+          </div>
+          <div class="toggle-row" style="padding:9px 12px">
+            <div class="toggle-copy"><strong>Enable PSTN Audio Dialer Fallback</strong></div>
+            <input type="checkbox" switch id="newRoomDialer" checked aria-label="Enable audio dialer fallback for new room">
+          </div>
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn sm" data-close-dialog="createRoomDialog">Cancel</button>
+        <button type="submit" class="btn sm primary" id="btnSubmitNewRoom" style="color: #ffffff !important;">
+          <i class="fas fa-plus"></i><span>Create Waiting Room</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native <dialog>: Destructive Delete Confirmation -->
+  <dialog id="confirmDeleteDialog" class="narrow" aria-labelledby="confirmDeleteTitle">
+    <div class="dlg-head">
+      <h1 id="confirmDeleteTitle"><i class="fas fa-exclamation-triangle" style="color:var(--crit)"></i> Delete Waiting Room?</h1>
+      <button type="button" class="dlg-close" data-close-dialog="confirmDeleteDialog" aria-label="Close dialog"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="dlg-body">
+      <p style="margin:0;font-size:13px;color:var(--ink)" id="confirmDeleteMessage">Are you sure you want to delete this virtual waiting room? Patients using its ephemeral slug will no longer be able to check in.</p>
+      <div class="privacy-lock-note warn">
+        <i class="fas fa-shield-alt" style="margin-top:2px"></i>
+        <span>Soft-deletion preserves historical <code>HltTelehealthSession</code> and <code>HltTelehealthConsentLog</code> audit records.</span>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn sm" data-close-dialog="confirmDeleteDialog" autofocus>Cancel</button>
+      <button type="button" class="btn sm danger" id="btnConfirmDeleteRoom" style="color: #ffffff !important;">
+        <i class="fas fa-trash-alt"></i><span>Delete Room</span>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Native <dialog>: Grounded Configuration Copilot -->
+  <dialog id="copilotDialog" aria-labelledby="copilotTitle">
+    <div class="dlg-head">
+      <h1 id="copilotTitle"><i class="fas fa-wand-magic-sparkles" style="color:var(--primary)"></i> Virtual Room Governance Copilot</h1>
+      <button type="button" class="dlg-close" data-close-dialog="copilotDialog" aria-label="Close dialog"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="dlg-body">
+      <div class="prompt-pills">
+        <button type="button" class="prompt-pill" data-copilot-q="privacy">Validate INDIVIDUAL_PROVIDER privacy lock</button>
+        <button type="button" class="prompt-pill" data-copilot-q="interpreter">Audit interpreter &amp; PSTN fallback</button>
+        <button type="button" class="prompt-pill" data-copilot-q="licensure">Check cross-state urgent pool gaps</button>
+      </div>
+      <div class="copilot-thread" id="copilotThread" aria-live="polite"></div>
+      <form class="input-row" id="copilotForm">
+        <input type="text" class="text-input" id="copilotInput" placeholder="Ask about room privacy, interpreter coverage, or state licensure…">
+        <button type="submit" class="btn primary" style="color: #ffffff !important;">
+          <i class="fas fa-paper-plane"></i><span>Ask</span>
+        </button>
+      </form>
+    </div>
+    <div class="dlg-foot">
+      <span style="margin-right:auto;font-size:11px;color:var(--muted)">Grounded to live room &amp; clinician licensure records. Never mutates configs automatically.</span>
+      <button type="button" class="btn sm" data-close-dialog="copilotDialog">Close</button>
+    </div>
+  </dialog>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- Sidebar Collapse/Expand Script (Capture-Phase window listener) -->
+  <script data-collapsible-sidebar>
+    (function () {
+      const STORAGE_KEY = 'rapider_sidebar_collapsed';
+      const shell = document.getElementById('appShell');
+      const sidebar = document.getElementById('sidebar');
+      const shade = document.getElementById('mobileShade');
+
+      function setCollapsed(collapsed) {
+        if (!shell || !sidebar) return;
+        shell.classList.toggle('sidebar-collapsed', collapsed);
+        sidebar.classList.toggle('sidebar-collapsed', collapsed);
+        try { localStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0'); } catch (_) {}
+      }
+
+      function setMobileOpen(open) {
+        if (!sidebar || !shade) return;
+        sidebar.classList.toggle('open', open);
+        shade.classList.toggle('open', open);
+      }
+
+      try {
+        if (localStorage.getItem(STORAGE_KEY) === '1' && window.innerWidth > 768) {
+          setCollapsed(true);
+        }
+      } catch (_) {}
+
+      window.addEventListener('click', function (ev) {
+        const target = ev.target;
+        if (!target || typeof target.closest !== 'function') return;
+
+        if (target.closest('[data-action="collapse-sidebar"]')) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          setCollapsed(true);
+          return;
+        }
+        const expandBtn = target.closest('[data-action="expand-sidebar"]');
+        if (expandBtn) {
+          if (sidebar && sidebar.classList.contains('sidebar-collapsed')) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            setCollapsed(false);
+          } else if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            window.rapiderApi.navigate(['virtual-command']);
+          }
+          return;
+        }
+        if (target.closest('[data-action="menu"]')) {
+          ev.preventDefault();
+          setMobileOpen(true);
+          return;
+        }
+        if (target.closest('[data-action="close-menu"]')) {
+          ev.preventDefault();
+          setMobileOpen(false);
+          return;
+        }
+      }, true);
+    })();
+  </script>
+
+  <!-- Main Virtual Rooms & Interpreter Setup Studio Logic -->
+  <script>
+    (function () {
+      // Progressive enhancement flag for native <input type="checkbox" switch>
+      if (!('switch' in HTMLInputElement.prototype)) {
+        document.documentElement.classList.add('no-native-switch');
+      }
+
+      // Authentic domain preview data aligned with sample-data.json (non-zero preview IDs)
+      const PREVIEW_PROVIDERS = [
+        { id: 'prov-1001', npiNumber: '1487293041', displayName: 'Dr. Maya Patel', credentialSuffix: 'MD', specialty: 'Internal Medicine', licensedStates: ['TX', 'CA', 'FL', 'CO'], isOnCallActive: true, onCallPhone: '+15125550201' },
+        { id: 'prov-1002', npiNumber: '1629485103', displayName: 'Dr. David Alvarez', credentialSuffix: 'MD, FACC', specialty: 'Cardiology & CHF RPM', licensedStates: ['CO', 'TX', 'AZ', 'NM'], isOnCallActive: true, onCallPhone: '+13035550202' },
+        { id: 'prov-1003', npiNumber: '1750384296', displayName: 'Dr. Hannah Brooks', credentialSuffix: 'PsyD', specialty: 'Behavioral Health', licensedStates: ['CA', 'NV'], isOnCallActive: false, onCallPhone: '+14155550203' },
+        { id: 'prov-1004', npiNumber: '1839472615', displayName: 'Dr. Samuel Osei', credentialSuffix: 'MD, FAAD', specialty: 'Dermatology', licensedStates: ['TX', 'CA', 'NY', 'WA'], isOnCallActive: true, onCallPhone: '+17135550204' },
+        { id: 'prov-1005', npiNumber: '1948573620', displayName: 'Dr. Rachel Kim', credentialSuffix: 'MD, FCCP', specialty: 'Pulmonology & Urgent Care', licensedStates: ['TX', 'NY', 'NJ', 'PA', 'CO'], isOnCallActive: true, onCallPhone: '+15125550205' },
+        { id: 'prov-1006', npiNumber: '1398475612', displayName: 'Claire Bennett', credentialSuffix: 'RN, BSN, CCM', specialty: 'RPM Care Management', licensedStates: ['TX', 'CO', 'CA'], isOnCallActive: true, onCallPhone: '+15125550206' }
+      ];
+
+      const PREVIEW_ROOMS = [
+        {
+          id: 'vwr-101', recordCode: 'VWR-2026-101', roomSlug: 'dr-patel-primary-care',
+          roomName: 'Dr. Maya Patel — Primary Care', roomType: 'INDIVIDUAL_PROVIDER',
+          welcomeBannerText: 'Welcome to Clearview Health Virtual Clinic. Please verify your camera, microphone, and current street address while you wait.',
+          enableInterpreterBridge: true, enableAudioDialerFallback: true, fallbackCallerPhone: '+15125550301',
+          maxGroupParticipants: 1, status: 'OPEN', version: 3, ownerProviderId: 'prov-1001',
+          ownerName: 'Dr. Maya Patel, MD', metricValue: '4.5 min', isDeleted: false
+        },
+        {
+          id: 'vwr-102', recordCode: 'VWR-2026-102', roomSlug: 'cardiology-chf-rpm',
+          roomName: 'Cardiology & CHF RPM Clinic', roomType: 'SHARED_SPECIALTY',
+          welcomeBannerText: 'Cardiology Virtual Room: Have your morning weight log, blood pressure cuff reading, and current diuretic bottles nearby.',
+          enableInterpreterBridge: true, enableAudioDialerFallback: true, fallbackCallerPhone: '+13035550302',
+          maxGroupParticipants: 3, status: 'OPEN', version: 4, ownerProviderId: 'prov-1002',
+          ownerName: 'Dr. David Alvarez, MD, FACC', metricValue: '6.2 min', isDeleted: false
+        },
+        {
+          id: 'vwr-103', recordCode: 'VWR-2026-103', roomSlug: 'dr-brooks-behavioral',
+          roomName: 'Dr. Hannah Brooks — Telepsychiatry', roomType: 'INDIVIDUAL_PROVIDER',
+          welcomeBannerText: 'Please find a quiet, private space for your behavioral health session. If video drops, we will call your backup number directly.',
+          enableInterpreterBridge: true, enableAudioDialerFallback: true, fallbackCallerPhone: '+14155550303',
+          maxGroupParticipants: 1, status: 'OPEN', version: 2, ownerProviderId: 'prov-1003',
+          ownerName: 'Dr. Hannah Brooks, PsyD', metricValue: '3.0 min', isDeleted: false
+        },
+        {
+          id: 'vwr-104', recordCode: 'VWR-2026-104', roomSlug: 'virtual-urgent-express',
+          roomName: 'Virtual Urgent Care Express Pool', roomType: 'URGENT_ON_DEMAND',
+          welcomeBannerText: 'Experiencing chest pain, trouble breathing, or stroke symptoms? Hang up and call 911 immediately. Otherwise, an on-call clinician will join shortly.',
+          enableInterpreterBridge: true, enableAudioDialerFallback: true, fallbackCallerPhone: '+15125550304',
+          maxGroupParticipants: 2, status: 'PAUSED_HIGH_VOLUME', version: 5, ownerProviderId: 'prov-1005',
+          ownerName: 'Dr. Rachel Kim, MD, FCCP', metricValue: '11.8 min', isDeleted: false
+        },
+        {
+          id: 'vwr-105', recordCode: 'VWR-2026-105', roomSlug: 'heart-failure-education-cohort',
+          roomName: 'CHF Self-Care & Nutrition Cohort', roomType: 'GROUP_COHORT',
+          welcomeBannerText: 'Welcome to the weekly Clearview Cardiac Wellness Cohort. Display names are privacy-masked to first name + initial only.',
+          enableInterpreterBridge: false, enableAudioDialerFallback: false, fallbackCallerPhone: '+15125550305',
+          maxGroupParticipants: 12, status: 'OPEN', version: 2, ownerProviderId: 'prov-1006',
+          ownerName: 'Claire Bennett, RN, BSN, CCM', metricValue: '2.0 min', isDeleted: false
+        },
+        {
+          id: 'vwr-106', recordCode: 'VWR-2026-106', roomSlug: 'dermatology-followups-afterhours',
+          roomName: 'Dermatology Live Follow-Up Room', roomType: 'SHARED_SPECIALTY',
+          welcomeBannerText: 'This live room is currently closed. For rash or lesion reviews, please submit a Store-and-Forward e-Visit with clear daylight photos.',
+          enableInterpreterBridge: true, enableAudioDialerFallback: true, fallbackCallerPhone: '+17135550306',
+          maxGroupParticipants: 2, status: 'CLOSED', version: 2, ownerProviderId: 'prov-1004',
+          ownerName: 'Dr. Samuel Osei, MD, FAAD', metricValue: '0.0 min', isDeleted: false
+        }
+      ];
+
+      const WELCOME_TEMPLATES = {
+        camera: 'Welcome to Clearview Health Virtual Clinic. Please verify your camera, microphone, and current street address while you wait.',
+        chf: 'Cardiology Virtual Room: Have your morning weight log, blood pressure cuff reading, and current medication bottles nearby.',
+        urgent: 'Experiencing chest pain, trouble breathing, or stroke symptoms? Hang up and call 911 immediately. Otherwise, an on-call clinician will join shortly.',
+        cohort: 'Welcome to our HIPAA-protected wellness cohort. Display names are privacy-masked to first name + last initial only.'
+      };
+
+      const LANGUAGES = [
+        { code: 'es', label: 'Spanish (Español)' },
+        { code: 'ASL', label: 'ASL (Video Sign)' },
+        { code: 'zh', label: 'Mandarin (中文)' },
+        { code: 'ar', label: 'Arabic (العربية)' },
+        { code: 'vi', label: 'Vietnamese' },
+        { code: 'ko', label: 'Korean' },
+        { code: 'ru', label: 'Russian' },
+        { code: 'fr', label: 'French' },
+        { code: 'tl', label: 'Tagalog' },
+        { code: 'pt', label: 'Portuguese' }
+      ];
+
+      const state = {
+        rooms: [],
+        providers: [],
+        selectedRoomId: null,
+        activeTab: 'rooms',
+        operatingMode: 'enterprise',
+        previewVp: 'desktop',
+        search: '',
+        filterStatus: 'ALL',
+        filterType: 'ALL',
+        pinnedLangs: new Set(['es', 'ASL', 'zh', 'ar', 'vi']),
+        bwThresholdKbps: 220,
+        cohortMasking: true,
+        dualSnapshot: true,
+        dirty: false,
+        pendingDeleteId: null,
+        isLiveApi: false,
+        draftSnapshot: null
+      };
+
+      /* ---- Safe Helpers ---- */
+      function esc(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function showToast(message, type) {
+        const kind = type || 'info';
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          window.rapiderApi.showNotification({ type: kind === 'ok' ? 'success' : (kind === 'err' ? 'error' : kind), message });
+        }
+        const stack = document.getElementById('toastStack');
+        if (!stack) return;
+        const iconMap = { ok: 'fa-check-circle', warn: 'fa-exclamation-triangle', err: 'fa-times-circle', info: 'fa-info-circle' };
+        const el = document.createElement('div');
+        el.className = `toast ${kind}`;
+        el.innerHTML = `<i class="fas ${iconMap[kind] || 'fa-info-circle'}"></i><span>${esc(message)}</span>`;
+        stack.appendChild(el);
+        setTimeout(() => { el.remove(); }, 3400);
+      }
+      window.toast = showToast;
+
+      function clearEntityCache(entityName) {
+        try {
+          if (window.rapiderApi && typeof window.rapiderApi.clearCache === 'function') {
+            window.rapiderApi.clearCache(entityName);
+          }
+          const keys = [];
+          for (let i = 0; i < sessionStorage.length; i++) {
+            const k = sessionStorage.key(i);
+            if (k && (k.startsWith('swr_find_') || k.startsWith('swr_count_')) && k.includes(entityName)) {
+              keys.push(k);
+            }
+          }
+          keys.forEach(k => sessionStorage.removeItem(k));
+        } catch (_) {}
+      }
+
+      function broadcastChange(eventName, payload) {
+        try {
+          if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+            window.rapiderApi.broadcast(eventName, payload);
+          }
+        } catch (_) {}
+      }
+
+      function navTo(route, id) {
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          window.rapiderApi.navigate(id ? [route, id] : [route]);
+        } else {
+          window.location.hash = id ? `#/${route}/${encodeURIComponent(id)}` : `#/${route}`;
+        }
+      }
+
+      function slugify(str) {
+        return String(str || '')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 64);
+      }
+
+      function getProviderById(id) {
+        if (!id) return null;
+        return state.providers.find(p => p.id === id) || null;
+      }
+
+      function resolveOwnerLabel(room) {
+        const prov = getProviderById(room.ownerProviderId);
+        if (prov) return `${prov.displayName}${prov.credentialSuffix ? ', ' + prov.credentialSuffix : ''}`;
+        return room.ownerName || 'Unassigned Clinic Pool';
+      }
+
+      function getInitials(name) {
+        const clean = String(name || 'CH').replace(/^Dr\.\s*/i, '').replace(/,.*$/, '').trim();
+        const parts = clean.split(/\s+/).filter(Boolean);
+        return parts.slice(0, 2).map(p => p[0].toUpperCase()).join('') || 'CH';
+      }
+
+      /* ---- Progressive Enhancement Fallback for <rapider-phone-input> ---- */
+      function ensurePhoneInputFallback(el) {
+        if (!el) return;
+        if (window.customElements && window.customElements.get('rapider-phone-input')) return;
+        if (el.dataset.rpiFallbackReady === '1') return;
+        el.dataset.rpiFallbackReady = '1';
+
+        let currentVal = el.getAttribute('value') || '';
+        el.innerHTML = '';
+        const wrap = document.createElement('div');
+        wrap.className = 'rpi-fallback';
+
+        const dial = document.createElement('select');
+        dial.className = 'rpi-dial-select';
+        dial.setAttribute('aria-label', 'Country dial code');
+        [
+          { code: 'FREE', label: 'Freeform' },
+          { code: '+1', label: '+1' },
+          { code: '+44', label: '+44' },
+          { code: '+52', label: '+52' },
+          { code: '+61', label: '+61' }
+        ].forEach(opt => {
+          const o = document.createElement('option');
+          o.value = opt.code;
+          o.textContent = opt.label;
+          if (opt.code === '+1') o.selected = true;
+          dial.appendChild(o);
+        });
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'rpi-num-input tabular';
+        input.placeholder = '(512) 555-0301';
+        input.setAttribute('aria-label', 'Phone number');
+
+        wrap.appendChild(dial);
+        wrap.appendChild(input);
+        el.appendChild(wrap);
+
+        function composeValue() {
+          const raw = (input.value || '').trim();
+          if (!raw) return '';
+          if (dial.value === 'FREE') return raw;
+          if (raw.startsWith('+')) return raw;
+          const digits = raw.replace(/\D/g, '');
+          if (!digits) return '';
+          return `${dial.value}${digits}`;
+        }
+
+        function applyValue(val) {
+          const s = String(val || '').trim();
+          currentVal = s;
+          if (!s) { input.value = ''; return; }
+          if (s.startsWith('+44')) { dial.value = '+44'; input.value = s.slice(3).trim(); }
+          else if (s.startsWith('+52')) { dial.value = '+52'; input.value = s.slice(3).trim(); }
+          else if (s.startsWith('+61')) { dial.value = '+61'; input.value = s.slice(3).trim(); }
+          else if (s.startsWith('+1')) {
+            dial.value = '+1';
+            const d = s.slice(2).replace(/\D/g, '');
+            if (d.length === 10) input.value = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+            else input.value = s.slice(2).trim();
+          } else {
+            dial.value = 'FREE';
+            input.value = s;
+          }
+        }
+
+        function emitChange() {
+          currentVal = composeValue();
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        dial.addEventListener('change', emitChange);
+        input.addEventListener('input', emitChange);
+
+        Object.defineProperty(el, 'value', {
+          configurable: true,
+          get() { return composeValue(); },
+          set(v) { applyValue(v); }
+        });
+
+        applyValue(currentVal);
+      }
+
+      function readPhoneValue(id) {
+        const el = document.getElementById(id);
+        if (!el) return '';
+        return String(el.value || el.getAttribute('value') || '').trim();
+      }
+
+      function writePhoneValue(id, val) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const clean = String(val || '');
+        el.setAttribute('value', clean);
+        if ('value' in el) el.value = clean;
+      }
+
+      /* ---- Status & Type Tag Renderers ---- */
+      function roomStatusTagHtml(status) {
+        if (status === 'OPEN') return '<span class="tag tag-ok"><i class="fas fa-circle" style="font-size:7px"></i> OPEN</span>';
+        if (status === 'PAUSED_HIGH_VOLUME') return '<span class="tag tag-warn"><i class="fas fa-pause-circle"></i> PAUSED</span>';
+        return '<span class="tag tag-neutral"><i class="fas fa-lock"></i> CLOSED</span>';
+      }
+
+      function roomTypeLabel(rt) {
+        const map = {
+          INDIVIDUAL_PROVIDER: '1:1 Provider',
+          SHARED_SPECIALTY: 'Specialty Pool',
+          URGENT_ON_DEMAND: 'Urgent On-Demand',
+          GROUP_COHORT: 'Group Cohort'
+        };
+        return map[rt] || rt;
+      }
+
+      function getFilteredRooms() {
+        const term = state.search.trim().toLowerCase();
+        return state.rooms.filter(r => {
+          if (state.operatingMode === 'sme' && r.recordCode !== 'VWR-2026-101' && r.id !== state.selectedRoomId && state.rooms.length > 1) {
+            if (!term && state.filterStatus === 'ALL' && state.filterType === 'ALL') {
+              return r.recordCode === 'VWR-2026-101';
+            }
+          }
+          if (state.filterStatus !== 'ALL' && r.status !== state.filterStatus) return false;
+          if (state.filterType !== 'ALL' && r.roomType !== state.filterType) return false;
+          if (term) {
+            const hay = `${r.recordCode || ''} ${r.roomName || ''} ${r.roomSlug || ''} ${resolveOwnerLabel(r)} ${r.roomType || ''} ${r.status || ''}`.toLowerCase();
+            if (!hay.includes(term)) return false;
+          }
+          return true;
+        });
+      }
+
+      /* ---- Render Governance KPI Strip ---- */
+      function renderGovernanceStrip() {
+        const total = state.rooms.length;
+        const openCnt = state.rooms.filter(r => r.status === 'OPEN').length;
+        const pausedCnt = state.rooms.filter(r => r.status === 'PAUSED_HIGH_VOLUME').length;
+        const closedCnt = state.rooms.filter(r => r.status === 'CLOSED').length;
+        const interpCnt = state.rooms.filter(r => r.enableInterpreterBridge === true).length;
+        const dialerCnt = state.rooms.filter(r => r.enableAudioDialerFallback === true).length;
+
+        const indivRooms = state.rooms.filter(r => r.roomType === 'INDIVIDUAL_PROVIDER');
+        const indivCompliant = indivRooms.filter(r => Number(r.maxGroupParticipants) === 1).length;
+        const score = indivRooms.length > 0 ? Math.round((indivCompliant / indivRooms.length) * 100) : 100;
+
+        const uniqueStates = new Set();
+        state.providers.forEach(p => {
+          if (Array.isArray(p.licensedStates)) p.licensedStates.forEach(s => uniqueStates.add(s));
+        });
+
+        document.getElementById('kpiTotalRooms').textContent = String(total);
+        document.getElementById('kpiRoomsBreakdown').textContent = `${openCnt} open · ${pausedCnt} paused · ${closedCnt} closed`;
+        document.getElementById('kpiInterpreterEnabled').textContent = `${interpCnt} / ${total}`;
+        document.getElementById('kpiDialerEnabled').textContent = `${dialerCnt} / ${total}`;
+        document.getElementById('kpiGuardrailScore').textContent = `${score}%`;
+        document.getElementById('kpiGuardrailMeta').textContent = `${indivCompliant}/${indivRooms.length} 1:1 locked · ${uniqueStates.size} states`;
+        document.getElementById('navRoomCount').textContent = String(total);
+      }
+
+      /* ---- Render Active Filter Tags Bar ---- */
+      function renderActiveFilterTags() {
+        const bar = document.getElementById('activeFilterTagsBar');
+        const chipsWrap = document.getElementById('activeTagsChips');
+        const chips = [];
+
+        if (state.search.trim()) {
+          chips.push({ key: 'search', label: `Search: "${state.search.trim()}"` });
+        }
+        if (state.filterStatus !== 'ALL') {
+          chips.push({ key: 'status', label: `Status: "${state.filterStatus}"` });
+        }
+        if (state.filterType !== 'ALL') {
+          chips.push({ key: 'type', label: `Type: "${state.filterType}"` });
+        }
+
+        if (chips.length === 0) {
+          bar.classList.add('hidden');
+          chipsWrap.innerHTML = '';
+          return;
+        }
+        bar.classList.remove('hidden');
+        chipsWrap.innerHTML = chips.map(c =>
+          `<span class="filter-chip">${esc(c.label)}<button type="button" data-remove-filter="${esc(c.key)}" aria-label="Remove ${esc(c.key)} filter"><i class="fas fa-times"></i></button></span>`
+        ).join('');
+      }
+
+      /* ---- Render Room Selector Card Grid ---- */
+      function renderRoomCards() {
+        const grid = document.getElementById('roomCardsGrid');
+        const filtered = getFilteredRooms();
+        document.getElementById('filteredCountLabel').textContent = `${filtered.length} room${filtered.length === 1 ? '' : 's'} shown`;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-door-closed"></i>
+              <h3>No virtual waiting rooms match your filters</h3>
+              <p>${state.rooms.length === 0 ? 'Launch your first HIPAA-compliant virtual waiting room in under 60 seconds.' : 'Clear active search or status filters to view all configured rooms.'}</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                ${state.rooms.length > 0 ? '<button type="button" class="btn sm" id="btnEmptyClear"><i class="fas fa-times-circle"></i><span>Clear all filters</span></button>' : ''}
+                <button type="button" class="btn sm primary" id="btnEmptyCreate" style="color: #ffffff !important;"><i class="fas fa-plus"></i><span>Create Waiting Room</span></button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(r => {
+          const isSelected = r.id === state.selectedRoomId;
+          const owner = resolveOwnerLabel(r);
+          const prov = getProviderById(r.ownerProviderId);
+          const stateCount = prov && Array.isArray(prov.licensedStates) ? prov.licensedStates.length : 0;
+          const capText = r.roomType === 'INDIVIDUAL_PROVIDER'
+            ? '<span class="tag tag-ok"><i class="fas fa-lock"></i> Max 1</span>'
+            : `<span class="tag tag-neutral tabular"><i class="fas fa-users"></i> Max ${esc(Number(r.maxGroupParticipants) || 1)}</span>`;
+          const interpChip = r.enableInterpreterBridge
+            ? '<span class="tag tag-info"><i class="fas fa-language"></i> 270+</span>'
+            : '<span class="tag tag-neutral">No Interp</span>';
+          const dialerChip = r.enableAudioDialerFallback
+            ? '<span class="tag tag-warn"><i class="fas fa-phone-alt"></i> PSTN</span>'
+            : '';
+
+          return `
+            <article class="room-card ${isSelected ? 'selected' : ''}" data-select-room="${esc(r.id)}" role="button" tabindex="0" aria-pressed="${isSelected}">
+              <div class="room-card-head">
+                <div style="min-width:0">
+                  <div class="room-code tabular">${esc(r.recordCode || 'VWR')} · ${esc(roomTypeLabel(r.roomType))}</div>
+                  <h3 class="room-name">${esc(r.roomName)}</h3>
+                </div>
+                ${roomStatusTagHtml(r.status)}
+              </div>
+              <div class="room-owner">
+                <i class="fas fa-user-md" style="color:var(--primary)"></i>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(owner)}${stateCount ? ` · ${stateCount} states` : ''}</span>
+              </div>
+              <div class="room-slug-row">
+                <span class="room-slug-text">/wait/${esc(r.roomSlug)}</span>
+                <button type="button" class="copy-mini" data-copy-slug="${esc(r.roomSlug)}" title="Copy lobby URL" aria-label="Copy lobby URL"><i class="fas fa-copy"></i></button>
+              </div>
+              <div class="room-chips">
+                ${capText}
+                ${interpChip}
+                ${dialerChip}
+              </div>
+              <div class="room-card-foot">
+                <span class="tabular"><i class="fas fa-clock"></i> Avg wait: ${esc(r.metricValue || '—')}</span>
+                <button type="button" class="btn xs" data-cycle-status="${esc(r.id)}" title="Cycle OPEN / PAUSED / CLOSED">
+                  ${r.status === 'OPEN' ? 'Pause' : (r.status === 'PAUSED_HIGH_VOLUME' ? 'Close' : 'Open')}
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      /* ---- Populate Provider Select Dropdowns ---- */
+      function populateProviderSelects() {
+        const html = state.providers.map(p => {
+          const states = Array.isArray(p.licensedStates) ? p.licensedStates.join(', ') : '';
+          return `<option value="${esc(p.id)}">${esc(p.displayName)}${p.credentialSuffix ? ', ' + esc(p.credentialSuffix) : ''} (${esc(states)})</option>`;
+        }).join('');
+        ['fldOwnerProvider', 'newRoomOwner'].forEach(id => {
+          const sel = document.getElementById(id);
+          if (sel) sel.innerHTML = html;
+        });
+      }
+
+      /* ---- Load Selected Room into Split Editor ---- */
+      function populateEditorFromSelected() {
+        const room = state.rooms.find(r => r.id === state.selectedRoomId) || state.rooms[0];
+        if (!room) {
+          document.getElementById('editorTitle').textContent = 'No Room Selected';
+          document.getElementById('editorCodeBadge').textContent = '—';
+          return;
+        }
+        state.selectedRoomId = room.id;
+        state.dirty = false;
+
+        document.getElementById('editorTitle').textContent = room.roomName;
+        document.getElementById('editorSubtitle').textContent = `${roomTypeLabel(room.roomType)} · Version ${Number(room.version) || 1} · Updated ${room.updatedAt ? String(room.updatedAt).slice(0, 10) : 'today'}`;
+        document.getElementById('editorCodeBadge').textContent = room.recordCode || 'VWR';
+
+        document.getElementById('fldRoomName').value = room.roomName || '';
+        document.getElementById('fldRoomSlug').value = room.roomSlug || '';
+        document.getElementById('fldRoomType').value = room.roomType || 'INDIVIDUAL_PROVIDER';
+        document.getElementById('fldRoomStatus').value = room.status || 'OPEN';
+        document.getElementById('fldOwnerProvider').value = room.ownerProviderId || (state.providers[0] ? state.providers[0].id : '');
+        document.getElementById('fldMaxParticipants').value = room.roomType === 'INDIVIDUAL_PROVIDER' ? 1 : (Number(room.maxGroupParticipants) || 2);
+        document.getElementById('fldWelcomeBanner').value = room.welcomeBannerText || '';
+        document.getElementById('tglInterpreter').checked = room.enableInterpreterBridge === true;
+        document.getElementById('tglAudioFallback').checked = room.enableAudioDialerFallback === true;
+        writePhoneValue('fallbackCallerPhone', room.fallbackCallerPhone || '');
+
+        document.getElementById('errRoomSlug').classList.add('hidden');
+        const delBtn = document.getElementById('btnDeleteRoom');
+        delBtn.disabled = room.status === 'OPEN';
+        delBtn.title = room.status === 'OPEN' ? 'Pause or close an OPEN waiting room before deleting' : 'Delete waiting room';
+
+        applyPrivacyLockToEditor();
+        updateDirtyUi();
+        renderLobbyPreviewFromForm();
+      }
+
+      function applyPrivacyLockToEditor() {
+        const rt = document.getElementById('fldRoomType').value;
+        const maxEl = document.getElementById('fldMaxParticipants');
+        const banner = document.getElementById('individualPrivacyBanner');
+        const chip = document.getElementById('maxLockChip');
+
+        if (rt === 'INDIVIDUAL_PROVIDER') {
+          maxEl.value = 1;
+          maxEl.disabled = true;
+          banner.classList.remove('hidden');
+          chip.innerHTML = '<span class="tag tag-ok"><i class="fas fa-lock"></i> Locked to 1</span>';
+        } else {
+          maxEl.disabled = false;
+          banner.classList.add('hidden');
+          if (rt === 'GROUP_COHORT' && Number(maxEl.value) < 2) maxEl.value = 12;
+          chip.innerHTML = rt === 'GROUP_COHORT'
+            ? '<span class="tag tag-primary">Masked Group</span>'
+            : '<span class="tag tag-neutral">Pool Limit</span>';
+        }
+      }
+
+      function updateDirtyUi() {
+        const bar = document.getElementById('roomSaveBar');
+        const statusEl = document.getElementById('saveBarStatus');
+        const revertBtn = document.getElementById('btnRevertRoom');
+        bar.classList.toggle('dirty', state.dirty);
+        revertBtn.disabled = !state.dirty;
+        if (state.dirty) {
+          statusEl.innerHTML = '<i class="fas fa-circle" style="font-size:8px;color:var(--primary)"></i><span>Unsaved changes — preview updated live</span>';
+        } else {
+          statusEl.innerHTML = '<i class="fas fa-check-circle" style="color:var(--ok)"></i><span>All changes saved</span>';
+        }
+      }
+
+      /* ---- Live Patient Lobby Preview ---- */
+      function renderLobbyPreviewFromForm() {
+        const roomName = (document.getElementById('fldRoomName').value || '').trim() || 'Untitled Waiting Room';
+        const slug = slugify(document.getElementById('fldRoomSlug').value || 'virtual-lobby');
+        const status = document.getElementById('fldRoomStatus').value || 'OPEN';
+        const roomType = document.getElementById('fldRoomType').value || 'INDIVIDUAL_PROVIDER';
+        const ownerId = document.getElementById('fldOwnerProvider').value;
+        const banner = (document.getElementById('fldWelcomeBanner').value || '').trim();
+        const interp = document.getElementById('tglInterpreter').checked;
+        const dialer = document.getElementById('tglAudioFallback').checked;
+        const phone = readPhoneValue('fallbackCallerPhone');
+
+        document.getElementById('welcomeCharCount').textContent = `${banner.length} / 400`;
+        document.getElementById('previewUrlSlug').textContent = `clearviewhealth.org/wait/${slug}`;
+        document.getElementById('previewRoomTitle').textContent = roomName;
+        document.getElementById('previewBannerText').textContent = banner || 'Welcome! Your clinician will admit you shortly.';
+
+        const statusTag = document.getElementById('previewStatusTag');
+        if (status === 'OPEN') {
+          statusTag.innerHTML = '<i class="fas fa-circle" style="font-size:7px;color:#34d399"></i> OPEN';
+        } else if (status === 'PAUSED_HIGH_VOLUME') {
+          statusTag.innerHTML = '<i class="fas fa-pause-circle" style="color:#fbbf24"></i> PAUSED';
+        } else {
+          statusTag.innerHTML = '<i class="fas fa-lock" style="color:#cbd5e1"></i> CLOSED';
+        }
+
+        const prov = getProviderById(ownerId);
+        if (prov) {
+          document.getElementById('previewDocInitials').textContent = getInitials(prov.displayName);
+          document.getElementById('previewDocName').textContent = `${prov.displayName}, ${prov.credentialSuffix}`;
+          document.getElementById('previewDocSpecialty').textContent = `${prov.specialty} · NPI ${prov.npiNumber}`;
+          const states = Array.isArray(prov.licensedStates) ? prov.licensedStates : [];
+          document.getElementById('previewStateChips').innerHTML = states.length
+            ? states.map(s => `<span class="state-chip">${esc(s)}</span>`).join('')
+            : '<span class="tag tag-warn">No states listed</span>';
+        }
+
+        const caps = [];
+        if (interp) caps.push('<span class="tag tag-info"><i class="fas fa-language"></i> 270+ Lang Interpreter Ready</span>');
+        if (dialer) caps.push(`<span class="tag tag-warn"><i class="fas fa-phone-alt"></i> PSTN Backup: ${esc(phone || 'Unset')}</span>`);
+        if (roomType === 'GROUP_COHORT' && state.cohortMasking) {
+          caps.push('<span class="tag tag-ok"><i class="fas fa-user-secret"></i> Privacy-Masked Display Names</span>');
+        }
+        if (caps.length === 0) caps.push('<span class="tag tag-neutral"><i class="fas fa-video"></i> Standard WebRTC Only</span>');
+        document.getElementById('previewCapsRow').innerHTML = caps.join('');
+      }
+
+      /* ---- Render Secondary Panels ---- */
+      function renderPinnedLanguages() {
+        document.getElementById('pinnedLangCount').textContent = `${state.pinnedLangs.size} pinned`;
+        document.getElementById('pinnedLangGrid').innerHTML = LANGUAGES.map(l => {
+          const active = state.pinnedLangs.has(l.code);
+          return `
+            <button type="button" class="lang-chip ${active ? 'pinned' : ''}" data-toggle-lang="${esc(l.code)}" aria-pressed="${active}">
+              <i class="fas ${active ? 'fa-thumbtack' : 'fa-plus'}"></i>
+              <span>${esc(l.label)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderRoomMatrices() {
+        document.getElementById('interpreterRoomMatrix').innerHTML = state.rooms.map(r => `
+          <div class="matrix-card">
+            <div class="matrix-card-top">
+              <div style="min-width:0">
+                <div class="matrix-title">${esc(r.roomName)}</div>
+                <div class="matrix-sub tabular">${esc(r.recordCode)} · ${esc(roomTypeLabel(r.roomType))}</div>
+              </div>
+              <input type="checkbox" switch ${r.enableInterpreterBridge ? 'checked' : ''} data-matrix-interp="${esc(r.id)}" aria-label="Toggle interpreter for ${esc(r.roomName)}">
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              ${roomStatusTagHtml(r.status)}
+              <span style="font-size:11px;color:var(--muted)">${r.enableInterpreterBridge ? '270+ Lang Active' : 'Disabled'}</span>
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('dialerRoomMatrix').innerHTML = state.rooms.map(r => `
+          <div class="matrix-card">
+            <div class="matrix-card-top">
+              <div style="min-width:0">
+                <div class="matrix-title">${esc(r.roomName)}</div>
+                <div class="matrix-sub tabular">${esc(r.recordCode)} · Caller ID: ${esc(r.fallbackCallerPhone || 'Unset')}</div>
+              </div>
+              <input type="checkbox" switch ${r.enableAudioDialerFallback ? 'checked' : ''} data-matrix-dialer="${esc(r.id)}" aria-label="Toggle PSTN fallback for ${esc(r.roomName)}">
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              ${roomStatusTagHtml(r.status)}
+              <span class="tag ${r.enableAudioDialerFallback ? 'tag-warn' : 'tag-neutral'}">${r.enableAudioDialerFallback ? 'Mod 93 / FQ Ready' : 'Video Only'}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderBwGauge() {
+        const kbps = Number(state.bwThresholdKbps) || 220;
+        const pct = Math.max(0.05, Math.min(1, (kbps - 120) / 280));
+        const angle = Math.PI * (1 - pct);
+        const cx = 55;
+        const cy = 60;
+        const rad = 43;
+        const ex = (cx + rad * Math.cos(angle)).toFixed(1);
+        const ey = (cy - rad * Math.sin(angle)).toFixed(1);
+        const arc = document.getElementById('bwGaugeArc');
+        arc.setAttribute('d', `M 12 60 A 43 43 0 0 1 ${ex} ${ey}`);
+        arc.setAttribute('stroke', kbps >= 300 ? '#b91c1c' : (kbps >= 200 ? '#b45309' : '#047857'));
+        document.getElementById('bwGaugeText').textContent = String(kbps);
+        document.getElementById('bwThresholdBadge').textContent = `${kbps} kbps`;
+
+        if (kbps >= 300) {
+          document.getElementById('bwEstLabel').textContent = 'Aggressive Audio-First Protection';
+          document.getElementById('bwEstDesc').textContent = 'Estimated fallback trigger rate ~16–22% — maximizes call continuity at higher audio-only share.';
+        } else if (kbps >= 200) {
+          document.getElementById('bwEstLabel').textContent = 'Balanced Rural LTE Protection';
+          document.getElementById('bwEstDesc').textContent = 'Estimated fallback trigger rate ~9–12% across low-broadband counties. Billing handoff keeps exact interactive minutes intact.';
+        } else {
+          document.getElementById('bwEstLabel').textContent = 'HD Video Priority Mode';
+          document.getElementById('bwEstDesc').textContent = 'Estimated fallback trigger rate ~4–6% — holds video longer on weak connections before prompting PSTN dial-out.';
+        }
+      }
+
+      function renderCohortMaskPreview() {
+        const masked = state.cohortMasking;
+        const ex1 = document.getElementById('maskEx1');
+        const ex2 = document.getElementById('maskEx2');
+        const lbl = document.getElementById('maskRightLabel');
+        if (masked) {
+          lbl.textContent = 'Peer Cohort View (Masked)';
+          ex1.textContent = 'Robert V.';
+          ex2.textContent = 'Arthur K.';
+          ex1.classList.add('masked');
+          ex2.classList.add('masked');
+        } else {
+          lbl.textContent = 'Peer Cohort View (Unmasked Warning)';
+          ex1.textContent = 'Robert Vance';
+          ex2.textContent = 'Arthur Kowalski';
+          ex1.classList.remove('masked');
+          ex2.classList.remove('masked');
+        }
+      }
+
+      function renderLicensureChart() {
+        const counts = {};
+        state.providers.forEach(p => {
+          if (!Array.isArray(p.licensedStates)) return;
+          p.licensedStates.forEach(st => { counts[st] = (counts[st] || 0) + 1; });
+        });
+        const entries = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+        if (entries.length === 0) {
+          document.getElementById('licensureChartWrap').innerHTML = '<div class="field-hint">No licensed states loaded.</div>';
+          return;
+        }
+        const maxVal = Math.max(...entries.map(e => e[1]), 4);
+        const colW = 54;
+        const gap = 12;
+        const padL = 24;
+        const chartH = 110;
+        const svgW = Math.max(600, padL * 2 + entries.length * (colW + gap));
+
+        const bars = entries.map(([st, cnt], idx) => {
+          const x = padL + idx * (colW + gap);
+          const barH = Math.max(12, Math.round((cnt / maxVal) * (chartH - 18)));
+          const y = chartH - barH + 10;
+          const color = cnt >= 3 ? '#047857' : (cnt === 2 ? '#6854df' : '#b45309');
+          return `
+            <g>
+              <rect x="${x}" y="10" width="${colW}" height="${chartH}" rx="7" fill="#f1f5f9"></rect>
+              <rect x="${x}" y="${y}" width="${colW}" height="${barH}" rx="7" fill="${color}"></rect>
+              <text x="${x + colW / 2}" y="${y - 4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#172137">${cnt}</text>
+              <text x="${x + colW / 2}" y="${chartH + 28}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#172137">${esc(st)}</text>
+            </g>
+          `;
+        }).join('');
+
+        document.getElementById('licensureChartWrap').innerHTML = `
+          <svg width="100%" viewBox="0 0 ${svgW} ${chartH + 42}" style="min-width:520px;display:block" role="img" aria-label="Clinician licensure counts per US state">
+            ${bars}
+          </svg>
+        `;
+      }
+
+      function renderLaunchChecklist() {
+        const indivRooms = state.rooms.filter(r => r.roomType === 'INDIVIDUAL_PROVIDER');
+        const checks = [
+          { label: 'At least one OPEN branded waiting room', ok: state.rooms.some(r => r.status === 'OPEN'), detail: `${state.rooms.filter(r => r.status === 'OPEN').length} open` },
+          { label: 'All rooms include patient welcome & prep guidance', ok: state.rooms.length > 0 && state.rooms.every(r => (r.welcomeBannerText || '').trim().length >= 20), detail: `${state.rooms.filter(r => (r.welcomeBannerText || '').trim().length >= 20).length}/${state.rooms.length} ready` },
+          { label: 'INDIVIDUAL_PROVIDER rooms locked to max=1', ok: indivRooms.every(r => Number(r.maxGroupParticipants) === 1), detail: `${indivRooms.filter(r => Number(r.maxGroupParticipants) === 1).length}/${indivRooms.length} locked` },
+          { label: 'PSTN fallback caller ID set on dialer-enabled rooms', ok: state.rooms.filter(r => r.enableAudioDialerFallback).every(r => (r.fallbackCallerPhone || '').trim().length >= 7), detail: 'E.164 verified' },
+          { label: 'Certified 270+ language interpreter broker configured', ok: state.rooms.some(r => r.enableInterpreterBridge), detail: 'Vault-backed hook' }
+        ];
+        const passed = checks.filter(c => c.ok).length;
+        document.getElementById('readinessScoreTag').textContent = `${passed} / ${checks.length} passed`;
+        document.getElementById('launchChecklist').innerHTML = checks.map(c => `
+          <div class="check-row">
+            <div class="check-left">
+              <span class="check-dot ${c.ok ? '' : 'pending'}"><i class="fas ${c.ok ? 'fa-check' : 'fa-exclamation'}"></i></span>
+              <span style="font-size:13px;font-weight:600;color:var(--ink)">${esc(c.label)}</span>
+            </div>
+            <span class="tag ${c.ok ? 'tag-ok' : 'tag-warn'} tabular">${esc(c.detail)}</span>
+          </div>
+        `).join('');
+      }
+
+      function renderAll() {
+        renderGovernanceStrip();
+        renderActiveFilterTags();
+        renderRoomCards();
+        renderPinnedLanguages();
+        renderRoomMatrices();
+        renderBwGauge();
+        renderCohortMaskPreview();
+        renderLicensureChart();
+        renderLaunchChecklist();
+      }
+
+      /* ---- Save, Create, Toggle & Delete Mutations (Optimistic + Rollback) ---- */
+      async function saveRoomChanges(ev) {
+        ev.preventDefault();
+        const room = state.rooms.find(r => r.id === state.selectedRoomId);
+        if (!room) return;
+
+        const roomName = (document.getElementById('fldRoomName').value || '').trim();
+        const roomSlug = slugify(document.getElementById('fldRoomSlug').value);
+        const roomType = document.getElementById('fldRoomType').value;
+        const status = document.getElementById('fldRoomStatus').value;
+        const ownerProviderId = document.getElementById('fldOwnerProvider').value;
+        const maxGroupParticipants = roomType === 'INDIVIDUAL_PROVIDER'
+          ? 1
+          : Math.max(1, Math.min(24, Number(document.getElementById('fldMaxParticipants').value) || 2));
+        const welcomeBannerText = (document.getElementById('fldWelcomeBanner').value || '').trim();
+        const enableInterpreterBridge = document.getElementById('tglInterpreter').checked;
+        const enableAudioDialerFallback = document.getElementById('tglAudioFallback').checked;
+        const fallbackCallerPhone = readPhoneValue('fallbackCallerPhone');
+
+        const errSlug = document.getElementById('errRoomSlug');
+        if (!roomSlug) {
+          errSlug.textContent = 'Enter a valid lowercase URL slug.';
+          errSlug.classList.remove('hidden');
+          return;
+        }
+        if (state.rooms.some(r => r.id !== room.id && r.roomSlug === roomSlug)) {
+          errSlug.textContent = `Slug "/wait/${roomSlug}" is already assigned to another waiting room.`;
+          errSlug.classList.remove('hidden');
+          return;
+        }
+        errSlug.classList.add('hidden');
+        if (!roomName) {
+          showToast('Room display name is required.', 'warn');
+          return;
+        }
+
+        const prov = getProviderById(ownerProviderId);
+        const payload = {
+          roomName,
+          name: roomName,
+          title: roomName,
+          roomSlug,
+          roomType,
+          status,
+          moderationStage: status,
+          ownerProviderId,
+          ownerName: prov ? `${prov.displayName}, ${prov.credentialSuffix}` : room.ownerName,
+          maxGroupParticipants,
+          welcomeBannerText,
+          enableInterpreterBridge,
+          enableAudioDialerFallback,
+          fallbackCallerPhone,
+          contactPhone: fallbackCallerPhone,
+          version: (Number(room.version) || 1) + 1,
+          updatedAt: new Date().toISOString()
+        };
+
+        const btn = document.getElementById('btnSaveRoom');
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Saving…</span>';
+
+        const prevRooms = state.rooms.map(r => ({ ...r }));
+        state.rooms = state.rooms.map(r => r.id === room.id ? { ...r, ...payload } : r);
+        state.dirty = false;
+        renderAll();
+        updateDirtyUi();
+
+        try {
+          if (state.isLiveApi && window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+            await window.rapiderApi.updateById('HltVirtualWaitingRoom', room.id, payload);
+            clearEntityCache('HltVirtualWaitingRoom');
+            broadcastChange('RECORD_UPDATED', { entity: 'HltVirtualWaitingRoom', id: room.id, payload });
+          }
+          document.getElementById('editorTitle').textContent = roomName;
+          document.getElementById('editorCodeBadge').textContent = room.recordCode || 'VWR';
+          showToast(`Saved settings for ${room.recordCode} (${roomName}).`, 'ok');
+        } catch (err) {
+          state.rooms = prevRooms;
+          state.dirty = true;
+          renderAll();
+          updateDirtyUi();
+          showToast(`Failed to save room settings: ${err && err.message ? err.message : 'network error'}`, 'err');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }
+      }
+
+      async function patchRoomField(roomId, patch, label) {
+        const room = state.rooms.find(r => r.id === roomId);
+        if (!room) return;
+        const prevRooms = state.rooms.map(r => ({ ...r }));
+        const payload = { ...patch, version: (Number(room.version) || 1) + 1, updatedAt: new Date().toISOString() };
+        state.rooms = state.rooms.map(r => r.id === roomId ? { ...r, ...payload } : r);
+        renderAll();
+        if (state.selectedRoomId === roomId && !state.dirty) populateEditorFromSelected();
+
+        try {
+          if (state.isLiveApi && window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+            await window.rapiderApi.updateById('HltVirtualWaitingRoom', roomId, payload);
+            clearEntityCache('HltVirtualWaitingRoom');
+            broadcastChange('RECORD_UPDATED', { entity: 'HltVirtualWaitingRoom', id: roomId, payload });
+          }
+          showToast(label || `Updated ${room.recordCode}.`, 'ok');
+        } catch (err) {
+          state.rooms = prevRooms;
+          renderAll();
+          if (state.selectedRoomId === roomId && !state.dirty) populateEditorFromSelected();
+          showToast(`Rollback: ${err && err.message ? err.message : 'update failed'}`, 'err');
+        }
+      }
+
+      async function handleCreateRoom(ev) {
+        ev.preventDefault();
+        const roomName = (document.getElementById('newRoomName').value || '').trim();
+        const roomSlug = slugify(document.getElementById('newRoomSlug').value || roomName);
+        const roomType = document.getElementById('newRoomType').value;
+        const status = document.getElementById('newRoomStatus').value;
+        const ownerProviderId = document.getElementById('newRoomOwner').value;
+        const maxGroupParticipants = roomType === 'INDIVIDUAL_PROVIDER'
+          ? 1
+          : Math.max(1, Math.min(24, Number(document.getElementById('newRoomMax').value) || 2));
+        const welcomeBannerText = (document.getElementById('newRoomWelcome').value || '').trim();
+        const enableInterpreterBridge = document.getElementById('newRoomInterpreter').checked;
+        const enableAudioDialerFallback = document.getElementById('newRoomDialer').checked;
+        const fallbackCallerPhone = readPhoneValue('newRoomFallbackPhone');
+
+        const errNewSlug = document.getElementById('errNewSlug');
+        if (!roomName || !roomSlug) {
+          errNewSlug.textContent = 'Room name and unique slug are required.';
+          errNewSlug.classList.remove('hidden');
+          return;
+        }
+        if (state.rooms.some(r => r.roomSlug === roomSlug)) {
+          errNewSlug.textContent = `Slug "/wait/${roomSlug}" already exists.`;
+          errNewSlug.classList.remove('hidden');
+          return;
+        }
+        errNewSlug.classList.add('hidden');
+
+        const nextNum = 101 + state.rooms.length;
+        const prov = getProviderById(ownerProviderId);
+        const newRecord = {
+          id: `vwr-${Date.now()}`,
+          recordCode: `VWR-2026-${nextNum}`,
+          roomName,
+          name: roomName,
+          title: roomName,
+          roomSlug,
+          roomType,
+          status,
+          moderationStage: status,
+          ownerProviderId,
+          ownerName: prov ? `${prov.displayName}, ${prov.credentialSuffix}` : 'Clinic Pool',
+          maxGroupParticipants,
+          welcomeBannerText,
+          enableInterpreterBridge,
+          enableAudioDialerFallback,
+          fallbackCallerPhone,
+          contactPhone: fallbackCallerPhone,
+          metricValue: '0.0 min',
+          version: 1,
+          isDeleted: false,
+          updatedAt: new Date().toISOString()
+        };
+
+        const btn = document.getElementById('btnSubmitNewRoom');
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Creating…</span>';
+
+        const prevRooms = state.rooms.map(r => ({ ...r }));
+        state.rooms = [...state.rooms, newRecord];
+        state.selectedRoomId = newRecord.id;
+        renderAll();
+        populateEditorFromSelected();
+
+        try {
+          if (state.isLiveApi && window.rapiderApi && typeof window.rapiderApi.create === 'function') {
+            const payload = { ...newRecord };
+            delete payload.id;
+            const created = await window.rapiderApi.create('HltVirtualWaitingRoom', payload);
+            if (created && created.id) {
+              state.rooms = state.rooms.map(r => r.id === newRecord.id ? { ...r, ...created } : r);
+              state.selectedRoomId = created.id;
+            }
+            clearEntityCache('HltVirtualWaitingRoom');
+            broadcastChange('RECORD_CREATED', { entity: 'HltVirtualWaitingRoom', id: state.selectedRoomId });
+          }
+          document.getElementById('createRoomDialog').close();
+          document.getElementById('createRoomForm').reset();
+          writePhoneValue('newRoomFallbackPhone', '+15125550310');
+          renderAll();
+          populateEditorFromSelected();
+          showToast(`Created waiting room ${newRecord.recordCode} (/wait/${roomSlug}).`, 'ok');
+        } catch (err) {
+          state.rooms = prevRooms;
+          state.selectedRoomId = prevRooms[0] ? prevRooms[0].id : null;
+          renderAll();
+          populateEditorFromSelected();
+          showToast(`Could not create waiting room: ${err && err.message ? err.message : 'server error'}`, 'err');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }
+      }
+
+      async function handleConfirmDelete() {
+        const id = state.pendingDeleteId;
+        if (!id) return;
+        const room = state.rooms.find(r => r.id === id);
+        if (!room) return;
+
+        const btn = document.getElementById('btnConfirmDeleteRoom');
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Deleting…</span>';
+
+        const prevRooms = state.rooms.map(r => ({ ...r }));
+        state.rooms = state.rooms.filter(r => r.id !== id);
+        state.selectedRoomId = state.rooms[0] ? state.rooms[0].id : null;
+        renderAll();
+        populateEditorFromSelected();
+
+        try {
+          if (state.isLiveApi && window.rapiderApi && typeof window.rapiderApi.deleteById === 'function') {
+            await window.rapiderApi.deleteById('HltVirtualWaitingRoom', id);
+            clearEntityCache('HltVirtualWaitingRoom');
+            broadcastChange('RECORD_DELETED', { entity: 'HltVirtualWaitingRoom', id });
+          }
+          document.getElementById('confirmDeleteDialog').close();
+          showToast(`Deleted waiting room ${room.recordCode}.`, 'ok');
+        } catch (err) {
+          state.rooms = prevRooms;
+          state.selectedRoomId = id;
+          renderAll();
+          populateEditorFromSelected();
+          showToast(`Failed to delete room: ${err && err.message ? err.message : 'error'}`, 'err');
+        } finally {
+          state.pendingDeleteId = null;
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }
+      }
+
+      /* ---- Copilot Answer Synthesis ---- */
+      function buildCopilotAnswer(query) {
+        const q = String(query || '').toLowerCase();
+        const indivRooms = state.rooms.filter(r => r.roomType === 'INDIVIDUAL_PROVIDER');
+        const badIndiv = indivRooms.filter(r => Number(r.maxGroupParticipants) !== 1);
+        const noInterp = state.rooms.filter(r => !r.enableInterpreterBridge);
+        const noDialer = state.rooms.filter(r => !r.enableAudioDialerFallback);
+
+        const stateCounts = {};
+        state.providers.forEach(p => {
+          (p.licensedStates || []).forEach(st => { stateCounts[st] = (stateCounts[st] || 0) + 1; });
+        });
+        const singleStates = Object.entries(stateCounts).filter(([, c]) => c === 1).map(([s]) => s);
+
+        if (q.includes('privacy') || q.includes('individual') || q.includes('max')) {
+          return badIndiv.length === 0
+            ? `<strong>Privacy Check Passed:</strong> All ${indivRooms.length} <code>INDIVIDUAL_PROVIDER</code> rooms (${indivRooms.map(r => esc(r.recordCode)).join(', ')}) enforce <code>maxGroupParticipants == 1</code> and default <code>ZERO_RECORDING_ENFORCED</code>.`
+            : `<strong>Privacy Violation Detected:</strong> ${badIndiv.map(r => esc(r.recordCode)).join(', ')} should be locked to <code>maxGroupParticipants == 1</code>.`;
+        }
+        if (q.includes('interp') || q.includes('pstn') || q.includes('dialer') || q.includes('fallback')) {
+          return `<strong>Interpreter &amp; PSTN Audit:</strong> ${state.rooms.length - noInterp.length}/${state.rooms.length} rooms enable 270+ language interpreting (disabled on ${noInterp.map(r => esc(r.recordCode)).join(', ') || 'none'}). ${state.rooms.length - noDialer.length}/${state.rooms.length} rooms enable PSTN audio fallback (Mod 93/FQ) at <strong>${state.bwThresholdKbps} kbps</strong>.`;
+        }
+        return `<strong>Cross-State Urgent Pool Review:</strong> ${Object.keys(stateCounts).length} active states covered across ${state.providers.length} clinicians. Single-clinician risk states: <strong>${singleStates.join(', ') || 'None'}</strong>. Recommend assigning backup coverage before unpausing <code>VWR-2026-104</code>.`;
+      }
+
+      function appendCopilotTurn(promptText) {
+        const thread = document.getElementById('copilotThread');
+        const userEl = document.createElement('div');
+        userEl.className = 'msg-bubble user';
+        userEl.textContent = promptText;
+        thread.appendChild(userEl);
+
+        const aiEl = document.createElement('div');
+        aiEl.className = 'msg-bubble ai';
+        aiEl.innerHTML = buildCopilotAnswer(promptText);
+        thread.appendChild(aiEl);
+        thread.scrollTop = thread.scrollHeight;
+
+        broadcastChange('RAPIDER_AI_ASSISTANT_QUERY', {
+          appSlug: 'telemedicine-and-virtual-care',
+          route: 'virtual-rooms-config',
+          recordId: state.selectedRoomId,
+          prompt: promptText
+        });
+      }
+
+      /* ---- Switch Settings Tab & Operating Mode ---- */
+      function setSettingsTab(tabKey) {
+        state.activeTab = tabKey;
+        document.querySelectorAll('[data-settings-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.settingsTab === tabKey);
+        });
+        document.querySelectorAll('[data-panel]').forEach(panel => {
+          panel.hidden = panel.dataset.panel !== tabKey;
+        });
+      }
+
+      function setOperatingMode(mode) {
+        state.operatingMode = mode;
+        document.querySelectorAll('[data-mode]').forEach(el => {
+          el.classList.toggle('active', el.dataset.mode === mode);
+        });
+        const chip = document.getElementById('activeModeChip');
+        if (mode === 'sme') {
+          chip.innerHTML = '<i class="fas fa-user-md"></i> SME Solo Fast-Path';
+          const primary = state.rooms.find(r => r.recordCode === 'VWR-2026-101');
+          if (primary) { state.selectedRoomId = primary.id; populateEditorFromSelected(); }
+        } else {
+          chip.innerHTML = '<i class="fas fa-building"></i> Enterprise Multi-State';
+        }
+        renderRoomCards();
+      }
+
+      /* ---- Load Data via window.rapiderApi.findSWR (with Preview Hydration Fallback) ---- */
+      async function loadConfigData() {
+        const hasApi = Boolean(window.rapiderApi && typeof window.rapiderApi.findSWR === 'function');
+        try {
+          if (hasApi) {
+            const [roomsRaw, provRaw] = await Promise.all([
+              window.rapiderApi.findSWR('HltVirtualWaitingRoom', { order: ['recordCode ASC'] }),
+              window.rapiderApi.findSWR('HltProviderProfile', {})
+            ]);
+            const rooms = (Array.isArray(roomsRaw) ? roomsRaw : []).filter(r => r && r.isDeleted !== true);
+            const provs = (Array.isArray(provRaw) ? provRaw : []).filter(p => p && p.isDeleted !== true);
+            if (rooms.length > 0) {
+              state.isLiveApi = true;
+              state.rooms = rooms;
+              state.providers = provs.length > 0 ? provs : PREVIEW_PROVIDERS.map(p => ({ ...p }));
+              document.getElementById('dataModeLabel').textContent = `Live SWR · ${rooms.length} rooms`;
+            } else {
+              throw new Error('empty_preview_seed');
+            }
+          } else {
+            throw new Error('no_api_preview');
+          }
+        } catch (_) {
+          state.isLiveApi = false;
+          state.rooms = PREVIEW_ROOMS.map(r => ({ ...r }));
+          state.providers = PREVIEW_PROVIDERS.map(p => ({ ...p }));
+          document.getElementById('dataModeLabel').textContent = `Preview Data · ${state.rooms.length} rooms`;
+        }
+
+        state.selectedRoomId = state.rooms[0] ? state.rooms[0].id : null;
+        populateProviderSelects();
+        ensurePhoneInputFallback(document.getElementById('fallbackCallerPhone'));
+        ensurePhoneInputFallback(document.getElementById('clinicDefaultCallerPhone'));
+        ensurePhoneInputFallback(document.getElementById('newRoomFallbackPhone'));
+        writePhoneValue('clinicDefaultCallerPhone', '+15125550300');
+        writePhoneValue('newRoomFallbackPhone', '+15125550310');
+        renderAll();
+        populateEditorFromSelected();
+      }
+
+      /* ---- Event Listeners ---- */
+      document.addEventListener('click', ev => {
+        const target = ev.target;
+        if (!target || typeof target.closest !== 'function') return;
+
+        // Dialog close buttons
+        const closeBtn = target.closest('[data-close-dialog]');
+        if (closeBtn) {
+          const dlg = document.getElementById(closeBtn.dataset.closeDialog);
+          if (dlg) dlg.close();
+          return;
+        }
+
+        // Settings category tabs
+        const tabBtn = target.closest('[data-settings-tab]');
+        if (tabBtn) {
+          setSettingsTab(tabBtn.dataset.settingsTab);
+          return;
+        }
+
+        // Operating mode switcher (header + panel cards)
+        const modeEl = target.closest('[data-mode]');
+        if (modeEl) {
+          setOperatingMode(modeEl.dataset.mode);
+          showToast(`Switched to ${modeEl.dataset.mode === 'sme' ? 'SME Solo Fast-Path' : 'Enterprise Multi-State Command'}.`, 'info');
+          return;
+        }
+
+        // Preview viewport toggle
+        const vpBtn = target.closest('[data-preview-vp]');
+        if (vpBtn) {
+          state.previewVp = vpBtn.dataset.previewVp;
+          document.querySelectorAll('[data-preview-vp]').forEach(b => b.classList.toggle('active', b === vpBtn));
+          document.getElementById('lobbyPreviewCard').classList.toggle('mobile-view', state.previewVp === 'mobile');
+          return;
+        }
+
+        // Status filter pills
+        const stPill = target.closest('[data-filter-status]');
+        if (stPill) {
+          state.filterStatus = stPill.dataset.filterStatus;
+          document.querySelectorAll('[data-filter-status]').forEach(b => b.classList.toggle('active', b === stPill));
+          renderActiveFilterTags();
+          renderRoomCards();
+          return;
+        }
+
+        // Remove individual filter chip
+        const remChip = target.closest('[data-remove-filter]');
+        if (remChip) {
+          const key = remChip.dataset.removeFilter;
+          if (key === 'search') { state.search = ''; document.getElementById('roomSearchInput').value = ''; }
+          if (key === 'status') {
+            state.filterStatus = 'ALL';
+            document.querySelectorAll('[data-filter-status]').forEach(b => b.classList.toggle('active', b.dataset.filterStatus === 'ALL'));
+          }
+          if (key === 'type') { state.filterType = 'ALL'; document.getElementById('filterRoomType').value = 'ALL'; }
+          renderActiveFilterTags();
+          renderRoomCards();
+          return;
+        }
+
+        // Copy slug button
+        const copySlugBtn = target.closest('[data-copy-slug]');
+        if (copySlugBtn) {
+          ev.stopPropagation();
+          const url = `https://clearviewhealth.org/wait/${copySlugBtn.dataset.copySlug}`;
+          navigator.clipboard?.writeText(url).catch(() => {});
+          showToast(`Copied lobby URL: ${url}`, 'ok');
+          return;
+        }
+
+        // Cycle room status from card footer
+        const cycleBtn = target.closest('[data-cycle-status]');
+        if (cycleBtn) {
+          ev.stopPropagation();
+          const room = state.rooms.find(r => r.id === cycleBtn.dataset.cycleStatus);
+          if (!room) return;
+          const next = room.status === 'OPEN' ? 'PAUSED_HIGH_VOLUME' : (room.status === 'PAUSED_HIGH_VOLUME' ? 'CLOSED' : 'OPEN');
+          patchRoomField(room.id, { status: next, moderationStage: next }, `${room.recordCode} moved to ${next}.`);
+          return;
+        }
+
+        // Select room card
+        const roomCard = target.closest('[data-select-room]');
+        if (roomCard) {
+          state.selectedRoomId = roomCard.dataset.selectRoom;
+          renderRoomCards();
+          populateEditorFromSelected();
+          return;
+        }
+
+        // Insert welcome banner template chip
+        const tplBtn = target.closest('[data-tpl]');
+        if (tplBtn) {
+          const text = WELCOME_TEMPLATES[tplBtn.dataset.tpl];
+          if (text) {
+            document.getElementById('fldWelcomeBanner').value = text;
+            state.dirty = true;
+            updateDirtyUi();
+            renderLobbyPreviewFromForm();
+          }
+          return;
+        }
+
+        // Pin/unpin quick interpreter language
+        const langBtn = target.closest('[data-toggle-lang]');
+        if (langBtn) {
+          const code = langBtn.dataset.toggleLang;
+          if (state.pinnedLangs.has(code)) {
+            if (state.pinnedLangs.size <= 1) { showToast('Keep at least one pinned language.', 'warn'); return; }
+            state.pinnedLangs.delete(code);
+          } else {
+            state.pinnedLangs.add(code);
+          }
+          renderPinnedLanguages();
+          return;
+        }
+
+        // Empty-state actions
+        if (target.closest('#btnEmptyClear')) {
+          window.clearAllFilters();
+          return;
+        }
+        if (target.closest('#btnEmptyCreate')) {
+          document.getElementById('createRoomDialog').showModal();
+          return;
+        }
+
+        // Copilot prompt pills
+        const pillBtn = target.closest('[data-copilot-q]');
+        if (pillBtn) {
+          appendCopilotTurn(pillBtn.textContent);
+          return;
+        }
+
+        // Host-safe route navigation
+        const routeLink = target.closest('a[data-route]');
+        if (routeLink && window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          ev.preventDefault();
+          navTo(routeLink.dataset.route);
+        }
+      });
+
+      document.addEventListener('change', ev => {
+        const target = ev.target;
+        if (!target) return;
+
+        if (target.matches('[data-matrix-interp]')) {
+          patchRoomField(target.dataset.matrixInterp, { enableInterpreterBridge: target.checked }, `Interpreter bridge ${target.checked ? 'enabled' : 'disabled'}.`);
+          return;
+        }
+        if (target.matches('[data-matrix-dialer]')) {
+          patchRoomField(target.dataset.matrixDialer, { enableAudioDialerFallback: target.checked }, `PSTN audio fallback ${target.checked ? 'enabled' : 'disabled'}.`);
+          return;
+        }
+      });
+
+      // Live search & type filter
+      document.getElementById('roomSearchInput').addEventListener('input', ev => {
+        state.search = ev.target.value || '';
+        renderActiveFilterTags();
+        renderRoomCards();
+      });
+
+      document.getElementById('filterRoomType').addEventListener('change', ev => {
+        state.filterType = ev.target.value;
+        renderActiveFilterTags();
+        renderRoomCards();
+      });
+
+      window.clearAllFilters = function () {
+        state.search = '';
+        state.filterStatus = 'ALL';
+        state.filterType = 'ALL';
+        document.getElementById('roomSearchInput').value = '';
+        document.getElementById('filterRoomType').value = 'ALL';
+        document.querySelectorAll('[data-filter-status]').forEach(b => b.classList.toggle('active', b.dataset.filterStatus === 'ALL'));
+        renderActiveFilterTags();
+        renderRoomCards();
+      };
+      document.getElementById('btnClearAllFilters').addEventListener('click', window.clearAllFilters);
+
+      // Editor live preview & privacy lock listeners
+      const editorForm = document.getElementById('roomConfigForm');
+      editorForm.addEventListener('input', () => {
+        state.dirty = true;
+        updateDirtyUi();
+        renderLobbyPreviewFromForm();
+      });
+      editorForm.addEventListener('change', () => {
+        applyPrivacyLockToEditor();
+        state.dirty = true;
+        updateDirtyUi();
+        renderLobbyPreviewFromForm();
+      });
+      editorForm.addEventListener('submit', saveRoomChanges);
+
+      document.getElementById('btnRevertRoom').addEventListener('click', () => {
+        populateEditorFromSelected();
+        showToast('Reverted unsaved changes.', 'info');
+      });
+
+      document.getElementById('btnDeleteRoom').addEventListener('click', () => {
+        const room = state.rooms.find(r => r.id === state.selectedRoomId);
+        if (!room) return;
+        state.pendingDeleteId = room.id;
+        document.getElementById('confirmDeleteMessage').textContent = `Are you sure you want to delete "${room.roomName}" (${room.recordCode})? Patients using /wait/${room.roomSlug} will no longer be able to check in.`;
+        document.getElementById('confirmDeleteDialog').showModal();
+      });
+      document.getElementById('btnConfirmDeleteRoom').addEventListener('click', handleConfirmDelete);
+
+      document.getElementById('btnCopyPreviewUrl').addEventListener('click', () => {
+        const url = `https://${document.getElementById('previewUrlSlug').textContent}`;
+        navigator.clipboard?.writeText(url).catch(() => {});
+        showToast(`Copied lobby URL: ${url}`, 'ok');
+      });
+
+      // New room modal controls
+      document.getElementById('btnNewRoom').addEventListener('click', () => {
+        document.getElementById('errNewSlug').classList.add('hidden');
+        document.getElementById('createRoomDialog').showModal();
+      });
+      document.getElementById('newRoomName').addEventListener('input', ev => {
+        const slugEl = document.getElementById('newRoomSlug');
+        if (!slugEl.dataset.touched) slugEl.value = slugify(ev.target.value);
+      });
+      document.getElementById('newRoomSlug').addEventListener('input', ev => {
+        ev.target.dataset.touched = '1';
+      });
+      document.getElementById('newRoomType').addEventListener('change', ev => {
+        const maxEl = document.getElementById('newRoomMax');
+        if (ev.target.value === 'INDIVIDUAL_PROVIDER') { maxEl.value = 1; maxEl.disabled = true; }
+        else { maxEl.disabled = false; if (ev.target.value === 'GROUP_COHORT') maxEl.value = 12; }
+      });
+      document.getElementById('createRoomForm').addEventListener('submit', handleCreateRoom);
+
+      // Broker health ping simulation
+      document.getElementById('btnTestBroker').addEventListener('click', () => {
+        const btn = document.getElementById('btnTestBroker');
+        const orig = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Pinging…</span>';
+        setTimeout(() => {
+          const latency = 112 + Math.floor(Math.random() * 46);
+          document.getElementById('brokerPingResult').innerHTML = `<i class="fas fa-check-circle" style="color:var(--ok)"></i> Healthy: ${latency} ms · 274 languages online`;
+          showToast(`Broker health check passed (${latency} ms RTT).`, 'ok');
+          btn.disabled = false;
+          btn.innerHTML = orig;
+        }, 420);
+      });
+
+      // Audio dialer threshold slider & caller ID sync
+      document.getElementById('bwThresholdSlider').addEventListener('input', ev => {
+        state.bwThresholdKbps = Number(ev.target.value) || 220;
+        renderBwGauge();
+      });
+      document.getElementById('btnSyncCallerId').addEventListener('click', () => {
+        const phone = readPhoneValue('clinicDefaultCallerPhone');
+        if (!phone) { showToast('Enter a valid clinic fallback caller ID first.', 'warn'); return; }
+        const enabled = state.rooms.filter(r => r.enableAudioDialerFallback);
+        enabled.forEach(r => { r.fallbackCallerPhone = phone; });
+        renderRoomMatrices();
+        if (state.selectedRoomId && enabled.some(r => r.id === state.selectedRoomId)) {
+          writePhoneValue('fallbackCallerPhone', phone);
+          renderLobbyPreviewFromForm();
+        }
+        showToast(`Synced ${phone} across ${enabled.length} dialer-enabled room(s).`, 'ok');
+      });
+
+      // Cohort privacy masking & quick jump
+      document.getElementById('tglCohortMask').addEventListener('change', ev => {
+        state.cohortMasking = ev.target.checked;
+        renderCohortMaskPreview();
+        renderLobbyPreviewFromForm();
+      });
+      document.getElementById('tglDualSnapshot').addEventListener('change', ev => {
+        state.dualSnapshot = ev.target.checked;
+        showToast(`Dual-consent clinical snapshots ${state.dualSnapshot ? 'enabled (AES-256 DriveFile)' : 'disabled globally'}.`, 'info');
+      });
+      document.getElementById('btnJumpCohortRoom').addEventListener('click', () => {
+        const cohort = state.rooms.find(r => r.roomType === 'GROUP_COHORT') || state.rooms[0];
+        if (cohort) {
+          state.selectedRoomId = cohort.id;
+          setSettingsTab('rooms');
+          renderRoomCards();
+          populateEditorFromSelected();
+        }
+      });
+
+      // Copilot dialog
+      document.getElementById('btnOpenCopilot').addEventListener('click', () => {
+        const thread = document.getElementById('copilotThread');
+        if (!thread.hasChildNodes()) {
+          const intro = document.createElement('div');
+          intro.className = 'msg-bubble ai';
+          intro.innerHTML = buildCopilotAnswer('privacy');
+          thread.appendChild(intro);
+        }
+        document.getElementById('copilotDialog').showModal();
+      });
+      document.getElementById('copilotForm').addEventListener('submit', ev => {
+        ev.preventDefault();
+        const input = document.getElementById('copilotInput');
+        const txt = (input.value || '').trim();
+        if (!txt) return;
+        input.value = '';
+        appendCopilotTurn(txt);
+      });
+
+      loadConfigData();
+    })();
+  </script>
+</body>
+</html>

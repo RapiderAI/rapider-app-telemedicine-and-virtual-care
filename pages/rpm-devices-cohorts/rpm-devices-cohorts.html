@@ -1,0 +1,4029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RPM Devices &amp; Monthly Timers — Rapider Telemedicine &amp; Virtual Care</title>
+  <script src="https://kit.fontawesome.com/5b23df26dc.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --primary: #6854df;
+      --primary-hover: #5743ce;
+      --primary-soft: #f3f0ff;
+      --primary-border: #d9d1ff;
+      --hero-bg: #252840;
+      --hero-bg-elev: #313554;
+      --hero-ink: #ffffff;
+      --hero-muted: #c4c9e2;
+      --canvas: #f5f6fa;
+      --card: #ffffff;
+      --ink: #172137;
+      --muted: #6e798f;
+      --border: #e9ecf3;
+      --border-strong: #d5dce8;
+
+      --crit: #b91c1c;
+      --crit-bg: #fef2f2;
+      --crit-border: #fecaca;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --info: #1d4ed8;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --neutral: #475569;
+      --neutral-bg: #f1f5f9;
+      --neutral-border: #cbd5e1;
+
+      --radius-card: 14px;
+      --radius-ctrl: 10px;
+      --radius-tag: 5px;
+      --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ---- Outer 2-Column Host-Safe Shell ---- */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+      transition: grid-template-columns 0.2s ease;
+    }
+    .shell.sidebar-collapsed {
+      grid-template-columns: 68px minmax(0, 1fr) !important;
+    }
+
+    /* ---- Collapsible Left Sidebar ---- */
+    aside.sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 40;
+      transition: width 0.2s ease, padding 0.2s ease;
+    }
+    aside.sidebar.sidebar-collapsed {
+      width: 68px;
+      padding: 14px 8px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 4px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: 0;
+      padding: 4px;
+      margin: 0;
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+      border-radius: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .brand:hover { background: var(--canvas); }
+    .suite-icon-container {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+    .suite-expand-icon { display: none; font-size: 12px; }
+    .sidebar-collapsed .brand:hover .suite-icon { display: none; }
+    .sidebar-collapsed .brand:hover .suite-expand-icon { display: inline-block; }
+    .suite-title-wrap { display: flex; flex-direction: column; min-width: 0; }
+    .suite-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .suite-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sidebar-collapse-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 11px;
+    }
+    .sidebar-collapse-btn:hover { color: var(--ink); border-color: var(--border-strong); background: var(--canvas); }
+    .sidebar-collapsed .suite-title-wrap,
+    .sidebar-collapsed .sidebar-collapse-btn,
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .nav-group-title,
+    .sidebar-collapsed .sidebar-footer-card { display: none !important; }
+    .sidebar-collapsed .brand-row { justify-content: center; }
+    .sidebar-collapsed .brand { flex: 0; justify-content: center; }
+    .sidebar-collapsed .nav-link { justify-content: center; padding: 10px 0; }
+
+    .nav-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-group-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 6px 10px 4px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      color: #5b667d;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-link i { width: 16px; text-align: center; font-size: 13px; flex-shrink: 0; }
+    .nav-link:hover { background: var(--canvas); color: var(--ink); }
+    .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-footer-card {
+      margin-top: auto;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sidebar-footer-card strong { color: var(--ink); font-size: 11.5px; display: flex; align-items: center; gap: 6px; }
+    .shade { display: none; }
+
+    /* ---- Main Canvas ---- */
+    main {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+      display: block;
+    }
+    .page {
+      width: 100%;
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 22px 26px 48px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ---- Editorial Header ---- */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .head-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .head-title-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.085em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    h1.page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 80ch;
+    }
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mobile-menu {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* ---- Buttons, Segmented Controls & Tags ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--canvas); border-color: #c2cce0; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.54; cursor: not-allowed; }
+    .btn.sm { height: 30px; padding: 0 10px; font-size: 11.5px; border-radius: 7px; gap: 5px; }
+    .btn.xs { height: 26px; padding: 0 8px; font-size: 11px; border-radius: 6px; gap: 4px; }
+    .btn.icon-only { width: 30px; height: 30px; padding: 0; border-radius: 7px; }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff !important;
+    }
+    .btn.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff !important;
+    }
+    .btn.ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff !important;
+    }
+    .btn.ok:hover:not(:disabled) {
+      background: #065f46;
+      border-color: #065f46;
+      color: #ffffff !important;
+    }
+    .btn.ok-outline {
+      background: var(--card);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+    .btn.ok-outline:hover:not(:disabled) { background: var(--ok-bg); }
+    .btn.warn-outline {
+      background: var(--card);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+    .btn.warn-outline:hover:not(:disabled) { background: var(--warn-bg); }
+    .btn.guarded {
+      background: var(--neutral-bg);
+      border-color: var(--neutral-border);
+      color: var(--neutral);
+    }
+    .btn.guarded:hover:not(:disabled) { background: #e2e8f0; border-color: #94a3b8; }
+    .btn.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn.quiet:hover:not(:disabled) { background: var(--canvas); color: var(--ink); }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-ctrl);
+      padding: 3px;
+      gap: 2px;
+    }
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .segmented button:hover { color: var(--ink); }
+    .segmented button.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: var(--radius-tag);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+    .tag-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .tag-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .tag-crit { background: var(--crit-bg); color: var(--crit); border-color: var(--crit-border); }
+    .tag-info { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
+    .tag-neutral { background: var(--neutral-bg); color: var(--neutral); border-color: var(--neutral-border); }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #ef4444;
+      animation: dotPulse 1.8s infinite;
+    }
+    .pulse-dot.ok { background: #10b981; animation: none; }
+    @keyframes dotPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    /* ---- Band 1: Asymmetric Monthly Billing Readiness Bento ---- */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 1fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .bento-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+    .bento-card.hero {
+      background: linear-gradient(135deg, #252840 0%, #1d2138 100%);
+      border-color: #313554;
+      color: var(--hero-ink);
+    }
+    .hero-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hero-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--hero-muted);
+    }
+    .hero-title {
+      margin: 2px 0 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .hero-cycle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .rings-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .ring-widget {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+    .ring-svg { width: 58px; height: 58px; flex-shrink: 0; }
+    .ring-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .ring-code { font-size: 11px; font-weight: 700; color: #c4c9e2; text-transform: uppercase; letter-spacing: 0.05em; }
+    .ring-ratio { font-size: 20px; font-weight: 800; color: #ffffff; line-height: 1.1; }
+    .ring-sub { font-size: 11px; color: #9aa3c7; }
+    .hero-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11.5px;
+      color: var(--hero-muted);
+    }
+    .hero-foot a {
+      color: #c4b5fd;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .hero-foot a:hover { color: #ffffff; text-decoration: underline; }
+
+    .bento-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .bento-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .bento-icon.primary { background: var(--primary-soft); color: var(--primary); }
+    .bento-icon.warn { background: var(--warn-bg); color: var(--warn); }
+    .bento-icon.ok { background: var(--ok-bg); color: var(--ok); }
+    .bento-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+    .bento-value.warn { color: var(--warn); }
+    .bento-value.ok { color: var(--ok); }
+    .bento-value.primary { color: var(--primary); }
+    .bento-detail {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+    .bento-detail strong { color: var(--ink); }
+    .bento-mini-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #edf0f7;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .bento-mini-bar > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .bento-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ---- Band 2: Filter Toolbar + #activeFilterTagsBar ---- */
+    .toolbar-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .toolbar-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pathway-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 31px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .pill-btn:hover { background: #ffffff; color: var(--ink); border-color: var(--border-strong); }
+    .pill-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+    .pill-count {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(23, 33, 55, 0.07);
+      color: inherit;
+    }
+    .pill-btn.active .pill-count {
+      background: rgba(104, 84, 223, 0.14);
+      color: var(--primary);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 280px;
+      min-width: 220px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .search-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.12);
+    }
+    .search-box i { color: var(--muted); font-size: 13px; flex-shrink: 0; }
+    .search-box input {
+      border: 0;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .search-box input::placeholder { color: #8c96aa; }
+
+    .ctrl-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .ctrl-select {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .ctrl-select:focus { outline: none; border-color: var(--primary); }
+    .result-meta {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Active Filter Tags Bar */
+    .active-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: #f8f7ff;
+      border: 1px solid var(--primary-border);
+    }
+    .active-filter-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--primary-border);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .filter-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 11px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+    }
+    .filter-chip button:hover { color: var(--crit); }
+    .clear-all-link {
+      margin-left: auto;
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .clear-all-link:hover { text-decoration: underline; background: rgba(104, 84, 223, 0.08); }
+
+    /* ---- Band 3A: Cohort Progress Tracker Cards ---- */
+    .cohorts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
+    }
+    .cohort-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 17px 18px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .cohort-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 6px 20px rgba(23, 33, 55, 0.05);
+    }
+    .cohort-card.status-ADHERENCE_RISK { border-left: 4px solid #d97706; }
+    .cohort-card.status-PENDING_SETUP { border-left: 4px solid #64748b; }
+    .cohort-card.status-ACTIVE_MONITORING { border-left: 4px solid var(--ok); }
+    .cohort-card.has-crit-alert { border-top: 2px solid #f87171; }
+
+    .cc-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cc-id-block { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .cc-ref-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .primary-id-link {
+      color: var(--primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .primary-id-link:hover { text-decoration: underline; }
+    .cc-patient-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+    .cc-patient-sub {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .cc-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* Hardware Telemetry Strip */
+    .hw-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .hw-device-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .hw-device-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .hw-metrics {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hw-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--neutral);
+    }
+    .hw-stat.low { color: var(--warn); font-weight: 700; }
+    .hw-stat.crit { color: var(--crit); font-weight: 700; }
+    .batt-track {
+      width: 30px;
+      height: 9px;
+      border-radius: 2px;
+      border: 1px solid #94a3b8;
+      padding: 1px;
+      display: inline-flex;
+      align-items: center;
+      background: var(--card);
+    }
+    .batt-fill { height: 100%; border-radius: 1px; background: var(--ok); }
+    .batt-fill.low { background: #d97706; }
+    .batt-fill.crit { background: var(--crit); }
+
+    /* Dual Compliance Progress Meters */
+    .meters-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .meter-box {
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #fafbfe;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .meter-box.met { background: #f4fdf9; border-color: var(--ok-border); }
+    .meter-box.risk { background: #fffcf3; border-color: var(--warn-border); }
+    .meter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .meter-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .meter-value {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .meter-value.ok { color: var(--ok); }
+    .meter-value.warn { color: var(--warn); }
+
+    .threshold-bar {
+      position: relative;
+      height: 11px;
+      border-radius: 999px;
+      background: #e5e9f2;
+      overflow: visible;
+      display: flex;
+      align-items: stretch;
+    }
+    .threshold-bar-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-seg { height: 100%; transition: width 0.25s ease; }
+    .bar-seg.tx-ok { background: #059669; }
+    .bar-seg.tx-warn { background: #d97706; }
+    .bar-seg.tx-low { background: #94a3b8; }
+    .bar-seg.min-review { background: var(--primary); }
+    .bar-seg.min-sync { background: #059669; }
+    .threshold-tick {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      background: #172137;
+      border-radius: 2px;
+      z-index: 2;
+    }
+    .threshold-tick::after {
+      content: attr(data-label);
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .bar-wrap-labeled { padding-top: 12px; }
+
+    .cadence-dots {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 2px;
+      margin-top: 1px;
+    }
+    .cadence-dot {
+      height: 5px;
+      border-radius: 2px;
+      background: #dde3ee;
+    }
+    .cadence-dot.on { background: #059669; }
+    .cadence-dot.on.risk { background: #d97706; }
+
+    .meter-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .sync-warning {
+      color: var(--warn);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .shared-note {
+      font-size: 11px;
+      color: var(--info);
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Alert & CPT Meta Row */
+    .cc-mid-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .cpt-cluster { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .cpt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--neutral-bg);
+      color: var(--neutral);
+    }
+    .cpt-chip.earned { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+    .cpt-chip.locked { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .cpt-chip.pending { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .alert-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--crit-bg);
+      border: 1px solid var(--crit-border);
+      color: var(--crit);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .alert-link.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+    .alert-link:hover { text-decoration: underline; }
+    .cc-summary {
+      margin: 0;
+      font-size: 12.2px;
+      color: #3f4b63;
+      line-height: 1.4;
+    }
+
+    .cc-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+    .cc-actions-left, .cc-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* ---- Band 3B: Pathway Cohort Swimlanes ---- */
+    .lanes-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .lane-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .lane-title-block h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lane-title-block p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .lane-metrics {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .lane-chart-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .lane-tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 11px;
+    }
+    .lane-tile {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ok);
+      border-radius: 10px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lane-tile.status-ADHERENCE_RISK { border-left-color: #d97706; }
+    .lane-tile.status-PENDING_SETUP { border-left-color: #64748b; }
+    .lt-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .lt-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .lt-bar-label { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-bottom: 3px; display: flex; justify-content: space-between; }
+
+    /* ---- Band 3C: Monthly CPT Billing Readiness Matrix ---- */
+    .billing-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 12px 16px;
+    }
+    .billing-toolbar-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .billing-toolbar-info strong { font-size: 13.5px; color: var(--ink); }
+    .billing-toolbar-info span { font-size: 12px; color: var(--muted); }
+    .matrix-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .matrix-col {
+      background: #eef1f7;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 220px;
+    }
+    .matrix-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 4px 8px;
+      border-bottom: 1px solid #dde3ee;
+    }
+    .matrix-col-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .billing-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .bc-ref { font-size: 12px; font-weight: 700; color: var(--primary); }
+    .bc-name { font-size: 14px; font-weight: 700; color: var(--ink); margin-top: 1px; }
+    .bc-sub { font-size: 11.5px; color: var(--muted); }
+    .cms-checklist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .cms-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--neutral);
+    }
+    .cms-check.pass { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .cms-check.fail { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+    .entries-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .entries-toggle:hover { background: #e9ecf3; }
+    .entries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 2px;
+    }
+    .entry-item {
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: #fafbfe;
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .entry-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .entry-item-sum { color: var(--muted); line-height: 1.35; }
+    .superbill-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f8f7ff;
+      border: 1px dashed var(--primary-border);
+      font-size: 11px;
+      color: #4338ca;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ---- Empty State ---- */
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-card);
+      padding: 46px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+    }
+    .empty-state h3 { margin: 0; font-size: 17px; color: var(--ink); }
+    .empty-state p { margin: 0; font-size: 13px; color: var(--muted); max-width: 48ch; }
+    .empty-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+
+    /* ---- Custom Modals & Copilot Drawer ---- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 120;
+    }
+    .modal-dialog {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfe;
+    }
+    .modal-head h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink); }
+    .modal-head p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+    .modal-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 13px; }
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 13px 20px;
+      border-top: 1px solid var(--border);
+      background: #fafbfe;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-field label { font-size: 12px; font-weight: 700; color: var(--ink); }
+    .form-field .hint { font-size: 11px; color: var(--muted); }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--card);
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(104, 84, 223, 0.12);
+    }
+    .form-textarea { resize: vertical; min-height: 76px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .checkbox-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      cursor: pointer;
+    }
+    .checkbox-card input { margin-top: 3px; accent-color: var(--primary); }
+    .checkbox-card strong { display: block; font-size: 12.5px; color: var(--ink); }
+    .checkbox-card span { display: block; font-size: 11.5px; color: var(--muted); }
+    .callout {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      border: 1px solid var(--border);
+    }
+    .callout.info { background: var(--info-bg); border-color: var(--info-border); color: #1e40af; }
+    .callout.warn { background: var(--warn-bg); border-color: var(--warn-border); color: #92400e; }
+    .callout.ok { background: var(--ok-bg); border-color: var(--ok-border); color: #065f46; }
+    .callout.crit { background: var(--crit-bg); border-color: var(--crit-border); color: #991b1b; }
+    .live-preview-pill {
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: #f8f7ff;
+      border: 1px solid var(--primary-border);
+      font-size: 12px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Copilot Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.36);
+      z-index: 130;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .drawer-panel {
+      width: 100%;
+      max-width: 440px;
+      height: 100vh;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 40px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer-head {
+      padding: 16px 18px;
+      background: var(--hero-bg);
+      color: #ffffff;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .drawer-head h2 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 7px; }
+    .drawer-head p { margin: 3px 0 0; font-size: 11.5px; color: var(--hero-muted); }
+    .drawer-close {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .drawer-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .prompt-chip {
+      text-align: left;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: #4338ca;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .prompt-chip:hover { background: #e9e3ff; }
+    .copilot-thread { display: flex; flex-direction: column; gap: 10px; }
+    .copilot-msg {
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      border: 1px solid var(--border);
+    }
+    .copilot-msg.user { background: var(--canvas); color: var(--ink); font-weight: 600; align-self: flex-end; max-width: 92%; }
+    .copilot-msg.ai { background: #f8f7ff; border-color: var(--primary-border); color: var(--ink); }
+    .copilot-msg.ai ul { margin: 6px 0 0; padding-left: 18px; }
+    .copilot-msg.ai li { margin-bottom: 4px; }
+    .drawer-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: #fafbfe;
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Toasts */
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 390px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: #172137;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      border-left: 4px solid var(--primary);
+    }
+    .toast.success { border-left-color: #10b981; }
+    .toast.warning { border-left-color: #f59e0b; }
+    .toast.error { border-left-color: #ef4444; }
+    .toast.info { border-left-color: #60a5fa; }
+
+    /* ---- Responsive Breakpoints ---- */
+    @media (max-width: 1280px) {
+      .bento-grid { grid-template-columns: 1fr 1fr; }
+      .matrix-cols { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 1024px) {
+      .cohorts-grid { grid-template-columns: 1fr; }
+      .meters-stack { grid-template-columns: 1fr; }
+      .matrix-cols { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .shell { grid-template-columns: minmax(0, 1fr) !important; }
+      aside.sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 248px;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        z-index: 90;
+      }
+      aside.sidebar.mobile-open { transform: translateX(0); }
+      .shade.mobile-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.4);
+        z-index: 80;
+      }
+      .mobile-menu { display: inline-flex; }
+      .page { padding: 16px 14px 40px; }
+      .bento-grid { grid-template-columns: 1fr; }
+      .rings-row { grid-template-columns: 1fr; }
+      .form-row-2 { grid-template-columns: 1fr; }
+      .cms-checklist { grid-template-columns: 1fr; }
+    }
+  </style>
+    <style data-stage1-host-fix>
+    html, body { margin: 0; width: 100%; min-height: 100vh; }
+    .shade, #sidebarOverlay, .sidebar-overlay { display: none !important; }
+    .frame { width: 100% !important; container-type: normal !important; }
+    .shell, .ext-shell, .ds-shell, .layout { width: 100% !important; }
+    [data-rapider-external-sidebar-parent="true"] { display: block !important; grid-template-columns: minmax(0, 1fr) !important; }
+    main, .ds-main, .main, .ext-main, [data-rapider-external-sidebar-main="true"] {
+      display: block !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+    }
+    main:has(> .topbar), main:has(> .page), main:has(> .ext-top), main:has(> .ext-page), .ds-main:has(> .topbar), .ds-main:has(> .page), .ext-main:has(> .ext-top), .ext-main:has(> .ext-page) { padding: 0 !important; margin: 0 !important; }
+    .topbar, .ext-top { width: 100% !important; box-sizing: border-box !important; }
+    .page, .ext-page, section.page, #content.page {
+      width: 100% !important; max-width: 1580px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="appShell" style="display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%">
+    <!-- Collapsible Suite Left Sidebar (3 sections, >= 3 visible items each) -->
+    <aside class="sidebar" id="suiteSidebar" aria-label="Application navigation">
+      <div class="brand-row">
+        <button type="button" class="brand" data-action="expand-sidebar" title="Clearview Health · Telemedicine &amp; Virtual Care">
+          <span class="suite-icon-container" aria-hidden="true">
+            <i class="fas fa-heartbeat suite-icon"></i>
+            <i class="fas fa-chevron-right suite-expand-icon"></i>
+          </span>
+          <span class="suite-title-wrap">
+            <span class="suite-title">Telemedicine &amp; RPM</span>
+            <span class="suite-sub">Clearview Health · HLT</span>
+          </span>
+        </button>
+        <button type="button" class="sidebar-collapse-btn" data-action="collapse-sidebar" title="Collapse sidebar" aria-label="Collapse sidebar">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <nav class="nav-group" aria-label="Virtual Clinic">
+        <div class="nav-group-title">Virtual Clinic</div>
+        <a class="nav-link" href="#/virtual-command" data-route="virtual-command">
+          <i class="fas fa-wave-square"></i><span class="nav-label">Command Center</span>
+        </a>
+        <a class="nav-link" href="#/waiting-room-queue" data-route="waiting-room-queue">
+          <i class="fas fa-door-open"></i><span class="nav-label">Waiting Room Queue</span>
+        </a>
+        <a class="nav-link" href="#/telehealth-sessions" data-route="telehealth-sessions">
+          <i class="fas fa-video"></i><span class="nav-label">Telehealth Sessions</span>
+        </a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Remote Care and Async">
+        <div class="nav-group-title">Remote Care &amp; Async</div>
+        <a class="nav-link" href="#/async-evisits" data-route="async-evisits">
+          <i class="fas fa-inbox"></i><span class="nav-label">Async e-Visits</span>
+        </a>
+        <a class="nav-link" href="#/rpm-triage-alerts" data-route="rpm-triage-alerts">
+          <i class="fas fa-bell"></i><span class="nav-label">RPM Alert Queue</span>
+        </a>
+        <a class="nav-link active" href="#/rpm-devices-cohorts" data-route="rpm-devices-cohorts" aria-current="page">
+          <i class="fas fa-tachometer-alt"></i><span class="nav-label">RPM Devices &amp; Timers</span>
+        </a>
+      </nav>
+
+      <nav class="nav-group" aria-label="Programs and Governance">
+        <div class="nav-group-title">Programs &amp; Governance</div>
+        <a class="nav-link" href="#/virtual-rooms-config" data-route="virtual-rooms-config">
+          <i class="fas fa-sliders-h"></i><span class="nav-label">Rooms &amp; Interpreters</span>
+        </a>
+        <a class="nav-link" href="#/consent-licensure-log" data-route="consent-licensure-log">
+          <i class="fas fa-shield-alt"></i><span class="nav-label">Consent &amp; Licensure</span>
+        </a>
+        <a class="nav-link" href="#/virtual-care-analytics" data-route="virtual-care-analytics">
+          <i class="fas fa-chart-line"></i><span class="nav-label">Telehealth Analytics</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer-card">
+        <strong><i class="fas fa-file-invoice-dollar" style="color:var(--primary)"></i> CMS RPM Thresholds</strong>
+        <span>99453: RN setup educated<br>99454: &ge; 16 tx days / 30d<br>99457: &ge; 20m + sync call</span>
+        <span class="tabular" id="dataModeLabel" style="color:var(--primary);font-weight:600">Loading cohort telemetry…</span>
+      </div>
+    </aside>
+
+    <div class="shade" id="mobileShade" data-action="close-menu"></div>
+
+    <!-- Main Workspace -->
+    <main style="min-width:0;width:100%;box-sizing:border-box">
+      <div class="page" style="width:100%;box-sizing:border-box">
+        <!-- Editorial Header -->
+        <header class="page-head">
+          <div class="head-left">
+            <div class="head-title-row">
+              <button type="button" class="mobile-menu" data-action="menu" aria-label="Open navigation">
+                <i class="fas fa-bars"></i>
+              </button>
+              <span class="eyebrow">Clearview Health Network · Remote Patient Monitoring</span>
+              <span class="tag tag-ok"><i class="fas fa-check-circle"></i><span>CMS CPT 99453 · 99454 · 99457 · 99458</span></span>
+            </div>
+            <h1 class="page-title">RPM Devices &amp; Monthly Timers</h1>
+            <p class="subtitle">Track cellular device supply days (X / 16 days for CPT 99454), clinical review &amp; synchronous call minutes (X / 20 min for CPT 99457), battery/LTE adherence risk outreach to #155, and supervising MD locks to #154.</p>
+          </div>
+          <div class="head-actions">
+            <div class="segmented" role="group" aria-label="Billing cycle month selector" id="cycleSwitcher">
+              <button type="button" data-cycle="ALL" class="active">All Cycles</button>
+              <button type="button" data-cycle="2026-12">2026-12</button>
+              <button type="button" data-cycle="2026-11">2026-11</button>
+            </div>
+            <div class="segmented" role="group" aria-label="Cohort workspace view mode" id="viewSwitcher">
+              <button type="button" class="active" data-view="cards" id="btnViewCards">
+                <i class="fas fa-th-large"></i><span>Cohort Cards</span>
+              </button>
+              <button type="button" data-view="lanes" id="btnViewLanes">
+                <i class="fas fa-stream"></i><span>Pathway Lanes</span>
+              </button>
+              <button type="button" data-view="billing" id="btnViewBilling">
+                <i class="fas fa-clipboard-check"></i><span>CPT Billing Matrix</span>
+              </button>
+            </div>
+            <button type="button" class="btn" id="btnOpenCopilot" data-action="ai">
+              <i class="fas fa-wand-magic-sparkles" style="color:var(--primary)"></i>
+              <span>Ask Copilot</span>
+            </button>
+            <a class="btn primary" id="btnEnrollRpm" href="#/enroll-rpm-drawer" data-nav-route="enroll-rpm-drawer" style="color: #ffffff !important;">
+              <i class="fas fa-plus"></i>
+              <span>Enroll RPM Device</span>
+            </a>
+          </div>
+        </header>
+
+        <!-- Band 1: Asymmetric Monthly Billing Readiness Bento -->
+        <section class="bento-grid" id="bentoSummary" aria-label="Monthly RPM compliance and billing readiness summary">
+          <!-- Populated dynamically via renderBento() -->
+        </section>
+
+        <!-- Band 2: Multi-Facet Cohort Filter Toolbar + #activeFilterTagsBar -->
+        <section class="toolbar-card" aria-label="RPM cohort filters and search">
+          <div class="toolbar-top-row">
+            <div class="pathway-pills" id="pathwayPills" role="group" aria-label="Filter by clinical pathway">
+              <!-- Populated dynamically -->
+            </div>
+            <span class="result-meta tabular" id="resultCountLabel">Showing 0 devices</span>
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="search-box">
+              <i class="fas fa-search" aria-hidden="true"></i>
+              <input type="search" id="searchInput" placeholder="Search enrollment ref, patient, MRN, IMEI, provider, or pathway…" aria-label="Search RPM devices and monthly time logs">
+            </div>
+
+            <label class="ctrl-select-wrap" for="statusFilter">
+              <span>Status</span>
+              <select id="statusFilter" class="ctrl-select">
+                <option value="ALL">All Statuses</option>
+                <option value="ACTIVE_MONITORING">Active Monitoring</option>
+                <option value="ADHERENCE_RISK">Adherence Risk</option>
+                <option value="PENDING_SETUP">Pending Setup</option>
+                <option value="PAUSED">Paused</option>
+                <option value="DISENROLLED">Disenrolled</option>
+              </select>
+            </label>
+
+            <label class="ctrl-select-wrap" for="cptFilter">
+              <span>CPT Readiness</span>
+              <select id="cptFilter" class="ctrl-select">
+                <option value="ALL">All Readiness</option>
+                <option value="ELIGIBLE_99454">99454 Eligible (&ge; 16d)</option>
+                <option value="ELIGIBLE_99457">99457 Eligible (&ge; 20m + sync)</option>
+                <option value="NEAR_THRESHOLD">Near 99457 (&le; 5m away)</option>
+                <option value="NEEDS_99453">Pending 99453 Setup</option>
+                <option value="READY_MD_SIGN">Ready for MD Sign</option>
+                <option value="BILLED_LOCKED">Billed &amp; Locked</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="active-filter-bar hidden" id="activeFilterTagsBar" role="region" aria-label="Active filters">
+            <span class="active-filter-label">Active:</span>
+            <div id="activeFilterChips" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"></div>
+            <button type="button" class="clear-all-link" id="btnClearAllFilters">
+              <i class="fas fa-times-circle"></i><span>Clear all</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Band 3: Primary Interactive Workspace -->
+        <section id="workspaceContainer" aria-live="polite">
+          <!-- Dynamically renders Cohort Cards, Pathway Lanes, or CPT Billing Matrix -->
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Log Clinical Review / Synchronous Call Minutes -->
+  <div class="modal-backdrop hidden" id="modalLogMinutes" role="dialog" aria-modal="true" aria-labelledby="modalLogTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalLogTitle">Log RPM Care Minutes</h2>
+          <p id="modalLogSubtitle">Append Decimal128 clinical review or interactive synchronous call minutes.</p>
+        </div>
+        <button type="button" class="btn icon-only quiet" data-close-modal="modalLogMinutes" aria-label="Close modal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <form id="formLogMinutes">
+        <div class="modal-body">
+          <input type="hidden" id="logTargetId">
+          <div class="live-preview-pill" id="logLivePreview"></div>
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="logMinutesInput">Minutes (Decimal128)</label>
+              <input type="number" step="0.5" min="0.5" max="120" required id="logMinutesInput" class="form-input tabular" value="2.0">
+              <span class="hint">Logged in 0.5-min precision increments</span>
+            </div>
+            <div class="form-field">
+              <label for="logStaffInput">Care Team Clinician</label>
+              <select id="logStaffInput" class="form-select">
+                <option value="Claire Bennett, RN">Claire Bennett, RN, BSN, CCM</option>
+                <option value="Dr. Maya Patel, MD">Dr. Maya Patel, MD</option>
+                <option value="Dr. David Alvarez, MD">Dr. David Alvarez, MD, FACC</option>
+                <option value="Dr. Rachel Kim, MD">Dr. Rachel Kim, MD, FCCP</option>
+              </select>
+            </div>
+          </div>
+          <label class="checkbox-card" for="logInteractiveCheckbox">
+            <input type="checkbox" id="logInteractiveCheckbox">
+            <span>
+              <strong>Interactive Synchronous Patient Call (Phone / Video)</strong>
+              <span>CMS CPT 99457 strictly requires at least one synchronous two-way patient interaction &gt; 0 min in the billing cycle.</span>
+            </span>
+          </label>
+          <div class="form-field">
+            <label for="logSummaryInput">Clinical Review / Call Summary</label>
+            <textarea id="logSummaryInput" class="form-textarea" required placeholder="Document biometric trend review, medication titration counseling, or adherence outreach…"></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="modalLogMinutes">Cancel</button>
+          <button type="submit" class="btn primary" id="btnSubmitLogMinutes" style="color: #ffffff !important;">
+            <i class="fas fa-plus-circle"></i><span>Save Time Entry</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Send #155 Adherence Outreach Nudge -->
+  <div class="modal-backdrop hidden" id="modalAdherenceNudge" role="dialog" aria-modal="true" aria-labelledby="modalNudgeTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalNudgeTitle">Send #155 Adherence Outreach Nudge</h2>
+          <p id="modalNudgeSubtitle">Dispatch a patient check-in via Patient Engagement &amp; Communication (#155).</p>
+        </div>
+        <button type="button" class="btn icon-only quiet" data-close-modal="modalAdherenceNudge" aria-label="Close modal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <form id="formAdherenceNudge">
+        <div class="modal-body">
+          <input type="hidden" id="nudgeDeviceId">
+          <div class="callout warn" id="nudgeRiskCallout"></div>
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="nudgeChannel">Delivery Channel (#155)</label>
+              <select id="nudgeChannel" class="form-select">
+                <option value="SMS">SMS Text Reminder (Preferred)</option>
+                <option value="PORTAL">Patient Portal Message</option>
+                <option value="CAREGIVER_PHONE">Emergency Caregiver Call</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="nudgeRecipient">Recipient Target</label>
+              <input type="text" id="nudgeRecipient" class="form-input tabular" readonly>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="nudgeMessage">Outreach Message Preview</label>
+            <textarea id="nudgeMessage" class="form-textarea" required></textarea>
+            <span class="hint">Triggers <code>hlt.telehealth.rpmAdherence.atRisk</code> event to #155 campaign engine.</span>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="modalAdherenceNudge">Cancel</button>
+          <button type="submit" class="btn primary" id="btnSubmitNudge" style="color: #ffffff !important;">
+            <i class="fas fa-paper-plane"></i><span>Dispatch #155 Nudge</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Supervising MD Sign & Lock Billing Cycle -->
+  <div class="modal-backdrop hidden" id="modalMdSign" role="dialog" aria-modal="true" aria-labelledby="modalSignTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalSignTitle">Supervising MD Attestation &amp; #154 Lock</h2>
+          <p id="modalSignSubtitle">Immutable cycle lock emitting <code>hlt.telehealth.rpmCycle.billable</code>.</p>
+        </div>
+        <button type="button" class="btn icon-only quiet" data-close-modal="modalMdSign" aria-label="Close modal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <form id="formMdSign">
+        <div class="modal-body">
+          <input type="hidden" id="signLogId">
+          <div id="signSummaryBox" class="callout ok"></div>
+          <div class="form-field">
+            <label for="signProviderSelect">Attesting Supervising Clinician</label>
+            <select id="signProviderSelect" class="form-select"></select>
+          </div>
+          <label class="checkbox-card" for="signAttestCheck">
+            <input type="checkbox" id="signAttestCheck" required>
+            <span>
+              <strong>I attest these RPM services met CMS requirements</strong>
+              <span>Once locked (<code>BILLED_LOCKED</code>), time entries cannot be edited or deleted and eligible CPT codes hand off to #154 Medical Billing &amp; Claims.</span>
+            </span>
+          </label>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="modalMdSign">Cancel</button>
+          <button type="submit" class="btn ok" id="btnSubmitMdSign" style="color: #ffffff !important;">
+            <i class="fas fa-lock"></i><span>Sign &amp; Lock for #154</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Complete RN Setup Education (CPT 99453) -->
+  <div class="modal-backdrop hidden" id="modalSetupEducation" role="dialog" aria-modal="true" aria-labelledby="modalSetupTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalSetupTitle">Complete Device Onboarding (CPT 99453)</h2>
+          <p id="modalSetupSubtitle">Record initial RN setup education to unlock monitoring &amp; one-time CPT 99453.</p>
+        </div>
+        <button type="button" class="btn icon-only quiet" data-close-modal="modalSetupEducation" aria-label="Close modal">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <form id="formSetupEducation">
+        <div class="modal-body">
+          <input type="hidden" id="setupDeviceId">
+          <div class="callout info" id="setupInfoBox"></div>
+          <label class="checkbox-card" for="setupTestReadingCheck">
+            <input type="checkbox" id="setupTestReadingCheck" required>
+            <span>
+              <strong>Initial test transmission &amp; patient teach-back verified</strong>
+              <span>Confirms cellular signal check, battery charging instructions, and escalation phone confirmation.</span>
+            </span>
+          </label>
+          <div class="form-field">
+            <label for="setupNoteInput">Onboarding Attestation Note</label>
+            <textarea id="setupNoteInput" class="form-textarea" required placeholder="Patient demonstrated pulse-ox placement and confirmed cellular upload…"></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="modalSetupEducation">Cancel</button>
+          <button type="submit" class="btn primary" id="btnSubmitSetup" style="color: #ffffff !important;">
+            <i class="fas fa-check-circle"></i><span>Unlock CPT 99453 &amp; Activate</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Slide-Over Copilot Drawer -->
+  <div class="drawer-backdrop hidden" id="copilotDrawer" role="dialog" aria-modal="true" aria-labelledby="copilotTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h2 id="copilotTitle"><i class="fas fa-wand-magic-sparkles" style="color:#c4b5fd"></i> Virtual Care &amp; RPM Copilot</h2>
+          <p>Data-grounded answers citing exact <code>RPM-*</code> &amp; <code>RML-*</code> records.</p>
+        </div>
+        <button type="button" class="drawer-close" id="btnCloseCopilot" aria-label="Close Copilot">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted)">Suggested Queries</span>
+          <button type="button" class="prompt-chip" data-copilot-prompt="Which enrolled RPM patients are within 5 minutes of CPT 99457 eligibility or at risk of missing 16 transmission days?">Which enrolled RPM patients are within 5 minutes of CPT 99457 eligibility or at risk of missing 16 transmission days?</button>
+          <button type="button" class="prompt-chip" data-copilot-prompt="Summarize hardware battery, LTE signal issues, and pending CPT 99453 onboarding kits.">Summarize hardware battery, LTE signal issues, and pending CPT 99453 onboarding kits.</button>
+          <button type="button" class="prompt-chip" data-copilot-prompt="Which monthly logs are ready for supervising MD sign-off and #154 billing handoff?">Which monthly logs are ready for supervising MD sign-off and #154 billing handoff?</button>
+        </div>
+        <div class="copilot-thread" id="copilotThread"></div>
+      </div>
+      <form class="drawer-foot" id="copilotForm">
+        <input type="text" id="copilotInput" class="form-input" placeholder="Ask about CPT thresholds, adherence, or devices…" aria-label="Ask RPM Copilot">
+        <button type="submit" class="btn primary" style="color: #ffffff !important;">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- Capture-Phase Collapsible Sidebar Script -->
+  <script data-collapsible-sidebar>
+    (function () {
+      var STORAGE_KEY = 'rapider_sidebar_collapsed';
+      function applyState(collapsed) {
+        var shell = document.getElementById('appShell');
+        var sidebar = document.getElementById('suiteSidebar');
+        if (shell) shell.classList.toggle('sidebar-collapsed', collapsed);
+        if (sidebar) sidebar.classList.toggle('sidebar-collapsed', collapsed);
+      }
+      try {
+        if (localStorage.getItem(STORAGE_KEY) === 'true') applyState(true);
+      } catch (_) {}
+
+      window.addEventListener('click', function (e) {
+        var target = e.target;
+        if (!target || typeof target.closest !== 'function') return;
+
+        var expandBtn = target.closest('[data-action="expand-sidebar"]');
+        if (expandBtn) {
+          var sidebar = document.getElementById('suiteSidebar');
+          var isCollapsed = sidebar && sidebar.classList.contains('sidebar-collapsed');
+          if (isCollapsed) {
+            e.preventDefault();
+            e.stopPropagation();
+            applyState(false);
+            try { localStorage.setItem(STORAGE_KEY, 'false'); } catch (_) {}
+          }
+          return;
+        }
+
+        var collapseBtn = target.closest('[data-action="collapse-sidebar"]');
+        if (collapseBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          applyState(true);
+          try { localStorage.setItem(STORAGE_KEY, 'true'); } catch (_) {}
+          return;
+        }
+
+        var menuBtn = target.closest('[data-action="menu"]');
+        if (menuBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          var sb = document.getElementById('suiteSidebar');
+          var sh = document.getElementById('mobileShade');
+          if (sb) sb.classList.add('mobile-open');
+          if (sh) sh.classList.add('mobile-open');
+          return;
+        }
+
+        var closeBtn = target.closest('[data-action="close-menu"]');
+        if (closeBtn) {
+          var sbClose = document.getElementById('suiteSidebar');
+          var shClose = document.getElementById('mobileShade');
+          if (sbClose) sbClose.classList.remove('mobile-open');
+          if (shClose) shClose.classList.remove('mobile-open');
+        }
+      }, true);
+    })();
+  </script>
+
+  <!-- Main Application Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      var FILTER_STORAGE_KEY = 'rapider_rpm_devices_cohorts_filters_v1';
+
+      // ---------- Safe Helpers ----------
+      function esc(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      window.esc = esc;
+
+      function num(val) {
+        var n = Number(val);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function parseJsonSafe(val, fallback) {
+        if (val == null || val === '') return fallback;
+        if (typeof val === 'object') return val;
+        try { return JSON.parse(val); } catch (_) { return fallback; }
+      }
+
+      function formatMin(val) {
+        return num(val).toFixed(1);
+      }
+
+      function fmtDateShort(iso) {
+        if (!iso) return '—';
+        try {
+          var d = new Date(iso);
+          if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        } catch (_) {
+          return String(iso).slice(0, 10);
+        }
+      }
+
+      function fmtDateTimeShort(iso) {
+        if (!iso) return '—';
+        try {
+          var d = new Date(iso);
+          if (isNaN(d.getTime())) return String(iso).slice(0, 16);
+          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' +
+            d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+        } catch (_) {
+          return String(iso).slice(0, 16);
+        }
+      }
+
+      function toast(message, type) {
+        var t = type || 'info';
+        if (window.rapiderApi && typeof window.rapiderApi.showNotification === 'function') {
+          try { window.rapiderApi.showNotification({ type: t, message: message }); } catch (_) {}
+        }
+        var stack = document.getElementById('toastStack');
+        if (!stack) return;
+        var el = document.createElement('div');
+        el.className = 'toast ' + t;
+        var iconMap = {
+          success: 'fa-check-circle',
+          warning: 'fa-exclamation-triangle',
+          error: 'fa-times-circle',
+          info: 'fa-info-circle'
+        };
+        el.innerHTML = '<i class="fas ' + (iconMap[t] || 'fa-info-circle') + '" style="margin-top:2px"></i><div>' + esc(message) + '</div>';
+        stack.appendChild(el);
+        window.setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          window.setTimeout(function () { el.remove(); }, 280);
+        }, 4200);
+      }
+      window.toast = toast;
+
+      function clearEntityCache(entityNames) {
+        var names = Array.isArray(entityNames) ? entityNames : [entityNames];
+        names.forEach(function (name) {
+          if (window.rapiderApi && typeof window.rapiderApi.clearCache === 'function') {
+            try { window.rapiderApi.clearCache(name); } catch (_) {}
+          }
+          try {
+            var toRemove = [];
+            for (var i = 0; i < sessionStorage.length; i++) {
+              var k = sessionStorage.key(i);
+              if (k && (k.indexOf('swr_find_' + name) !== -1 || k.indexOf('swr_count_' + name) !== -1 || k.indexOf(name) !== -1 && (k.indexOf('swr_find_') === 0 || k.indexOf('swr_count_') === 0))) {
+                toRemove.push(k);
+              }
+            }
+            toRemove.forEach(function (k) { sessionStorage.removeItem(k); });
+          } catch (_) {}
+        });
+      }
+
+      // ---------- Domain Display Maps ----------
+      var PATHWAY_META = {
+        HEART_FAILURE: { label: 'Heart Failure', short: 'CHF', icon: 'fa-heart-pulse', desc: 'Daily weight & SpO2 decompensation monitoring' },
+        HYPERTENSION: { label: 'Hypertension', short: 'HTN', icon: 'fa-heartbeat', desc: 'Home systolic/diastolic blood pressure control' },
+        HIGH_RISK_OB: { label: 'High-Risk OB', short: 'OB', icon: 'fa-baby', desc: 'Gestational hypertension & preeclampsia surveillance' },
+        DIABETES: { label: 'Diabetes', short: 'T2DM', icon: 'fa-tint', desc: 'Fasting & post-prandial glycemic trend tracking' },
+        COPD: { label: 'COPD', short: 'COPD', icon: 'fa-lungs', desc: 'Oxygen saturation & exacerbation early warning' }
+      };
+
+      var DEVICE_CAT_META = {
+        CELLULAR_WEIGHT_SCALE: { label: 'Cellular Weight Scale', icon: 'fa-weight' },
+        CELLULAR_BP_CUFF: { label: 'Cellular BP Cuff', icon: 'fa-heartbeat' },
+        GLUCOMETER: { label: 'Cellular Glucometer', icon: 'fa-tint' },
+        PULSE_OXIMETER: { label: 'Cellular Pulse Oximeter', icon: 'fa-lungs' }
+      };
+
+      var STATUS_META = {
+        ACTIVE_MONITORING: { label: 'Active Monitoring', cls: 'tag-ok', icon: 'fa-check-circle' },
+        ADHERENCE_RISK: { label: 'Adherence Risk', cls: 'tag-warn', icon: 'fa-exclamation-triangle' },
+        PENDING_SETUP: { label: 'Pending Setup', cls: 'tag-neutral', icon: 'fa-box-open' },
+        PAUSED: { label: 'Paused', cls: 'tag-info', icon: 'fa-pause-circle' },
+        DISENROLLED: { label: 'Disenrolled', cls: 'tag-neutral', icon: 'fa-archive' }
+      };
+
+      // ---------- Authentic Domain Preview Hydration (non-zero preview IDs) ----------
+      function buildPreviewDataset() {
+        return {
+          patients: [
+            { id: 'pat-mrn-884102', mrn: 'MRN-884102', legalFirstName: 'Robert', legalLastName: 'Vance', chosenName: 'Bob', mobilePhone: '+15125550142', emergencyContactPhone: '+15125550199', preferredLanguage: 'en', sdohRiskFlags: ['TRANSPORTATION_BARRIER', 'LIVES_ALONE'], codeStatus: 'FULL_CODE' },
+            { id: 'pat-mrn-884109', mrn: 'MRN-884109', legalFirstName: 'Elena', legalLastName: 'Morales', chosenName: 'Elena', mobilePhone: '+12105550164', emergencyContactPhone: '+12105550165', preferredLanguage: 'es', sdohRiskFlags: ['LANGUAGE_ASSISTANCE_NEEDED'], codeStatus: 'FULL_CODE' },
+            { id: 'pat-mrn-884115', mrn: 'MRN-884115', legalFirstName: 'Noah', legalLastName: 'Whitaker', chosenName: 'Noah', mobilePhone: '+14155550128', emergencyContactPhone: '+14155550129', preferredLanguage: 'en', sdohRiskFlags: [], codeStatus: 'FULL_CODE' },
+            { id: 'pat-mrn-884121', mrn: 'MRN-884121', legalFirstName: 'Evelyn', legalLastName: 'Carter', chosenName: 'Evelyn', mobilePhone: '+18065550173', emergencyContactPhone: '+18065550174', preferredLanguage: 'en', sdohRiskFlags: ['RURAL_LOW_BROADBAND'], codeStatus: 'FULL_CODE' },
+            { id: 'pat-mrn-884128', mrn: 'MRN-884128', legalFirstName: 'Marcus', legalLastName: 'Henderson', chosenName: 'Marcus', mobilePhone: '+17135550151', emergencyContactPhone: '+17135550152', preferredLanguage: 'en', sdohRiskFlags: [], codeStatus: 'FULL_CODE' },
+            { id: 'pat-mrn-884134', mrn: 'MRN-884134', legalFirstName: 'Priya', legalLastName: 'Subramanian', chosenName: 'Priya', mobilePhone: '+16505550182', emergencyContactPhone: '+16505550183', preferredLanguage: 'en', sdohRiskFlags: [], codeStatus: 'FULL_CODE' },
+            { id: 'pat-mrn-884140', mrn: 'MRN-884140', legalFirstName: 'Arthur', legalLastName: 'Kowalski', chosenName: 'Art', mobilePhone: '+13035550191', emergencyContactPhone: '+13035550192', preferredLanguage: 'en', sdohRiskFlags: ['FIXED_INCOME', 'CAREGIVER_SUPPORT_PARTIAL'], codeStatus: 'DNR' },
+            { id: 'pat-mrn-884147', mrn: 'MRN-884147', legalFirstName: 'Sofia', legalLastName: 'Delgado', chosenName: 'Sofia', mobilePhone: '+13055550148', emergencyContactPhone: '+13055550149', preferredLanguage: 'es', sdohRiskFlags: ['SHIFT_WORK_ADHERENCE_BARRIER'], codeStatus: 'FULL_CODE' }
+          ],
+          providers: [
+            { id: 'prov-1001', displayName: 'Dr. Maya Patel', credentialSuffix: 'MD', specialty: 'Internal Medicine', licensedStates: ['TX', 'CA', 'FL', 'CO'], isOnCallActive: true },
+            { id: 'prov-1002', displayName: 'Dr. David Alvarez', credentialSuffix: 'MD, FACC', specialty: 'Cardiology & CHF RPM', licensedStates: ['CO', 'TX', 'AZ', 'NM'], isOnCallActive: true },
+            { id: 'prov-1003', displayName: 'Dr. Hannah Brooks', credentialSuffix: 'PsyD', specialty: 'Behavioral Health', licensedStates: ['CA', 'NV'], isOnCallActive: false },
+            { id: 'prov-1004', displayName: 'Dr. Samuel Osei', credentialSuffix: 'MD, FAAD', specialty: 'Dermatology', licensedStates: ['TX', 'CA', 'NY', 'WA'], isOnCallActive: true },
+            { id: 'prov-1005', displayName: 'Dr. Rachel Kim', credentialSuffix: 'MD, FCCP', specialty: 'Pulmonology & Urgent Care', licensedStates: ['TX', 'NY', 'NJ', 'PA', 'CO'], isOnCallActive: true },
+            { id: 'prov-1006', displayName: 'Claire Bennett', credentialSuffix: 'RN, BSN, CCM', specialty: 'RPM Care Management', licensedStates: ['TX', 'CO', 'CA'], isOnCallActive: true, requiresSupervisingCosign: true }
+          ],
+          devices: [
+            {
+              id: 'dev-rpm-0114', patientId: 'pat-mrn-884102', orderingProviderId: 'prov-1002',
+              enrollmentRef: 'RPM-2026-0114', pathwayType: 'HEART_FAILURE', deviceCategory: 'CELLULAR_WEIGHT_SCALE',
+              deviceSerialImei: '358492014829104', alertThresholds: { minNormal: 82, maxNormal: 85.2, criticalHigh: 86.2, criticalLow: 80.5 },
+              emergencyCaregiverPhone: '+15125550199', setupEducatedAt: '2026-10-08T14:00:00Z',
+              currentCycleTransmissionDays: 19, batteryPct: 86, signalQuality: 'LTE_STRONG', status: 'ACTIVE_MONITORING',
+              operationalSummary: 'Dry weight 84.2 kg. Transmitted CRITICAL +2.3 kg gain alert this morning.', version: 3, updatedAt: '2026-12-30T07:12:00Z'
+            },
+            {
+              id: 'dev-rpm-0115', patientId: 'pat-mrn-884102', orderingProviderId: 'prov-1002',
+              enrollmentRef: 'RPM-2026-0115', pathwayType: 'HYPERTENSION', deviceCategory: 'CELLULAR_BP_CUFF',
+              deviceSerialImei: '358492014829219', alertThresholds: { minNormal: 100, maxNormal: 135, criticalHigh: 170, criticalLow: 85 },
+              emergencyCaregiverPhone: '+15125550199', setupEducatedAt: '2026-10-08T14:20:00Z',
+              currentCycleTransmissionDays: 19, batteryPct: 79, signalQuality: 'LTE_STRONG', status: 'ACTIVE_MONITORING',
+              operationalSummary: 'Dual-enrolled BP cuff supporting systolic CHF management; 19/16 cycle days met.', version: 3, updatedAt: '2026-12-30T07:14:00Z'
+            },
+            {
+              id: 'dev-rpm-0116', patientId: 'pat-mrn-884134', orderingProviderId: 'prov-1001',
+              enrollmentRef: 'RPM-2026-0116', pathwayType: 'HIGH_RISK_OB', deviceCategory: 'CELLULAR_BP_CUFF',
+              deviceSerialImei: '358492014829332', alertThresholds: { minNormal: 95, maxNormal: 138, criticalHigh: 160, criticalLow: 85 },
+              emergencyCaregiverPhone: '+16505550183', setupEducatedAt: '2026-11-20T11:00:00Z',
+              currentCycleTransmissionDays: 18, batteryPct: 94, signalQuality: 'LTE_STRONG', status: 'ACTIVE_MONITORING',
+              operationalSummary: 'Twice-daily prenatal BP monitoring; 18/16 transmission days achieved for December cycle.', version: 2, updatedAt: '2026-12-30T08:02:00Z'
+            },
+            {
+              id: 'dev-rpm-0117', patientId: 'pat-mrn-884147', orderingProviderId: 'prov-1001',
+              enrollmentRef: 'RPM-2026-0117', pathwayType: 'DIABETES', deviceCategory: 'GLUCOMETER',
+              deviceSerialImei: '358492014829447', alertThresholds: { minNormal: 70, maxNormal: 180, criticalHigh: 250, criticalLow: 55 },
+              emergencyCaregiverPhone: '+13055550149', setupEducatedAt: '2026-09-12T10:30:00Z',
+              currentCycleTransmissionDays: 22, batteryPct: 68, signalQuality: 'LTE_GOOD', status: 'ACTIVE_MONITORING',
+              operationalSummary: 'Strong adherence (22/16 days); triggered CRITICAL 296 mg/dL reading on 2026-12-29.', version: 3, updatedAt: '2026-12-29T21:18:00Z'
+            },
+            {
+              id: 'dev-rpm-0118', patientId: 'pat-mrn-884140', orderingProviderId: 'prov-1002',
+              enrollmentRef: 'RPM-2026-0118', pathwayType: 'HEART_FAILURE', deviceCategory: 'PULSE_OXIMETER',
+              deviceSerialImei: '358492014829558', alertThresholds: { minNormal: 93, maxNormal: 100, criticalHigh: 100, criticalLow: 88 },
+              emergencyCaregiverPhone: '+13035550192', setupEducatedAt: '2026-11-05T15:00:00Z',
+              currentCycleTransmissionDays: 9, batteryPct: 24, signalQuality: 'LTE_WEAK', status: 'ADHERENCE_RISK',
+              operationalSummary: 'ADHERENCE RISK: Only 9/16 transmission days logged; low battery (24%) and weak signal flagged.', version: 4, updatedAt: '2026-12-30T06:40:00Z'
+            },
+            {
+              id: 'dev-rpm-0119', patientId: 'pat-mrn-884128', orderingProviderId: 'prov-1001',
+              enrollmentRef: 'RPM-2026-0119', pathwayType: 'COPD', deviceCategory: 'PULSE_OXIMETER',
+              deviceSerialImei: '358492014829663', alertThresholds: { minNormal: 94, maxNormal: 100, criticalHigh: 100, criticalLow: 89 },
+              emergencyCaregiverPhone: '+17135550152', setupEducatedAt: '',
+              currentCycleTransmissionDays: 4, batteryPct: 100, signalQuality: 'PENDING_ACTIVATION', status: 'PENDING_SETUP',
+              operationalSummary: 'Kit delivered; awaiting initial RN setup education call to unlock CPT 99453.', version: 1, updatedAt: '2026-12-29T13:15:00Z'
+            }
+          ],
+          timeLogs: [
+            {
+              id: 'rml-2026-701', recordCode: 'RML-2026-701', patientId: 'pat-mrn-884102', deviceId: 'dev-rpm-0114',
+              supervisingProviderId: 'prov-1002', cycleMonth: '2026-12', transmissionDaysCount: 19,
+              clinicalReviewMinutes: 12.5, synchronousPatientCallMinutes: 12, totalBillableMinutes: 24.5,
+              eligibleCptCodes: ['99454', '99457'],
+              timeEntries: [
+                { loggedAt: '2026-12-12T15:00:00Z', staffUserId: 'Claire Bennett, RN', minutes: 6.5, isInteractiveCall: false, summary: 'Bi-weekly weight & BP trend review' },
+                { loggedAt: '2026-12-22T14:20:00Z', staffUserId: 'Claire Bennett, RN', minutes: 6, isInteractiveCall: false, summary: 'Mid-month sodium adherence chart check' },
+                { loggedAt: '2026-12-30T14:40:00Z', staffUserId: 'Claire Bennett, RN', minutes: 12, isInteractiveCall: true, summary: 'Live video escalation for +2.3 kg CHF weight gain & BP 178/104' }
+              ],
+              billingHandedOffAt: '', status: 'READY_FOR_MD_SIGN', version: 3, updatedAt: '2026-12-30T14:52:00Z'
+            },
+            {
+              id: 'rml-2026-702', recordCode: 'RML-2026-702', patientId: 'pat-mrn-884147', deviceId: 'dev-rpm-0117',
+              supervisingProviderId: 'prov-1001', cycleMonth: '2026-11', transmissionDaysCount: 22,
+              clinicalReviewMinutes: 24, synchronousPatientCallMinutes: 18, totalBillableMinutes: 42,
+              eligibleCptCodes: ['99454', '99457', '99458'],
+              timeEntries: [
+                { loggedAt: '2026-11-10T10:15:00Z', staffUserId: 'Claire Bennett, RN', minutes: 12, isInteractiveCall: false, summary: 'Fasting glucose pattern evaluation' },
+                { loggedAt: '2026-11-19T16:00:00Z', staffUserId: 'Claire Bennett, RN', minutes: 18, isInteractiveCall: true, summary: 'Interactive coaching call on holiday meal bolus & Metformin ER timing' },
+                { loggedAt: '2026-11-28T11:30:00Z', staffUserId: 'Dr. Maya Patel, MD', minutes: 12, isInteractiveCall: false, summary: 'Monthly physician synthesis & attestation' }
+              ],
+              billingHandedOffAt: '2026-12-01T08:00:00Z', status: 'BILLED_LOCKED', version: 4, updatedAt: '2026-12-01T08:00:00Z'
+            },
+            {
+              id: 'rml-2026-703', recordCode: 'RML-2026-703', patientId: 'pat-mrn-884134', deviceId: 'dev-rpm-0116',
+              supervisingProviderId: 'prov-1001', cycleMonth: '2026-12', transmissionDaysCount: 18,
+              clinicalReviewMinutes: 13.5, synchronousPatientCallMinutes: 8, totalBillableMinutes: 21.5,
+              eligibleCptCodes: ['99454', '99457'],
+              timeEntries: [
+                { loggedAt: '2026-12-14T09:30:00Z', staffUserId: 'Claire Bennett, RN', minutes: 13.5, isInteractiveCall: false, summary: 'OB BP trend & labetalol tolerance check' },
+                { loggedAt: '2026-12-23T15:10:00Z', staffUserId: 'Claire Bennett, RN', minutes: 8, isInteractiveCall: true, summary: 'Phone verification of preeclampsia warning signs' }
+              ],
+              billingHandedOffAt: '', status: 'READY_FOR_MD_SIGN', version: 2, updatedAt: '2026-12-29T16:40:00Z'
+            },
+            {
+              id: 'rml-2026-704', recordCode: 'RML-2026-704', patientId: 'pat-mrn-884140', deviceId: 'dev-rpm-0118',
+              supervisingProviderId: 'prov-1002', cycleMonth: '2026-12', transmissionDaysCount: 9,
+              clinicalReviewMinutes: 6, synchronousPatientCallMinutes: 5, totalBillableMinutes: 11,
+              eligibleCptCodes: [],
+              timeEntries: [
+                { loggedAt: '2026-12-18T11:20:00Z', staffUserId: 'Claire Bennett, RN', minutes: 6, isInteractiveCall: false, summary: 'Reviewed missing pulse-ox transmissions' },
+                { loggedAt: '2026-12-26T14:00:00Z', staffUserId: 'Claire Bennett, RN', minutes: 5, isInteractiveCall: true, summary: 'Charging cable troubleshooting check-in' }
+              ],
+              billingHandedOffAt: '', status: 'ACCUMULATING', version: 2, updatedAt: '2026-12-30T06:45:00Z'
+            },
+            {
+              id: 'rml-2026-705', recordCode: 'RML-2026-705', patientId: 'pat-mrn-884147', deviceId: 'dev-rpm-0117',
+              supervisingProviderId: 'prov-1001', cycleMonth: '2026-12', transmissionDaysCount: 20,
+              clinicalReviewMinutes: 11, synchronousPatientCallMinutes: 7, totalBillableMinutes: 18,
+              eligibleCptCodes: ['99454'],
+              timeEntries: [
+                { loggedAt: '2026-12-16T09:00:00Z', staffUserId: 'Claire Bennett, RN', minutes: 11, isInteractiveCall: false, summary: 'December glucometer mid-cycle trend check' },
+                { loggedAt: '2026-12-27T11:20:00Z', staffUserId: 'Dr. Maya Patel, MD', minutes: 7, isInteractiveCall: true, summary: 'Quick glycemic goal reinforcement call' }
+              ],
+              billingHandedOffAt: '', status: 'ACCUMULATING', version: 2, updatedAt: '2026-12-30T07:20:00Z'
+            },
+            {
+              id: 'rml-2026-706', recordCode: 'RML-2026-706', patientId: 'pat-mrn-884128', deviceId: 'dev-rpm-0119',
+              supervisingProviderId: 'prov-1001', cycleMonth: '2026-12', transmissionDaysCount: 4,
+              clinicalReviewMinutes: 4.5, synchronousPatientCallMinutes: 0, totalBillableMinutes: 4.5,
+              eligibleCptCodes: [],
+              timeEntries: [
+                { loggedAt: '2026-12-29T13:15:00Z', staffUserId: 'Claire Bennett, RN', minutes: 4.5, isInteractiveCall: false, summary: 'Pre-onboarding shipping confirmation & eligibility check' }
+              ],
+              billingHandedOffAt: '', status: 'ACCUMULATING', version: 1, updatedAt: '2026-12-29T13:15:00Z'
+            }
+          ],
+          alerts: [
+            { id: 'rma-601', readingRef: 'RMA-2026-601', deviceId: 'dev-rpm-0114', patientId: 'pat-mrn-884102', metricName: 'Body Weight', primaryValue: 86.5, unit: 'kg', deltaFromBaseline: 2.3, severity: 'CRITICAL', status: 'ESCALATED_MD' },
+            { id: 'rma-602', readingRef: 'RMA-2026-602', deviceId: 'dev-rpm-0115', patientId: 'pat-mrn-884102', metricName: 'Blood Pressure', primaryValue: 178, secondaryValue: 104, unit: 'mmHg', deltaFromBaseline: 34, severity: 'CRITICAL', status: 'TRIAGE_OPEN' },
+            { id: 'rma-603', readingRef: 'RMA-2026-603', deviceId: 'dev-rpm-0117', patientId: 'pat-mrn-884147', metricName: 'Blood Glucose', primaryValue: 296, unit: 'mg/dL', deltaFromBaseline: 154, severity: 'CRITICAL', status: 'TRIAGE_OPEN' },
+            { id: 'rma-604', readingRef: 'RMA-2026-604', deviceId: 'dev-rpm-0116', patientId: 'pat-mrn-884134', metricName: 'Blood Pressure', primaryValue: 144, secondaryValue: 92, unit: 'mmHg', deltaFromBaseline: 14, severity: 'WARNING', status: 'TRIAGE_OPEN' },
+            { id: 'rma-605', readingRef: 'RMA-2026-605', deviceId: 'dev-rpm-0118', patientId: 'pat-mrn-884140', metricName: 'SpO2', primaryValue: 91, unit: '%', deltaFromBaseline: -3, severity: 'WARNING', status: 'ESCALATED_MD' }
+          ]
+        };
+      }
+
+      // ---------- Application State ----------
+      var state = {
+        mode: 'preview', // 'live' | 'preview'
+        devices: [],
+        timeLogs: [],
+        patients: [],
+        providers: [],
+        alerts: [],
+        deviceSourceModel: 'HltRemotePatientDevice',
+        timeLogSourceModel: 'HltRpmMonthlyTimeLog',
+        expandedLogs: {},
+        nudgedDevices: {},
+        view: 'cards', // 'cards' | 'lanes' | 'billing'
+        filters: {
+          cycle: 'ALL',
+          pathway: 'ALL',
+          status: 'ALL',
+          cpt: 'ALL',
+          search: ''
+        }
+      };
+
+      function loadSavedFilters() {
+        try {
+          var raw = sessionStorage.getItem(FILTER_STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (typeof parsed.cycle === 'string') state.filters.cycle = parsed.cycle;
+            if (typeof parsed.pathway === 'string') state.filters.pathway = parsed.pathway;
+            if (typeof parsed.status === 'string') state.filters.status = parsed.status;
+            if (typeof parsed.cpt === 'string') state.filters.cpt = parsed.cpt;
+            if (typeof parsed.search === 'string') state.filters.search = parsed.search;
+            if (parsed.view === 'cards' || parsed.view === 'lanes' || parsed.view === 'billing') {
+              state.view = parsed.view;
+            }
+          }
+        } catch (_) {}
+      }
+
+      function persistFilters() {
+        try {
+          sessionStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify({
+            cycle: state.filters.cycle,
+            pathway: state.filters.pathway,
+            status: state.filters.status,
+            cpt: state.filters.cpt,
+            search: state.filters.search,
+            view: state.view
+          }));
+        } catch (_) {}
+      }
+
+      function syncFilterControls() {
+        var sIn = document.getElementById('searchInput');
+        if (sIn && sIn.value !== state.filters.search) sIn.value = state.filters.search;
+        var stSel = document.getElementById('statusFilter');
+        if (stSel) stSel.value = state.filters.status;
+        var cptSel = document.getElementById('cptFilter');
+        if (cptSel) cptSel.value = state.filters.cpt;
+
+        document.querySelectorAll('#cycleSwitcher button[data-cycle]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-cycle') === state.filters.cycle);
+        });
+        document.querySelectorAll('#viewSwitcher button[data-view]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-view') === state.view);
+        });
+      }
+
+      // ---------- Lookup Resolvers (Zero Raw/Sliced UUIDs) ----------
+      function getPatient(id) {
+        return state.patients.find(function (p) { return p && (p.id === id || p._id === id); }) || null;
+      }
+      function getProvider(id) {
+        return state.providers.find(function (p) { return p && (p.id === id || p._id === id); }) || null;
+      }
+      function getDevice(id) {
+        return state.devices.find(function (d) { return d && (d.id === id || d._id === id); }) || null;
+      }
+      function getLogById(id) {
+        return state.timeLogs.find(function (l) { return l && (l.id === id || l._id === id); }) || null;
+      }
+      function patientFullName(pat) {
+        if (!pat) return 'Assigned Patient';
+        return [pat.legalFirstName, pat.legalLastName].filter(Boolean).join(' ') || pat.mrn || 'Assigned Patient';
+      }
+      function providerFullName(prov) {
+        if (!prov) return 'Care Team Clinician';
+        return prov.displayName + (prov.credentialSuffix ? ', ' + prov.credentialSuffix : '');
+      }
+      function maskImei(imei) {
+        var s = String(imei || '').trim();
+        if (!s) return 'Unassigned';
+        return s.length > 4 ? '···' + s.slice(-4) : s;
+      }
+      function getDeviceActiveAlerts(deviceId) {
+        return state.alerts.filter(function (a) {
+          return a && a.deviceId === deviceId && a.severity !== 'NORMAL' && a.status !== 'RESOLVED_SIGNED';
+        });
+      }
+      function getLogsForDevice(deviceId, patientId) {
+        var direct = state.timeLogs.filter(function (l) { return l && l.deviceId === deviceId; });
+        var shared = false;
+        if (direct.length === 0 && patientId) {
+          direct = state.timeLogs.filter(function (l) { return l && l.patientId === patientId; });
+          shared = direct.length > 0;
+        }
+        return { logs: direct, isSharedPatientLog: shared };
+      }
+      function pickActiveLogForDevice(device) {
+        var found = getLogsForDevice(device.id, device.patientId);
+        var logs = found.logs;
+        if (logs.length === 0) return { log: null, isSharedPatientLog: false };
+        if (state.filters.cycle !== 'ALL') {
+          var exact = logs.find(function (l) { return l.cycleMonth === state.filters.cycle; });
+          if (exact) return { log: exact, isSharedPatientLog: found.isSharedPatientLog };
+        }
+        var dec = logs.find(function (l) { return l.cycleMonth === '2026-12'; });
+        var sorted = logs.slice().sort(function (a, b) {
+          return String(b.cycleMonth || '').localeCompare(String(a.cycleMonth || ''));
+        });
+        return { log: dec || sorted[0], isSharedPatientLog: found.isSharedPatientLog };
+      }
+      function getLogRef(log, idx) {
+        if (!log) return 'RML-PENDING';
+        return log.recordCode || log.logRef || ('RML-' + String(log.cycleMonth || '2026').replace('-', '') + '-' + String((idx || 0) + 1));
+      }
+      function computeEligibleCpt(device, log) {
+        var codes = [];
+        var txDays = log ? Math.max(num(device ? device.currentCycleTransmissionDays : 0), num(log.transmissionDaysCount)) : num(device ? device.currentCycleTransmissionDays : 0);
+        if (device && device.setupEducatedAt) codes.push('99453');
+        if (txDays >= 16) codes.push('99454');
+        var total = num(log ? log.totalBillableMinutes : 0);
+        var sync = num(log ? log.synchronousPatientCallMinutes : 0);
+        if (total >= 20 && sync > 0) codes.push('99457');
+        if (total >= 40 && sync > 0) codes.push('99458');
+        return codes;
+      }
+      function canMdSignLog(log) {
+        if (!log || log.status === 'BILLED_LOCKED') return { ok: false, reason: 'Cycle is already BILLED_LOCKED.' };
+        var total = num(log.totalBillableMinutes);
+        var sync = num(log.synchronousPatientCallMinutes);
+        var tx = num(log.transmissionDaysCount);
+        if (tx < 16 && (total < 20 || sync <= 0)) {
+          return { ok: false, reason: '422 RPM_THRESHOLD_NOT_MET: Requires >= 16 tx days (99454) OR >= 20 billable min with sync call > 0 (99457).' };
+        }
+        if (total < 20) {
+          return { ok: false, reason: '422 RPM_THRESHOLD_NOT_MET: ' + formatMin(20 - total) + ' more billable min needed to unlock CPT 99457.' };
+        }
+        if (sync <= 0) {
+          return { ok: false, reason: '422 RPM_THRESHOLD_NOT_MET: Synchronous interactive patient call minutes must be > 0 for CPT 99457.' };
+        }
+        return { ok: true, reason: '' };
+      }
+
+      // ---------- SVG Visual Components ----------
+      function svgRingGauge(pct, color, trackColor) {
+        var clamped = Math.max(0, Math.min(100, pct));
+        var r = 23;
+        var circ = 2 * Math.PI * r;
+        var offset = circ * (1 - clamped / 100);
+        return (
+          '<svg class="ring-svg" viewBox="0 0 58 58" aria-hidden="true">' +
+            '<circle cx="29" cy="29" r="' + r + '" fill="none" stroke="' + (trackColor || 'rgba(255,255,255,0.14)') + '" stroke-width="6"></circle>' +
+            '<circle cx="29" cy="29" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="6" stroke-linecap="round" ' +
+              'stroke-dasharray="' + circ.toFixed(2) + '" stroke-dashoffset="' + offset.toFixed(2) + '" transform="rotate(-90 29 29)"></circle>' +
+            '<text x="29" y="33" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">' + Math.round(clamped) + '%</text>' +
+          '</svg>'
+        );
+      }
+
+      function svgSignalBars(quality) {
+        var levels = { LTE_STRONG: 4, LTE_GOOD: 3, LTE_WEAK: 1, PENDING_ACTIVATION: 0 };
+        var active = levels[quality] != null ? levels[quality] : 2;
+        var activeColor = active >= 3 ? '#059669' : (active === 1 ? '#d97706' : '#94a3b8');
+        var bars = '';
+        for (var i = 0; i < 4; i++) {
+          var h = 4 + i * 3;
+          var y = 14 - h;
+          var x = 1 + i * 4;
+          var fill = i < active ? activeColor : '#cbd5e1';
+          bars += '<rect x="' + x + '" y="' + y + '" width="2.8" height="' + h + '" rx="0.8" fill="' + fill + '"></rect>';
+        }
+        var labelMap = {
+          LTE_STRONG: 'LTE Strong',
+          LTE_GOOD: 'LTE Good',
+          LTE_WEAK: 'LTE Weak',
+          PENDING_ACTIVATION: 'Pending SIM'
+        };
+        return (
+          '<span class="hw-stat ' + (active === 1 ? 'low' : '') + '" title="Cellular signal: ' + esc(labelMap[quality] || quality || 'Unknown') + '">' +
+            '<svg width="18" height="15" viewBox="0 0 18 15" aria-hidden="true">' + bars + '</svg>' +
+            '<span>' + esc(labelMap[quality] || 'Unknown') + '</span>' +
+          '</span>'
+        );
+      }
+
+      function svgPathwayMiniChart(avgTx, pct99454, pct99457) {
+        var txW = Math.min(100, Math.round((avgTx / 24) * 100));
+        var tickX = Math.round((16 / 24) * 100);
+        return (
+          '<svg width="150" height="22" viewBox="0 0 150 22" aria-label="Average transmission days vs 16-day goal">' +
+            '<rect x="0" y="7" width="150" height="8" rx="4" fill="#e5e9f2"></rect>' +
+            '<rect x="0" y="7" width="' + Math.round(txW * 1.5) + '" height="8" rx="4" fill="' + (avgTx >= 16 ? '#059669' : '#d97706') + '"></rect>' +
+            '<line x1="' + Math.round(tickX * 1.5) + '" y1="2" x2="' + Math.round(tickX * 1.5) + '" y2="20" stroke="#172137" stroke-width="2"></line>' +
+          '</svg>'
+        );
+      }
+
+      // ---------- Filtering ----------
+      function getCycleScopedLogs() {
+        if (state.filters.cycle === 'ALL') return state.timeLogs.slice();
+        return state.timeLogs.filter(function (l) { return l.cycleMonth === state.filters.cycle; });
+      }
+
+      function matchesDeviceFilters(device, ignorePathway) {
+        if (!device) return false;
+        if (!ignorePathway && state.filters.pathway !== 'ALL' && device.pathwayType !== state.filters.pathway) return false;
+        if (state.filters.status !== 'ALL' && device.status !== state.filters.status) return false;
+
+        var activePair = pickActiveLogForDevice(device);
+        var log = activePair.log;
+        var txDays = num(device.currentCycleTransmissionDays);
+        var totalMin = num(log ? log.totalBillableMinutes : 0);
+        var syncMin = num(log ? log.synchronousPatientCallMinutes : 0);
+
+        if (state.filters.cpt !== 'ALL') {
+          if (state.filters.cpt === 'ELIGIBLE_99454' && txDays < 16) return false;
+          if (state.filters.cpt === 'ELIGIBLE_99457' && !(totalMin >= 20 && syncMin > 0)) return false;
+          if (state.filters.cpt === 'NEAR_THRESHOLD' && !(totalMin < 20 && totalMin >= 15)) return false;
+          if (state.filters.cpt === 'NEEDS_99453' && Boolean(device.setupEducatedAt)) return false;
+          if (state.filters.cpt === 'READY_MD_SIGN' && !(log && log.status === 'READY_FOR_MD_SIGN')) return false;
+          if (state.filters.cpt === 'BILLED_LOCKED') {
+            var hasLocked = getLogsForDevice(device.id, device.patientId).logs.some(function (l) { return l.status === 'BILLED_LOCKED'; });
+            if (!hasLocked) return false;
+          }
+        }
+
+        if (state.filters.cycle !== 'ALL') {
+          var logsInCycle = getLogsForDevice(device.id, device.patientId).logs.some(function (l) { return l.cycleMonth === state.filters.cycle; });
+          if (!logsInCycle) return false;
+        }
+
+        var term = state.filters.search.trim().toLowerCase();
+        if (term) {
+          var pat = getPatient(device.patientId);
+          var prov = getProvider(device.orderingProviderId);
+          var hay = [
+            device.enrollmentRef,
+            device.pathwayType,
+            device.deviceCategory,
+            device.deviceSerialImei,
+            device.status,
+            pat ? patientFullName(pat) : '',
+            pat ? pat.mrn : '',
+            prov ? providerFullName(prov) : '',
+            log ? (log.recordCode || log.logRef || '') : ''
+          ].join(' ').toLowerCase();
+          if (hay.indexOf(term) === -1) return false;
+        }
+        return true;
+      }
+
+      function getFilteredDevices() {
+        return state.devices.filter(function (d) { return matchesDeviceFilters(d, false); });
+      }
+
+      function getFilteredTimeLogs() {
+        var logs = getCycleScopedLogs();
+        var term = state.filters.search.trim().toLowerCase();
+        return logs.filter(function (log) {
+          var dev = getDevice(log.deviceId);
+          if (state.filters.pathway !== 'ALL' && (!dev || dev.pathwayType !== state.filters.pathway)) return false;
+          if (state.filters.status !== 'ALL' && (!dev || dev.status !== state.filters.status)) return false;
+          var totalMin = num(log.totalBillableMinutes);
+          var syncMin = num(log.synchronousPatientCallMinutes);
+          var txDays = Math.max(num(log.transmissionDaysCount), num(dev ? dev.currentCycleTransmissionDays : 0));
+          if (state.filters.cpt === 'ELIGIBLE_99454' && txDays < 16) return false;
+          if (state.filters.cpt === 'ELIGIBLE_99457' && !(totalMin >= 20 && syncMin > 0)) return false;
+          if (state.filters.cpt === 'NEAR_THRESHOLD' && !(totalMin < 20 && totalMin >= 15)) return false;
+          if (state.filters.cpt === 'NEEDS_99453' && (!dev || Boolean(dev.setupEducatedAt))) return false;
+          if (state.filters.cpt === 'READY_MD_SIGN' && log.status !== 'READY_FOR_MD_SIGN') return false;
+          if (state.filters.cpt === 'BILLED_LOCKED' && log.status !== 'BILLED_LOCKED') return false;
+          if (term) {
+            var pat = getPatient(log.patientId);
+            var prov = getProvider(log.supervisingProviderId);
+            var hay = [
+              log.recordCode, log.logRef, log.cycleMonth, log.status,
+              dev ? dev.enrollmentRef : '',
+              dev ? dev.pathwayType : '',
+              dev ? dev.deviceSerialImei : '',
+              pat ? patientFullName(pat) : '',
+              pat ? pat.mrn : '',
+              prov ? providerFullName(prov) : ''
+            ].join(' ').toLowerCase();
+            if (hay.indexOf(term) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      // ---------- Navigation Helper (Entity Path Routing Only) ----------
+      function navigateToDetail(deviceId, enrollmentRef) {
+        persistFilters();
+        if (window.rapiderApi && typeof window.rapiderApi.navigate === 'function') {
+          try {
+            window.rapiderApi.navigate(['rpm-patient-detail', deviceId]);
+            return;
+          } catch (_) {}
+        }
+        window.location.hash = '#/rpm-patient-detail/' + encodeURIComponent(deviceId);
+        toast('Opening 30-day RPM flowsheet for ' + (enrollmentRef || 'device') + '…', 'info');
+      }
+
+      // ---------- Render Band 1: Bento Summary ----------
+      function renderBento() {
+        var el = document.getElementById('bentoSummary');
+        if (!el) return;
+
+        var totalDevices = state.devices.length;
+        var met99454 = state.devices.filter(function (d) { return num(d.currentCycleTransmissionDays) >= 16; }).length;
+        var pct99454 = totalDevices > 0 ? (met99454 / totalDevices) * 100 : 0;
+
+        var scopedLogs = getCycleScopedLogs();
+        var totalLogs = scopedLogs.length;
+        var met99457 = scopedLogs.filter(function (l) { return num(l.totalBillableMinutes) >= 20 && num(l.synchronousPatientCallMinutes) > 0; }).length;
+        var pct99457 = totalLogs > 0 ? (met99457 / totalLogs) * 100 : 0;
+
+        var totalMins = scopedLogs.reduce(function (acc, l) { return acc + num(l.totalBillableMinutes); }, 0);
+        var adherenceCount = state.devices.filter(function (d) { return d.status === 'ADHERENCE_RISK'; }).length;
+        var pendingSetupCount = state.devices.filter(function (d) { return !d.setupEducatedAt || d.status === 'PENDING_SETUP'; }).length;
+        var educatedCount = state.devices.filter(function (d) { return Boolean(d.setupEducatedAt); }).length;
+
+        var readyMdCount = scopedLogs.filter(function (l) { return l.status === 'READY_FOR_MD_SIGN'; }).length;
+        var billedLockedCount = scopedLogs.filter(function (l) { return l.status === 'BILLED_LOCKED'; }).length;
+
+        // Near-threshold quick win (<= 5 min shy of 20 min)
+        var nearLogs = state.timeLogs.filter(function (l) {
+          var m = num(l.totalBillableMinutes);
+          return l.status !== 'BILLED_LOCKED' && m < 20 && m >= 15;
+        }).sort(function (a, b) { return num(b.totalBillableMinutes) - num(a.totalBillableMinutes); });
+        var spotlight = nearLogs[0] || null;
+        var spotPat = spotlight ? getPatient(spotlight.patientId) : null;
+        var spotGap = spotlight ? Math.max(0.5, 20 - num(spotlight.totalBillableMinutes)) : 0;
+
+        var cycleLabel = state.filters.cycle === 'ALL' ? '2026-11 & 2026-12' : state.filters.cycle;
+
+        var spotlightHtml = '';
+        if (spotlight) {
+          var spotPct = Math.min(100, (num(spotlight.totalBillableMinutes) / 20) * 100);
+          spotlightHtml =
+            '<div class="bento-card">' +
+              '<div>' +
+                '<div class="bento-kicker"><span>Near-Threshold Quick Win</span><span class="bento-icon primary"><i class="fas fa-stopwatch"></i></span></div>' +
+                '<div class="bento-value primary tabular" style="margin-top:6px">' + formatMin(spotGap) + ' min left</div>' +
+                '<div class="bento-detail" style="margin-top:4px"><strong>' + esc(patientFullName(spotPat)) + '</strong> · ' + esc(getLogRef(spotlight)) + '<br>' +
+                  '<span class="tabular">' + formatMin(spotlight.totalBillableMinutes) + ' / 20.0 min</span> (' + num(spotlight.transmissionDaysCount) + '/16d met)</div>' +
+                '<div class="bento-mini-bar" style="margin-top:8px"><span style="width:' + spotPct.toFixed(0) + '%"></span></div>' +
+              '</div>' +
+              '<div class="bento-foot">' +
+                '<span class="tag tag-primary">Unlocks CPT 99457</span>' +
+                '<button type="button" class="btn xs primary" data-open-log="' + esc(spotlight.id) + '" data-suggested-min="' + formatMin(spotGap) + '" style="color: #ffffff !important;">' +
+                  '<i class="fas fa-plus"></i><span>Log ' + formatMin(spotGap) + 'm</span>' +
+                '</button>' +
+              '</div>' +
+            '</div>';
+        } else {
+          spotlightHtml =
+            '<div class="bento-card">' +
+              '<div>' +
+                '<div class="bento-kicker"><span>Near-Threshold Quick Win</span><span class="bento-icon ok"><i class="fas fa-check-double"></i></span></div>' +
+                '<div class="bento-value ok tabular" style="margin-top:6px">0 pending</div>' +
+                '<div class="bento-detail" style="margin-top:4px">All active logs near 20.0 minutes have already unlocked <strong>CPT 99457</strong> eligibility.</div>' +
+              '</div>' +
+              '<div class="bento-foot">' +
+                '<span class="tag tag-ok">All quick wins captured</span>' +
+                '<button type="button" class="btn xs" data-quick-cpt="ELIGIBLE_99457">View 99457</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        el.innerHTML =
+          '<div class="bento-card hero">' +
+            '<div class="hero-head">' +
+              '<div>' +
+                '<div class="hero-eyebrow">Monthly CMS Billing Capture</div>' +
+                '<h2 class="hero-title">CPT 99454 &amp; 99457 Attainment</h2>' +
+              '</div>' +
+              '<span class="hero-cycle-pill tabular"><i class="far fa-calendar-alt"></i> ' + esc(cycleLabel) + '</span>' +
+            '</div>' +
+            '<div class="rings-row">' +
+              '<div class="ring-widget">' +
+                svgRingGauge(pct99454, '#34d399') +
+                '<div class="ring-meta">' +
+                  '<span class="ring-code">CPT 99454</span>' +
+                  '<span class="ring-ratio tabular">' + met99454 + ' / ' + totalDevices + '</span>' +
+                  '<span class="ring-sub">Devices &ge; 16 tx days</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="ring-widget">' +
+                svgRingGauge(pct99457, '#a78bfa') +
+                '<div class="ring-meta">' +
+                  '<span class="ring-code">CPT 99457</span>' +
+                  '<span class="ring-ratio tabular">' + met99457 + ' / ' + totalLogs + '</span>' +
+                  '<span class="ring-sub">Logs &ge; 20m + sync call</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="hero-foot">' +
+              '<span class="tabular"><strong style="color:#fff">' + formatMin(totalMins) + ' min</strong> total billable · <strong>' + educatedCount + '/' + totalDevices + '</strong> CPT 99453 educated</span>' +
+              '<a href="#/virtual-care-analytics"><span>Analytics Studio</span><i class="fas fa-arrow-right"></i></a>' +
+            '</div>' +
+          '</div>' +
+          spotlightHtml +
+          '<div class="bento-card">' +
+            '<div>' +
+              '<div class="bento-kicker"><span>Adherence &amp; Hardware Watch</span><span class="bento-icon warn"><i class="fas fa-battery-quarter"></i></span></div>' +
+              '<div class="bento-value warn tabular" style="margin-top:6px">' + adherenceCount + ' risk · ' + pendingSetupCount + ' setup</div>' +
+              '<div class="bento-detail" style="margin-top:4px">' +
+                (adherenceCount > 0 ? 'Low transmission cadence (&lt;16d), battery &le;25%, or weak LTE flagged for <strong>#155 outreach</strong>.' : 'Zero devices currently flagged for adherence risk.') +
+              '</div>' +
+            '</div>' +
+            '<div class="bento-foot">' +
+              '<span class="tag ' + (adherenceCount > 0 ? 'tag-warn' : 'tag-ok') + '">' + (adherenceCount > 0 ? 'Needs #155 Nudge' : 'Fleet Healthy') + '</span>' +
+              '<button type="button" class="btn xs warn-outline" data-quick-status="ADHERENCE_RISK">Isolate Risk</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="bento-card">' +
+            '<div>' +
+              '<div class="bento-kicker"><span>MD Sign-Off &amp; #154 Queue</span><span class="bento-icon ok"><i class="fas fa-file-signature"></i></span></div>' +
+              '<div class="bento-value ok tabular" style="margin-top:6px">' + readyMdCount + ' ready · ' + billedLockedCount + ' locked</div>' +
+              '<div class="bento-detail" style="margin-top:4px">Verified cycles ready for supervising physician attestation and immutable <strong>#154</strong> claim handoff.</div>' +
+            '</div>' +
+            '<div class="bento-foot">' +
+              '<span class="tag tag-ok">CPT 99453: ' + educatedCount + '/' + totalDevices + '</span>' +
+              '<button type="button" class="btn xs" data-switch-view="billing">Open Matrix</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      // ---------- Render Band 2: Pathway Pills & #activeFilterTagsBar ----------
+      function renderFilterChrome() {
+        var pillsEl = document.getElementById('pathwayPills');
+        if (pillsEl) {
+          var order = ['ALL', 'HEART_FAILURE', 'HYPERTENSION', 'HIGH_RISK_OB', 'DIABETES', 'COPD'];
+          pillsEl.innerHTML = order.map(function (key) {
+            var count = state.devices.filter(function (d) {
+              if (key !== 'ALL' && d.pathwayType !== key) return false;
+              return true;
+            }).length;
+            var meta = key === 'ALL' ? { label: 'All Pathways', icon: 'fa-layer-group' } : (PATHWAY_META[key] || { label: key, icon: 'fa-stethoscope' });
+            var active = state.filters.pathway === key ? ' active' : '';
+            return (
+              '<button type="button" class="pill-btn' + active + '" data-pathway="' + esc(key) + '">' +
+                '<i class="fas ' + esc(meta.icon) + '"></i>' +
+                '<span>' + esc(meta.label) + '</span>' +
+                '<span class="pill-count tabular">' + count + '</span>' +
+              '</button>'
+            );
+          }).join('');
+        }
+
+        // Active Filter Tags Bar
+        var bar = document.getElementById('activeFilterTagsBar');
+        var chipsEl = document.getElementById('activeFilterChips');
+        var chips = [];
+        if (state.filters.search.trim()) {
+          chips.push({ key: 'search', label: 'Search: "' + state.filters.search.trim() + '"' });
+        }
+        if (state.filters.pathway !== 'ALL') {
+          chips.push({ key: 'pathway', label: 'Pathway: "' + state.filters.pathway + '"' });
+        }
+        if (state.filters.status !== 'ALL') {
+          chips.push({ key: 'status', label: 'Status: "' + state.filters.status + '"' });
+        }
+        if (state.filters.cpt !== 'ALL') {
+          chips.push({ key: 'cpt', label: 'CPT: "' + state.filters.cpt + '"' });
+        }
+        if (state.filters.cycle !== 'ALL') {
+          chips.push({ key: 'cycle', label: 'Cycle: "' + state.filters.cycle + '"' });
+        }
+
+        if (bar && chipsEl) {
+          if (chips.length > 0) {
+            bar.classList.remove('hidden');
+            chipsEl.innerHTML = chips.map(function (c) {
+              return (
+                '<span class="filter-chip">' +
+                  '<span>' + esc(c.label) + '</span>' +
+                  '<button type="button" data-remove-filter="' + esc(c.key) + '" aria-label="Remove ' + esc(c.key) + ' filter">' +
+                    '<i class="fas fa-times"></i>' +
+                  '</button>' +
+                '</span>'
+              );
+            }).join('');
+          } else {
+            bar.classList.add('hidden');
+            chipsEl.innerHTML = '';
+          }
+        }
+      }
+
+      // ---------- Render Band 3A: Cohort Progress Tracker Card Grid ----------
+      function renderCohortCards(container) {
+        var devices = getFilteredDevices();
+        var countLabel = document.getElementById('resultCountLabel');
+        if (countLabel) countLabel.textContent = 'Showing ' + devices.length + ' of ' + state.devices.length + ' devices';
+
+        if (devices.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-icon"><i class="fas fa-filter"></i></div>' +
+              '<h3>No enrolled RPM devices match your active filters</h3>' +
+              '<p>Try clearing your pathway, status, or CPT readiness filters — or enroll a new patient device into a cellular RPM monitoring pathway.</p>' +
+              '<div class="empty-actions">' +
+                '<button type="button" class="btn" id="emptyResetBtn"><i class="fas fa-times-circle"></i><span>Clear all filters</span></button>' +
+                '<a class="btn primary" href="#/enroll-rpm-drawer" style="color: #ffffff !important;"><i class="fas fa-plus"></i><span>Enroll RPM Device</span></a>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
+
+        var cardsHtml = devices.map(function (dev) {
+          var pat = getPatient(dev.patientId);
+          var prov = getProvider(dev.orderingProviderId);
+          var activeAlerts = getDeviceActiveAlerts(dev.id);
+          var hasCrit = activeAlerts.some(function (a) { return a.severity === 'CRITICAL'; });
+          var pair = pickActiveLogForDevice(dev);
+          var log = pair.log;
+          var isShared = pair.isSharedPatientLog;
+
+          var pathway = PATHWAY_META[dev.pathwayType] || { label: dev.pathwayType, icon: 'fa-stethoscope' };
+          var cat = DEVICE_CAT_META[dev.deviceCategory] || { label: dev.deviceCategory, icon: 'fa-microchip' };
+          var st = STATUS_META[dev.status] || { label: dev.status, cls: 'tag-neutral', icon: 'fa-circle' };
+
+          var txDays = num(dev.currentCycleTransmissionDays);
+          var txPct = Math.min(100, (txDays / 24) * 100);
+          var txTickPct = (16 / 24) * 100;
+          var txMet = txDays >= 16;
+          var txBarCls = txMet ? 'tx-ok' : (txDays >= 8 ? 'tx-warn' : 'tx-low');
+          var txBoxCls = txMet ? 'met' : (dev.status === 'ADHERENCE_RISK' ? 'risk' : '');
+
+          var revMin = num(log ? log.clinicalReviewMinutes : 0);
+          var syncMin = num(log ? log.synchronousPatientCallMinutes : 0);
+          var totalMin = num(log ? log.totalBillableMinutes : 0);
+          var minMaxScale = 45;
+          var revPct = Math.min(100, (revMin / minMaxScale) * 100);
+          var syncPct = Math.min(Math.max(0, 100 - revPct), (syncMin / minMaxScale) * 100);
+          var tick20 = (20 / minMaxScale) * 100;
+          var tick40 = (40 / minMaxScale) * 100;
+          var met99457 = totalMin >= 20 && syncMin > 0;
+          var near99457 = !met99457 && totalMin >= 15 && totalMin < 20;
+
+          var batt = num(dev.batteryPct);
+          var battCls = batt <= 25 ? 'crit' : (batt <= 40 ? 'low' : '');
+
+          var eligible = computeEligibleCpt(dev, log);
+          var cptChips = [];
+          if (dev.setupEducatedAt) cptChips.push('<span class="cpt-chip earned" title="Setup educated ' + esc(fmtDateShort(dev.setupEducatedAt)) + '"><i class="fas fa-check"></i> 99453</span>');
+          else cptChips.push('<span class="cpt-chip pending"><i class="fas fa-clock"></i> 99453 Pending</span>');
+
+          if (txMet) cptChips.push('<span class="cpt-chip earned"><i class="fas fa-check"></i> 99454</span>');
+          else cptChips.push('<span class="cpt-chip">' + (16 - txDays) + 'd to 99454</span>');
+
+          if (eligible.indexOf('99457') !== -1) cptChips.push('<span class="cpt-chip earned"><i class="fas fa-check"></i> 99457</span>');
+          else if (near99457) cptChips.push('<span class="cpt-chip pending">' + formatMin(20 - totalMin) + 'm to 99457</span>');
+          else cptChips.push('<span class="cpt-chip">99457</span>');
+
+          if (eligible.indexOf('99458') !== -1) cptChips.push('<span class="cpt-chip locked"><i class="fas fa-star"></i> 99458</span>');
+
+          // Cadence mini-bar (16 segments)
+          var cadenceHtml = '';
+          for (var c = 0; c < 16; c++) {
+            var filled = c < Math.min(16, txDays);
+            cadenceHtml += '<span class="cadence-dot' + (filled ? (' on' + (txMet ? '' : ' risk')) : '') + '"></span>';
+          }
+
+          var signCheck = canMdSignLog(log);
+          var signBtnHtml = '';
+          if (log && log.status === 'BILLED_LOCKED') {
+            signBtnHtml = '<span class="tag tag-primary"><i class="fas fa-lock"></i> Billed · #154</span>';
+          } else if (log && signCheck.ok) {
+            signBtnHtml = '<button type="button" class="btn sm ok" data-open-sign="' + esc(log.id) + '" style="color: #ffffff !important;"><i class="fas fa-file-signature"></i><span>MD Sign Cycle</span></button>';
+          } else if (log) {
+            signBtnHtml = '<button type="button" class="btn sm guarded" data-guarded-sign="' + esc(log.id) + '" title="' + esc(signCheck.reason) + '"><i class="fas fa-lock"></i><span>MD Sign</span></button>';
+          }
+
+          var actionPrimary = '';
+          if (!dev.setupEducatedAt || dev.status === 'PENDING_SETUP') {
+            actionPrimary = '<button type="button" class="btn sm primary" data-open-setup="' + esc(dev.id) + '" style="color: #ffffff !important;"><i class="fas fa-check-circle"></i><span>Complete 99453</span></button>';
+          } else if (dev.status === 'ADHERENCE_RISK' || txDays < 16) {
+            var nudged = Boolean(state.nudgedDevices[dev.id]);
+            actionPrimary = '<button type="button" class="btn sm ' + (nudged ? 'ok-outline' : 'warn-outline') + '" data-open-nudge="' + esc(dev.id) + '"><i class="fas ' + (nudged ? 'fa-check' : 'fa-paper-plane') + '"></i><span>' + (nudged ? '#155 Sent' : 'Send #155 Nudge') + '</span></button>';
+          }
+
+          var alertBannerHtml = '';
+          if (activeAlerts.length > 0) {
+            var topAlert = activeAlerts.sort(function (a, b) {
+              return (a.severity === 'CRITICAL' ? 0 : 1) - (b.severity === 'CRITICAL' ? 0 : 1);
+            })[0];
+            alertBannerHtml =
+              '<a class="alert-link ' + (topAlert.severity === 'CRITICAL' ? '' : 'warn') + '" href="#/rpm-triage-alerts">' +
+                '<i class="fas ' + (topAlert.severity === 'CRITICAL' ? 'fa-exclamation-triangle' : 'fa-exclamation-circle') + '"></i>' +
+                '<span>' + esc(topAlert.readingRef || 'Alert') + ': ' + esc(topAlert.metricName) + ' ' +
+                  (topAlert.secondaryValue && topAlert.unit === 'mmHg' ? (num(topAlert.primaryValue) + '/' + num(topAlert.secondaryValue)) : num(topAlert.primaryValue)) +
+                  ' ' + esc(topAlert.unit) + '</span>' +
+              '</a>';
+          }
+
+          var thresholdsObj = parseJsonSafe(dev.alertThresholds, {});
+          var thText = '';
+          if (thresholdsObj && (thresholdsObj.minNormal != null || thresholdsObj.maxNormal != null)) {
+            thText = 'Normal ' + num(thresholdsObj.minNormal) + '–' + num(thresholdsObj.maxNormal) +
+              (thresholdsObj.criticalHigh != null ? ' · Crit >' + num(thresholdsObj.criticalHigh) : '') +
+              (thresholdsObj.criticalLow != null ? ' / <' + num(thresholdsObj.criticalLow) : '');
+          }
+
+          return (
+            '<article class="cohort-card status-' + esc(dev.status) + (hasCrit ? ' has-crit-alert' : '') + '">' +
+              '<div class="cc-head">' +
+                '<div class="cc-id-block">' +
+                  '<div class="cc-ref-row">' +
+                    '<a class="primary-id-link tabular" href="#/rpm-patient-detail/' + encodeURIComponent(dev.id) + '" data-nav-detail="' + esc(dev.id) + '" data-record-code="' + esc(dev.enrollmentRef) + '">' + esc(dev.enrollmentRef) + '</a>' +
+                    '<span class="tag tag-info"><i class="fas ' + esc(pathway.icon) + '"></i><span>' + esc(pathway.label) + '</span></span>' +
+                  '</div>' +
+                  '<div class="cc-patient-name">' + esc(patientFullName(pat)) + '</div>' +
+                  '<div class="cc-patient-sub">' +
+                    '<span class="tabular">' + esc(pat ? pat.mrn : 'MRN Pending') + '</span>' +
+                    '<span>·</span>' +
+                    '<span>' + esc(providerFullName(prov)) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="cc-badges">' +
+                  '<span class="tag ' + esc(st.cls) + '"><i class="fas ' + esc(st.icon) + '"></i><span>' + esc(st.label) + '</span></span>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="hw-strip">' +
+                '<div class="hw-device-name">' +
+                  '<span class="hw-device-icon"><i class="fas ' + esc(cat.icon) + '"></i></span>' +
+                  '<span>' + esc(cat.label) + '</span>' +
+                '</div>' +
+                '<div class="hw-metrics">' +
+                  '<span class="hw-stat tabular" title="IMEI: ' + esc(dev.deviceSerialImei || 'Unassigned') + '"><i class="fas fa-barcode"></i> IMEI ' + esc(maskImei(dev.deviceSerialImei)) + '</span>' +
+                  '<span class="hw-stat tabular ' + battCls + '" title="Battery level: ' + batt + '%">' +
+                    '<span class="batt-track"><span class="batt-fill ' + battCls + '" style="width:' + Math.max(4, Math.min(100, batt)) + '%"></span></span>' +
+                    '<span>' + batt + '%</span>' +
+                  '</span>' +
+                  svgSignalBars(dev.signalQuality) +
+                '</div>' +
+              '</div>' +
+
+              '<div class="meters-stack">' +
+                '<div class="meter-box ' + txBoxCls + '">' +
+                  '<div class="meter-head">' +
+                    '<span class="meter-title">Tx Days (CPT 99454)</span>' +
+                    '<span class="meter-value tabular ' + (txMet ? 'ok' : (dev.status === 'ADHERENCE_RISK' ? 'warn' : '')) + '">' + txDays + ' / 16 d</span>' +
+                  '</div>' +
+                  '<div class="bar-wrap-labeled">' +
+                    '<div class="threshold-bar">' +
+                      '<div class="threshold-bar-inner">' +
+                        '<span class="bar-seg ' + txBarCls + '" style="width:' + txPct.toFixed(1) + '%"></span>' +
+                      '</div>' +
+                      '<span class="threshold-tick" style="left:' + txTickPct.toFixed(1) + '%" data-label="16d"></span>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="cadence-dots" aria-hidden="true">' + cadenceHtml + '</div>' +
+                  '<div class="meter-foot">' +
+                    '<span>' + (txMet ? '<i class="fas fa-check-circle" style="color:var(--ok)"></i> 99454 threshold met' : (16 - txDays) + ' more days needed') + '</span>' +
+                    (thText ? '<span class="tabular" title="Configured alert thresholds">' + esc(thText) + '</span>' : '') +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="meter-box ' + (met99457 ? 'met' : (near99457 ? 'risk' : '')) + '">' +
+                  '<div class="meter-head">' +
+                    '<span class="meter-title">Minutes (CPT 99457 · ' + esc(log ? log.cycleMonth : '—') + ')</span>' +
+                    '<span class="meter-value tabular ' + (met99457 ? 'ok' : (near99457 ? 'warn' : '')) + '">' + formatMin(totalMin) + ' / 20 m</span>' +
+                  '</div>' +
+                  '<div class="bar-wrap-labeled">' +
+                    '<div class="threshold-bar">' +
+                      '<div class="threshold-bar-inner">' +
+                        '<span class="bar-seg min-review" style="width:' + revPct.toFixed(1) + '%"></span>' +
+                        '<span class="bar-seg min-sync" style="width:' + syncPct.toFixed(1) + '%"></span>' +
+                      '</div>' +
+                      '<span class="threshold-tick" style="left:' + tick20.toFixed(1) + '%" data-label="20m"></span>' +
+                      '<span class="threshold-tick" style="left:' + tick40.toFixed(1) + '%" data-label="40m"></span>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="meter-foot tabular">' +
+                    '<span><span class="legend-dot" style="background:var(--primary)"></span>' + formatMin(revMin) + 'm rev</span>' +
+                    '<span><span class="legend-dot" style="background:#059669"></span>' + formatMin(syncMin) + 'm sync</span>' +
+                    (syncMin === 0 ? '<span class="sync-warning"><i class="fas fa-phone-slash"></i> Sync call req.</span>' : '') +
+                  '</div>' +
+                  (isShared && log ? '<div class="shared-note"><i class="fas fa-link"></i><span>Patient-level minutes shared via ' + esc(getLogRef(log)) + ' (anti-double-bill)</span></div>' : '') +
+                '</div>' +
+              '</div>' +
+
+              '<div class="cc-mid-row">' +
+                '<div class="cpt-cluster">' + cptChips.join('') + '</div>' +
+                alertBannerHtml +
+              '</div>' +
+
+              (dev.operationalSummary ? '<p class="cc-summary">' + esc(dev.operationalSummary) + '</p>' : '') +
+
+              '<div class="cc-actions">' +
+                '<div class="cc-actions-left">' +
+                  (log && log.status !== 'BILLED_LOCKED'
+                    ? '<button type="button" class="btn sm" data-open-log="' + esc(log.id) + '"><i class="fas fa-stopwatch" style="color:var(--primary)"></i><span>Log Minutes</span></button>'
+                    : '') +
+                  actionPrimary +
+                  signBtnHtml +
+                '</div>' +
+                '<div class="cc-actions-right">' +
+                  '<a class="btn sm quiet" href="#/rpm-patient-detail/' + encodeURIComponent(dev.id) + '" data-nav-detail="' + esc(dev.id) + '">' +
+                    '<span>30-Day Flowsheet</span><i class="fas fa-arrow-right"></i>' +
+                  '</a>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        container.innerHTML = '<div class="cohorts-grid">' + cardsHtml + '</div>';
+      }
+
+      // ---------- Render Band 3B: Pathway Cohort Swimlanes ----------
+      function renderPathwayLanes(container) {
+        var devices = getFilteredDevices();
+        var countLabel = document.getElementById('resultCountLabel');
+        if (countLabel) countLabel.textContent = 'Showing ' + devices.length + ' devices across pathways';
+
+        if (devices.length === 0) {
+          renderCohortCards(container);
+          return;
+        }
+
+        var groups = {};
+        devices.forEach(function (d) {
+          var k = d.pathwayType || 'OTHER';
+          if (!groups[k]) groups[k] = [];
+          groups[k].push(d);
+        });
+
+        var laneHtml = Object.keys(groups).map(function (key) {
+          var list = groups[key];
+          var meta = PATHWAY_META[key] || { label: key, icon: 'fa-stethoscope', desc: 'Remote monitoring cohort' };
+          var avgTx = list.reduce(function (s, d) { return s + num(d.currentCycleTransmissionDays); }, 0) / list.length;
+          var met54 = list.filter(function (d) { return num(d.currentCycleTransmissionDays) >= 16; }).length;
+          var met57 = list.filter(function (d) {
+            var p = pickActiveLogForDevice(d);
+            return p.log && num(p.log.totalBillableMinutes) >= 20 && num(p.log.synchronousPatientCallMinutes) > 0;
+          }).length;
+
+          var tiles = list.map(function (dev) {
+            var pat = getPatient(dev.patientId);
+            var pair = pickActiveLogForDevice(dev);
+            var log = pair.log;
+            var tx = num(dev.currentCycleTransmissionDays);
+            var mins = num(log ? log.totalBillableMinutes : 0);
+            var st = STATUS_META[dev.status] || { label: dev.status, cls: 'tag-neutral', icon: 'fa-circle' };
+            return (
+              '<div class="lane-tile status-' + esc(dev.status) + '">' +
+                '<div class="lt-top">' +
+                  '<a class="primary-id-link tabular" href="#/rpm-patient-detail/' + encodeURIComponent(dev.id) + '" data-nav-detail="' + esc(dev.id) + '">' + esc(dev.enrollmentRef) + '</a>' +
+                  '<span class="tag ' + esc(st.cls) + '">' + esc(st.label) + '</span>' +
+                '</div>' +
+                '<div style="font-size:13.5px;font-weight:700;color:var(--ink)">' + esc(patientFullName(pat)) + ' <span style="font-weight:500;color:var(--muted);font-size:11.5px">· ' + esc(pat ? pat.mrn : '') + '</span></div>' +
+                '<div class="lt-bars">' +
+                  '<div>' +
+                    '<div class="lt-bar-label"><span>99454 Days</span><span class="tabular">' + tx + '/16d</span></div>' +
+                    '<div class="bento-mini-bar"><span style="width:' + Math.min(100, Math.round((tx / 16) * 100)) + '%;background:' + (tx >= 16 ? '#059669' : '#d97706') + '"></span></div>' +
+                  '</div>' +
+                  '<div>' +
+                    '<div class="lt-bar-label"><span>99457 Mins</span><span class="tabular">' + formatMin(mins) + '/20m</span></div>' +
+                    '<div class="bento-mini-bar"><span style="width:' + Math.min(100, Math.round((mins / 20) * 100)) + '%;background:' + (mins >= 20 ? '#6854df' : '#d97706') + '"></span></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:4px">' +
+                  '<span class="hw-stat tabular"><i class="fas fa-battery-half"></i> ' + num(dev.batteryPct) + '%</span>' +
+                  '<a class="btn xs" href="#/rpm-patient-detail/' + encodeURIComponent(dev.id) + '" data-nav-detail="' + esc(dev.id) + '">Flowsheet <i class="fas fa-arrow-right"></i></a>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          return (
+            '<section class="lane-panel">' +
+              '<div class="lane-head">' +
+                '<div class="lane-title-block">' +
+                  '<h3><i class="fas ' + esc(meta.icon) + '" style="color:var(--primary)"></i><span>' + esc(meta.label) + ' Cohort</span> <span class="tag tag-neutral tabular">' + list.length + ' devices</span></h3>' +
+                  '<p>' + esc(meta.desc) + '</p>' +
+                '</div>' +
+                '<div class="lane-metrics">' +
+                  '<div class="lane-chart-wrap tabular"><span>Avg Tx: <strong style="color:var(--ink)">' + avgTx.toFixed(1) + 'd</strong></span>' + svgPathwayMiniChart(avgTx, met54, met57) + '</div>' +
+                  '<span class="tag tag-ok tabular">99454: ' + met54 + '/' + list.length + '</span>' +
+                  '<span class="tag tag-primary tabular">99457: ' + met57 + '/' + list.length + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="lane-tiles">' + tiles + '</div>' +
+            '</section>'
+          );
+        }).join('');
+
+        container.innerHTML = '<div class="lanes-stack">' + laneHtml + '</div>';
+      }
+
+      // ---------- Render Band 3C: Monthly CPT Billing Readiness Matrix ----------
+      function renderBillingMatrix(container) {
+        var logs = getFilteredTimeLogs();
+        var countLabel = document.getElementById('resultCountLabel');
+        if (countLabel) countLabel.textContent = 'Showing ' + logs.length + ' monthly billing logs';
+
+        var cols = [
+          { key: 'READY_FOR_MD_SIGN', title: 'Ready for MD Sign', icon: 'fa-file-signature', color: '#047857' },
+          { key: 'ACCUMULATING', title: 'Accumulating', icon: 'fa-hourglass-half', color: '#b45309' },
+          { key: 'BILLED_LOCKED', title: 'Billed & Locked (#154)', icon: 'fa-lock', color: '#6854df' }
+        ];
+
+        var toolbar =
+          '<div class="billing-toolbar">' +
+            '<div class="billing-toolbar-info">' +
+              '<strong>Monthly CPT Billing Readiness Matrix (CMS 4-Point Guardrail Verification)</strong>' +
+              '<span>Logs require <code>setupEducatedAt</code> (99453), <code>&ge; 16</code> tx days (99454), and <code>&ge; 20m</code> with synchronous patient call &gt; 0 (99457).</span>' +
+            '</div>' +
+            '<button type="button" class="btn sm" id="btnExportBillingCsv">' +
+              '<i class="fas fa-download" style="color:var(--primary)"></i><span>Export #154 Readiness CSV</span>' +
+            '</button>' +
+          '</div>';
+
+        var colsHtml = cols.map(function (col) {
+          var items = logs.filter(function (l) { return l.status === col.key; });
+          var body = '';
+          if (items.length === 0) {
+            body = '<div style="padding:20px 10px;text-align:center;font-size:12px;color:var(--muted)">No billing logs in ' + esc(col.title) + '.</div>';
+          } else {
+            body = items.map(function (log, idx) {
+              var pat = getPatient(log.patientId);
+              var dev = getDevice(log.deviceId);
+              var prov = getProvider(log.supervisingProviderId);
+              var tx = Math.max(num(log.transmissionDaysCount), num(dev ? dev.currentCycleTransmissionDays : 0));
+              var total = num(log.totalBillableMinutes);
+              var sync = num(log.synchronousPatientCallMinutes);
+              var rev = num(log.clinicalReviewMinutes);
+              var educated = Boolean(dev && dev.setupEducatedAt);
+              var eligible = computeEligibleCpt(dev, log);
+              var entries = Array.isArray(log.timeEntries) ? log.timeEntries : parseJsonSafe(log.timeEntries, []);
+              var isExpanded = Boolean(state.expandedLogs[log.id]);
+              var signCheck = canMdSignLog(log);
+
+              var entriesHtml = '';
+              if (isExpanded) {
+                entriesHtml = '<div class="entries-list">' + (entries.length ? entries.map(function (e) {
+                  return (
+                    '<div class="entry-item">' +
+                      '<div class="entry-item-top">' +
+                        '<span>' + esc(e.staffUserId || 'Clinician') + '</span>' +
+                        '<span class="tabular">' + formatMin(e.minutes) + 'm · ' + (e.isInteractiveCall ? '<span style="color:var(--ok)">Sync Call</span>' : '<span style="color:var(--primary)">Chart Review</span>') + '</span>' +
+                      '</div>' +
+                      '<div class="entry-item-sum">' + esc(fmtDateTimeShort(e.loggedAt)) + ' — ' + esc(e.summary || '') + '</div>' +
+                    '</div>'
+                  );
+                }).join('') : '<div class="entry-item"><span class="entry-item-sum">No entries recorded yet.</span></div>') + '</div>';
+              }
+
+              return (
+                '<article class="billing-card">' +
+                  '<div class="bc-head">' +
+                    '<div>' +
+                      '<div class="bc-ref tabular">' + esc(getLogRef(log, idx)) + ' · ' + esc(log.cycleMonth) + '</div>' +
+                      '<div class="bc-name">' + esc(patientFullName(pat)) + '</div>' +
+                      '<div class="bc-sub">' + esc(pat ? pat.mrn : '') + ' · ' + esc(providerFullName(prov)) + '</div>' +
+                    '</div>' +
+                    (dev ? '<a class="btn xs quiet" href="#/rpm-patient-detail/' + encodeURIComponent(dev.id) + '" data-nav-detail="' + esc(dev.id) + '" title="Open Flowsheet"><i class="fas fa-external-link-alt"></i></a>' : '') +
+                  '</div>' +
+
+                  '<div class="cms-checklist">' +
+                    '<div class="cms-check ' + (educated ? 'pass' : 'fail') + '"><i class="fas ' + (educated ? 'fa-check' : 'fa-clock') + '"></i><span>99453 Setup</span></div>' +
+                    '<div class="cms-check ' + (tx >= 16 ? 'pass' : 'fail') + ' tabular"><i class="fas ' + (tx >= 16 ? 'fa-check' : 'fa-times') + '"></i><span>' + tx + '/16d (99454)</span></div>' +
+                    '<div class="cms-check ' + (total >= 20 ? 'pass' : 'fail') + ' tabular"><i class="fas ' + (total >= 20 ? 'fa-check' : 'fa-times') + '"></i><span>' + formatMin(total) + '/20m</span></div>' +
+                    '<div class="cms-check ' + (sync > 0 ? 'pass' : 'fail') + ' tabular"><i class="fas ' + (sync > 0 ? 'fa-phone' : 'fa-phone-slash') + '"></i><span>Sync ' + formatMin(sync) + 'm</span></div>' +
+                  '</div>' +
+
+                  '<div class="superbill-box tabular">' +
+                    '<span><strong>#154 Codes:</strong> ' + (eligible.length ? esc(eligible.join(', ')) : 'None eligible yet') + '</span>' +
+                    '<span>' + formatMin(rev) + 'm rev + ' + formatMin(sync) + 'm sync</span>' +
+                  '</div>' +
+
+                  '<button type="button" class="entries-toggle" data-toggle-entries="' + esc(log.id) + '">' +
+                    '<span><i class="fas fa-list-ul"></i> Itemized Time Entries (' + entries.length + ')</span>' +
+                    '<i class="fas ' + (isExpanded ? 'fa-chevron-up' : 'fa-chevron-down') + '"></i>' +
+                  '</button>' +
+                  entriesHtml +
+
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-top:4px">' +
+                    (log.status !== 'BILLED_LOCKED'
+                      ? '<button type="button" class="btn xs" data-open-log="' + esc(log.id) + '"><i class="fas fa-plus"></i><span>Log Mins</span></button>'
+                      : '<span class="tag tag-primary tabular"><i class="fas fa-lock"></i> Locked ' + esc(fmtDateShort(log.billingHandedOffAt)) + '</span>') +
+                    (log.status === 'READY_FOR_MD_SIGN' && signCheck.ok
+                      ? '<button type="button" class="btn xs ok" data-open-sign="' + esc(log.id) + '" style="color: #ffffff !important;"><i class="fas fa-check"></i><span>Sign &amp; Lock</span></button>'
+                      : (log.status === 'ACCUMULATING'
+                        ? '<button type="button" class="btn xs guarded" data-guarded-sign="' + esc(log.id) + '"><i class="fas fa-lock"></i><span>Guardrail Locked</span></button>'
+                        : '')) +
+                  '</div>' +
+                '</article>'
+              );
+            }).join('');
+          }
+
+          return (
+            '<div class="matrix-col">' +
+              '<div class="matrix-col-head">' +
+                '<span class="matrix-col-title"><i class="fas ' + esc(col.icon) + '" style="color:' + col.color + '"></i><span>' + esc(col.title) + '</span></span>' +
+                '<span class="tag tag-neutral tabular">' + items.length + '</span>' +
+              '</div>' +
+              body +
+            '</div>'
+          );
+        }).join('');
+
+        container.innerHTML = toolbar + '<div class="matrix-cols" style="margin-top:14px">' + colsHtml + '</div>';
+      }
+
+      function renderAll() {
+        syncFilterControls();
+        renderBento();
+        renderFilterChrome();
+        var container = document.getElementById('workspaceContainer');
+        if (!container) return;
+        if (state.view === 'lanes') renderPathwayLanes(container);
+        else if (state.view === 'billing') renderBillingMatrix(container);
+        else renderCohortCards(container);
+      }
+
+      // ---------- CSV Export (#154 Billing Readiness) ----------
+      function exportBillingCsv() {
+        var logs = getFilteredTimeLogs();
+        var header = ['LogRef', 'CycleMonth', 'PatientMRN', 'PatientName', 'EnrollmentRef', 'Pathway', 'TxDays', 'ReviewMins', 'SyncCallMins', 'TotalBillableMins', 'EligibleCPT', 'Status', 'BilledHandedOffAt'];
+        var rows = logs.map(function (l, idx) {
+          var pat = getPatient(l.patientId);
+          var dev = getDevice(l.deviceId);
+          var cpt = computeEligibleCpt(dev, l).join(' ');
+          return [
+            getLogRef(l, idx),
+            l.cycleMonth || '',
+            pat ? pat.mrn : '',
+            patientFullName(pat),
+            dev ? dev.enrollmentRef : '',
+            dev ? dev.pathwayType : '',
+            num(l.transmissionDaysCount),
+            formatMin(l.clinicalReviewMinutes),
+            formatMin(l.synchronousPatientCallMinutes),
+            formatMin(l.totalBillableMinutes),
+            cpt,
+            l.status || '',
+            l.billingHandedOffAt || ''
+          ].map(function (cell) {
+            return '"' + String(cell).replace(/"/g, '""') + '"';
+          }).join(',');
+        });
+        var csv = [header.join(',')].concat(rows).join('\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'rpm-cpt-billing-readiness-' + (state.filters.cycle === 'ALL' ? 'all' : state.filters.cycle) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast('Exported ' + logs.length + ' RPM monthly billing readiness rows to CSV.', 'success');
+      }
+
+      // ---------- Modals ----------
+      function openModal(id) {
+        var m = document.getElementById(id);
+        if (m) m.classList.remove('hidden');
+      }
+      function closeModal(id) {
+        var m = document.getElementById(id);
+        if (m) m.classList.add('hidden');
+      }
+
+      function openLogMinutesModal(logId, suggestedMin) {
+        var log = getLogById(logId);
+        if (!log) return;
+        if (log.status === 'BILLED_LOCKED') {
+          toast('This billing cycle is BILLED_LOCKED and immutable.', 'warning');
+          return;
+        }
+        var pat = getPatient(log.patientId);
+        document.getElementById('logTargetId').value = log.id;
+        document.getElementById('modalLogSubtitle').textContent = getLogRef(log) + ' · ' + patientFullName(pat) + ' (' + log.cycleMonth + ')';
+        document.getElementById('logMinutesInput').value = suggestedMin || '2.0';
+        document.getElementById('logInteractiveCheckbox').checked = num(log.synchronousPatientCallMinutes) === 0;
+        document.getElementById('logSummaryInput').value = suggestedMin ? 'Targeted end-of-month biometric trend review to complete CPT 99457 threshold.' : '';
+        updateLogLivePreview();
+        openModal('modalLogMinutes');
+      }
+
+      function updateLogLivePreview() {
+        var log = getLogById(document.getElementById('logTargetId').value);
+        if (!log) return;
+        var addMin = Math.max(0, num(document.getElementById('logMinutesInput').value));
+        var isSync = document.getElementById('logInteractiveCheckbox').checked;
+        var newTotal = num(log.totalBillableMinutes) + addMin;
+        var newSync = num(log.synchronousPatientCallMinutes) + (isSync ? addMin : 0);
+        var unlocks57 = newTotal >= 20 && newSync > 0;
+        var unlocks58 = newTotal >= 40 && newSync > 0;
+        var badge = unlocks58
+          ? '<span class="tag tag-primary"><i class="fas fa-star"></i> Unlocks 99457 + 99458</span>'
+          : (unlocks57 ? '<span class="tag tag-ok"><i class="fas fa-check-circle"></i> Meets CPT 99457</span>' : '<span class="tag tag-warn">' + formatMin(Math.max(0, 20 - newTotal)) + 'm short of 99457</span>');
+        document.getElementById('logLivePreview').innerHTML =
+          '<span class="tabular">Projected total: <strong>' + formatMin(newTotal) + ' min</strong> (' + formatMin(newSync) + 'm sync)</span>' + badge;
+      }
+
+      function openAdherenceNudgeModal(deviceId) {
+        var dev = getDevice(deviceId);
+        if (!dev) return;
+        var pat = getPatient(dev.patientId);
+        var tx = num(dev.currentCycleTransmissionDays);
+        var missing = Math.max(0, 16 - tx);
+        document.getElementById('nudgeDeviceId').value = dev.id;
+        document.getElementById('nudgeRecipient').value = pat ? (pat.mobilePhone || dev.emergencyCaregiverPhone || '') : (dev.emergencyCaregiverPhone || '');
+        var issues = [];
+        if (missing > 0) issues.push(missing + ' more transmission days needed for CPT 99454 (' + tx + '/16)');
+        if (num(dev.batteryPct) <= 25) issues.push('battery critically low (' + num(dev.batteryPct) + '%)');
+        if (dev.signalQuality === 'LTE_WEAK') issues.push('weak LTE signal reported');
+        document.getElementById('nudgeRiskCallout').innerHTML =
+          '<i class="fas fa-exclamation-triangle"></i><div><strong>' + esc(dev.enrollmentRef) + ' · ' + esc(patientFullName(pat)) + ':</strong> ' +
+          esc(issues.length ? issues.join('; ') : 'Proactive check-in to sustain daily adherence.') + '</div>';
+        document.getElementById('nudgeMessage').value =
+          'Hi ' + (pat ? (pat.chosenName || pat.legalFirstName) : 'there') + ', this is Clearview Health Care Team. ' +
+          'We noticed your monitoring device has recorded ' + tx + ' of 16 days this month' +
+          (num(dev.batteryPct) <= 25 ? ' and its battery is at ' + num(dev.batteryPct) + '%' : '') +
+          '. Please charge it near a window and take a reading today, or call us if you need help.';
+        openModal('modalAdherenceNudge');
+      }
+
+      function openMdSignModal(logId) {
+        var log = getLogById(logId);
+        if (!log) return;
+        var check = canMdSignLog(log);
+        if (!check.ok) {
+          toast(check.reason, 'warning');
+          return;
+        }
+        var pat = getPatient(log.patientId);
+        var dev = getDevice(log.deviceId);
+        var eligible = computeEligibleCpt(dev, log);
+        document.getElementById('signLogId').value = log.id;
+        document.getElementById('signAttestCheck').checked = false;
+        document.getElementById('signSummaryBox').innerHTML =
+          '<i class="fas fa-check-circle"></i><div><strong>' + esc(getLogRef(log)) + ' · ' + esc(patientFullName(pat)) + ' (' + esc(log.cycleMonth) + ')</strong><br>' +
+          '<span class="tabular">' + num(log.transmissionDaysCount) + ' tx days · ' + formatMin(log.totalBillableMinutes) + ' total min (' + formatMin(log.synchronousPatientCallMinutes) + 'm sync call)</span><br>' +
+          'Eligible CPT codes queued for #154: <strong>' + esc(eligible.join(', ')) + '</strong></div>';
+        var provSel = document.getElementById('signProviderSelect');
+        provSel.innerHTML = state.providers
+          .filter(function (p) { return !p.requiresSupervisingCosign; })
+          .map(function (p) {
+            var sel = p.id === log.supervisingProviderId ? ' selected' : '';
+            return '<option value="' + esc(p.id) + '"' + sel + '>' + esc(providerFullName(p)) + ' (' + esc(p.specialty) + ')</option>';
+          }).join('');
+        openModal('modalMdSign');
+      }
+
+      function openSetupModal(deviceId) {
+        var dev = getDevice(deviceId);
+        if (!dev) return;
+        var pat = getPatient(dev.patientId);
+        var cat = DEVICE_CAT_META[dev.deviceCategory] || { label: dev.deviceCategory };
+        document.getElementById('setupDeviceId').value = dev.id;
+        document.getElementById('setupTestReadingCheck').checked = false;
+        document.getElementById('setupNoteInput').value = 'Completed initial RN onboarding call; patient demonstrated ' + cat.label.toLowerCase() + ' use and confirmed cellular upload.';
+        document.getElementById('setupInfoBox').innerHTML =
+          '<i class="fas fa-box-open"></i><div><strong>' + esc(dev.enrollmentRef) + ' · ' + esc(patientFullName(pat)) + '</strong><br>' +
+          'Device: ' + esc(cat.label) + ' (IMEI ' + esc(maskImei(dev.deviceSerialImei)) + '). Recording <code>setupEducatedAt</code> activates monitoring and unlocks one-time <strong>CPT 99453</strong>.</div>';
+        openModal('modalSetupEducation');
+      }
+
+      // ---------- Copilot Grounded Responder ----------
+      function buildCopilotAnswer(prompt) {
+        var p = prompt.toLowerCase();
+        var nearLogs = state.timeLogs.filter(function (l) {
+          var m = num(l.totalBillableMinutes);
+          return l.status !== 'BILLED_LOCKED' && m < 20 && m >= 15;
+        });
+        var riskDevs = state.devices.filter(function (d) { return d.status === 'ADHERENCE_RISK' || num(d.currentCycleTransmissionDays) < 16; });
+        var pendingSetup = state.devices.filter(function (d) { return !d.setupEducatedAt || d.status === 'PENDING_SETUP'; });
+        var lowBatt = state.devices.filter(function (d) { return num(d.batteryPct) <= 25 || d.signalQuality === 'LTE_WEAK'; });
+        var readySign = state.timeLogs.filter(function (l) { return l.status === 'READY_FOR_MD_SIGN'; });
+
+        if (p.indexOf('battery') !== -1 || p.indexOf('lte') !== -1 || p.indexOf('99453') !== -1 || p.indexOf('hardware') !== -1) {
+          var lines = [];
+          lowBatt.forEach(function (d) {
+            var pat = getPatient(d.patientId);
+            lines.push('<li><strong>' + esc(d.enrollmentRef) + '</strong> (' + esc(patientFullName(pat)) + '): Battery <strong>' + num(d.batteryPct) + '%</strong>, signal <code>' + esc(d.signalQuality) + '</code> — dispatch charger/relocation reminder via #155.</li>');
+          });
+          pendingSetup.forEach(function (d) {
+            var pat = getPatient(d.patientId);
+            lines.push('<li><strong>' + esc(d.enrollmentRef) + '</strong> (' + esc(patientFullName(pat)) + '): <code>PENDING_SETUP</code> — RN education call unlocks one-time <strong>CPT 99453</strong>.</li>');
+          });
+          return '<strong>Hardware &amp; Onboarding Summary</strong><ul>' + (lines.length ? lines.join('') : '<li>All devices report healthy battery, signal, and completed 99453 education.</li>') + '</ul>';
+        }
+
+        if (p.indexOf('sign') !== -1 || p.indexOf('154') !== -1 || p.indexOf('ready') !== -1 || p.indexOf('locked') !== -1) {
+          var rLines = readySign.map(function (l) {
+            var pat = getPatient(l.patientId);
+            var dev = getDevice(l.deviceId);
+            return '<li><strong>' + esc(getLogRef(l)) + '</strong> (' + esc(patientFullName(pat)) + ' · ' + esc(l.cycleMonth) + '): ' +
+              num(l.transmissionDaysCount) + '/16d, ' + formatMin(l.totalBillableMinutes) + 'm (' + formatMin(l.synchronousPatientCallMinutes) + 'm sync) — eligible: <code>' + esc(computeEligibleCpt(dev, l).join(', ')) + '</code>.</li>';
+          });
+          return '<strong>Supervising MD Sign-Off Queue (' + readySign.length + ' ready)</strong><ul>' + (rLines.length ? rLines.join('') : '<li>No logs are currently awaiting MD signature.</li>') + '</ul>';
+        }
+
+        var bullets = [];
+        nearLogs.forEach(function (l) {
+          var pat = getPatient(l.patientId);
+          var gap = 20 - num(l.totalBillableMinutes);
+          bullets.push('<li><strong>Within 5m of CPT 99457:</strong> ' + esc(getLogRef(l)) + ' — <strong>' + esc(patientFullName(pat)) + '</strong> (' + esc(l.cycleMonth) + ') is at <strong>' + formatMin(l.totalBillableMinutes) + ' / 20.0 min</strong> (only <strong>' + formatMin(gap) + 'm</strong> needed; ' + num(l.transmissionDaysCount) + '/16d met).</li>');
+        });
+        riskDevs.forEach(function (d) {
+          var pat = getPatient(d.patientId);
+          bullets.push('<li><strong>&lt;16 Transmission Days:</strong> ' + esc(d.enrollmentRef) + ' — <strong>' + esc(patientFullName(pat)) + '</strong> has <strong>' + num(d.currentCycleTransmissionDays) + ' / 16 days</strong> (<code>' + esc(d.status) + '</code>, battery ' + num(d.batteryPct) + '%).</li>');
+        });
+        return '<strong>RPM Compliance &amp; Revenue Capture Brief</strong><ul>' + (bullets.length ? bullets.join('') : '<li>All enrolled devices meet 16-day transmission and 20-minute thresholds.</li>') + '</ul>';
+      }
+
+      function submitCopilotQuery(text) {
+        var q = String(text || '').trim();
+        if (!q) return;
+        var thread = document.getElementById('copilotThread');
+        var userEl = document.createElement('div');
+        userEl.className = 'copilot-msg user';
+        userEl.textContent = q;
+        thread.appendChild(userEl);
+
+        var aiEl = document.createElement('div');
+        aiEl.className = 'copilot-msg ai';
+        aiEl.innerHTML = buildCopilotAnswer(q);
+        thread.appendChild(aiEl);
+        thread.scrollTop = thread.scrollHeight;
+
+        if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+          try {
+            window.rapiderApi.broadcast('RAPIDER_AI_ASSISTANT_QUERY', {
+              appSlug: 'telemedicine-and-virtual-care',
+              route: 'rpm-devices-cohorts',
+              prompt: q,
+              recordSummary: {
+                deviceCount: state.devices.length,
+                timeLogCount: state.timeLogs.length,
+                activeCycle: state.filters.cycle
+              }
+            });
+          } catch (_) {}
+        }
+      }
+
+      // ---------- Data Loading (Live SWR + Preview Fallback) ----------
+      async function loadData() {
+        var modeEl = document.getElementById('dataModeLabel');
+        var hasSdk = Boolean(window.rapiderApi && typeof window.rapiderApi.findSWR === 'function');
+
+        if (!hasSdk) {
+          var pv = buildPreviewDataset();
+          state.mode = 'preview';
+          state.devices = pv.devices;
+          state.timeLogs = pv.timeLogs;
+          state.patients = pv.patients;
+          state.providers = pv.providers;
+          state.alerts = pv.alerts;
+          if (modeEl) modeEl.textContent = 'Preview Mode · 6 devices / 6 logs';
+          renderAll();
+          return;
+        }
+
+        state.mode = 'live';
+        if (modeEl) modeEl.textContent = 'Live SWR Syncing…';
+
+        try {
+          var filterClean = function (arr) {
+            return Array.isArray(arr) ? arr.filter(function (i) { return i && i.isDeleted !== true; }) : [];
+          };
+
+          var results = await Promise.all([
+            window.rapiderApi.findSWR('HltRemotePatientDevice', { order: ['enrollmentRef ASC'] }).catch(function () { return []; }),
+            window.rapiderApi.findSWR('HltRpmMonthlyTimeLog', { order: ['cycleMonth DESC'] }).catch(function () { return []; }),
+            window.rapiderApi.findSWR('HltPatient', {}).catch(function () { return []; }),
+            window.rapiderApi.findSWR('HltProviderProfile', {}).catch(function () { return []; }),
+            window.rapiderApi.findSWR('HltRpmReadingAlert', {}).catch(function () { return []; }),
+            typeof window.rapiderApi.countSWR === 'function' ? window.rapiderApi.countSWR('HltRemotePatientDevice', {}).catch(function () { return null; }) : Promise.resolve(null),
+            typeof window.rapiderApi.countSWR === 'function' ? window.rapiderApi.countSWR('HltRpmMonthlyTimeLog', {}).catch(function () { return null; }) : Promise.resolve(null)
+          ]);
+
+          var devices = filterClean(results[0]);
+          var logs = filterClean(results[1]);
+
+          // Companion alias fallback if canonical model returned empty
+          if (devices.length === 0) {
+            var aliasDevs = filterClean(await window.rapiderApi.findSWR('HltRpmDeviceAssignment', {}).catch(function () { return []; }));
+            if (aliasDevs.length > 0) {
+              devices = aliasDevs;
+              state.deviceSourceModel = 'HltRpmDeviceAssignment';
+            }
+          }
+          if (logs.length === 0) {
+            var aliasLogs = filterClean(await window.rapiderApi.findSWR('HltRpmCareTimeLog', {}).catch(function () { return []; }));
+            if (aliasLogs.length > 0) {
+              logs = aliasLogs;
+              state.timeLogSourceModel = 'HltRpmCareTimeLog';
+            }
+          }
+
+          var pvFallback = buildPreviewDataset();
+          state.devices = devices.length ? devices : pvFallback.devices;
+          state.timeLogs = logs.length ? logs : pvFallback.timeLogs;
+          state.patients = filterClean(results[2]).length ? filterClean(results[2]) : pvFallback.patients;
+          state.providers = filterClean(results[3]).length ? filterClean(results[3]) : pvFallback.providers;
+          state.alerts = filterClean(results[4]).length ? filterClean(results[4]) : pvFallback.alerts;
+
+          if (modeEl) {
+            modeEl.textContent = (devices.length || logs.length)
+              ? 'Live SWR · ' + state.devices.length + ' devices / ' + state.timeLogs.length + ' logs'
+              : 'Preview Fallback · ' + state.devices.length + ' devices';
+          }
+          renderAll();
+        } catch (err) {
+          var pvErr = buildPreviewDataset();
+          state.mode = 'preview';
+          state.devices = pvErr.devices;
+          state.timeLogs = pvErr.timeLogs;
+          state.patients = pvErr.patients;
+          state.providers = pvErr.providers;
+          state.alerts = pvErr.alerts;
+          if (modeEl) modeEl.textContent = 'Preview Mode · Offline';
+          renderAll();
+        }
+      }
+
+      // ---------- Event Wiring ----------
+      function bindEvents() {
+        // Search
+        var searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+          searchInput.addEventListener('input', function () {
+            state.filters.search = searchInput.value;
+            persistFilters();
+            renderAll();
+          });
+        }
+
+        // Selects
+        var statusFilter = document.getElementById('statusFilter');
+        if (statusFilter) {
+          statusFilter.addEventListener('change', function () {
+            state.filters.status = statusFilter.value;
+            persistFilters();
+            renderAll();
+          });
+        }
+        var cptFilter = document.getElementById('cptFilter');
+        if (cptFilter) {
+          cptFilter.addEventListener('change', function () {
+            state.filters.cpt = cptFilter.value;
+            persistFilters();
+            renderAll();
+          });
+        }
+
+        // Clear All
+        window.clearAllFilters = function () {
+          state.filters.search = '';
+          state.filters.pathway = 'ALL';
+          state.filters.status = 'ALL';
+          state.filters.cpt = 'ALL';
+          state.filters.cycle = 'ALL';
+          persistFilters();
+          renderAll();
+        };
+        var clearBtn = document.getElementById('btnClearAllFilters');
+        if (clearBtn) clearBtn.addEventListener('click', window.clearAllFilters);
+
+        // Live preview on Log Minutes modal inputs
+        var logMinIn = document.getElementById('logMinutesInput');
+        var logSyncIn = document.getElementById('logInteractiveCheckbox');
+        if (logMinIn) logMinIn.addEventListener('input', updateLogLivePreview);
+        if (logSyncIn) logSyncIn.addEventListener('change', updateLogLivePreview);
+
+        // Copilot Drawer open/close
+        var btnCopilot = document.getElementById('btnOpenCopilot');
+        var btnCloseCopilot = document.getElementById('btnCloseCopilot');
+        var copilotDrawer = document.getElementById('copilotDrawer');
+        if (btnCopilot) {
+          btnCopilot.addEventListener('click', function () {
+            copilotDrawer.classList.remove('hidden');
+            if (!document.getElementById('copilotThread').children.length) {
+              submitCopilotQuery('Which enrolled RPM patients are within 5 minutes of CPT 99457 eligibility or at risk of missing 16 transmission days?');
+            }
+          });
+        }
+        if (btnCloseCopilot) {
+          btnCloseCopilot.addEventListener('click', function () {
+            copilotDrawer.classList.add('hidden');
+          });
+        }
+        if (copilotDrawer) {
+          copilotDrawer.addEventListener('click', function (e) {
+            if (e.target === copilotDrawer) copilotDrawer.classList.add('hidden');
+          });
+        }
+        var copilotForm = document.getElementById('copilotForm');
+        if (copilotForm) {
+          copilotForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var inp = document.getElementById('copilotInput');
+            if (!inp.value.trim()) return;
+            submitCopilotQuery(inp.value);
+            inp.value = '';
+          });
+        }
+
+        // Form 1: Log Minutes (Optimistic + finally reset)
+        document.getElementById('formLogMinutes').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var btn = document.getElementById('btnSubmitLogMinutes');
+          var origHtml = btn.innerHTML;
+          var logId = document.getElementById('logTargetId').value;
+          var minutes = Math.round(num(document.getElementById('logMinutesInput').value) * 10) / 10;
+          var isInteractive = document.getElementById('logInteractiveCheckbox').checked;
+          var staff = document.getElementById('logStaffInput').value;
+          var summary = document.getElementById('logSummaryInput').value.trim();
+
+          var log = getLogById(logId);
+          if (!log || minutes <= 0 || !summary) return;
+
+          var prevSnapshot = JSON.parse(JSON.stringify(log));
+          var newEntry = {
+            loggedAt: new Date().toISOString(),
+            staffUserId: staff,
+            minutes: minutes,
+            isInteractiveCall: isInteractive,
+            summary: summary
+          };
+          var existingEntries = Array.isArray(log.timeEntries) ? log.timeEntries.slice() : parseJsonSafe(log.timeEntries, []);
+          existingEntries.push(newEntry);
+
+          var newRev = Math.round((num(log.clinicalReviewMinutes) + (isInteractive ? 0 : minutes)) * 10) / 10;
+          var newSync = Math.round((num(log.synchronousPatientCallMinutes) + (isInteractive ? minutes : 0)) * 10) / 10;
+          var newTotal = Math.round((newRev + newSync) * 10) / 10;
+          var dev = getDevice(log.deviceId);
+          var newStatus = (newTotal >= 20 && newSync > 0 && log.status === 'ACCUMULATING') ? 'READY_FOR_MD_SIGN' : log.status;
+          var patch = {
+            clinicalReviewMinutes: newRev,
+            synchronousPatientCallMinutes: newSync,
+            totalBillableMinutes: newTotal,
+            timeEntries: existingEntries,
+            status: newStatus,
+            eligibleCptCodes: computeEligibleCpt(dev, Object.assign({}, log, { totalBillableMinutes: newTotal, synchronousPatientCallMinutes: newSync }))
+          };
+
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Saving…</span>';
+          try {
+            // Optimistic update
+            state.timeLogs = state.timeLogs.map(function (it) {
+              return it.id === logId ? Object.assign({}, it, patch) : it;
+            });
+            clearEntityCache([state.timeLogSourceModel, 'HltRpmMonthlyTimeLog', 'HltRpmCareTimeLog']);
+            renderAll();
+
+            if (state.mode === 'live' && window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+              await window.rapiderApi.updateById(state.timeLogSourceModel, logId, patch);
+            }
+            if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+              try { window.rapiderApi.broadcast('RECORD_UPDATED', { entity: state.timeLogSourceModel, id: logId }); } catch (_) {}
+            }
+            closeModal('modalLogMinutes');
+            toast('Logged ' + formatMin(minutes) + ' min (' + (isInteractive ? 'Sync Call' : 'Review') + ') on ' + getLogRef(log) + (newStatus === 'READY_FOR_MD_SIGN' && prevSnapshot.status !== 'READY_FOR_MD_SIGN' ? ' — unlocked CPT 99457!' : '.'), 'success');
+          } catch (err) {
+            state.timeLogs = state.timeLogs.map(function (it) { return it.id === logId ? prevSnapshot : it; });
+            renderAll();
+            toast('Failed to save minutes: ' + (err && err.message ? err.message : 'Please retry.'), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+          }
+        });
+
+        // Form 2: Dispatch #155 Adherence Nudge
+        document.getElementById('formAdherenceNudge').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var btn = document.getElementById('btnSubmitNudge');
+          var origHtml = btn.innerHTML;
+          var devId = document.getElementById('nudgeDeviceId').value;
+          var channel = document.getElementById('nudgeChannel').value;
+          var dev = getDevice(devId);
+          if (!dev) return;
+
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Sending…</span>';
+          try {
+            state.nudgedDevices[devId] = { at: new Date().toISOString(), channel: channel };
+            if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+              try {
+                window.rapiderApi.broadcast('hlt.telehealth.rpmAdherence.atRisk', {
+                  deviceId: devId,
+                  enrollmentRef: dev.enrollmentRef,
+                  channel: channel,
+                  transmissionDays: num(dev.currentCycleTransmissionDays)
+                });
+              } catch (_) {}
+            }
+            renderAll();
+            closeModal('modalAdherenceNudge');
+            toast('#155 adherence nudge queued via ' + channel + ' for ' + dev.enrollmentRef + '.', 'success');
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+          }
+        });
+
+        // Form 3: MD Sign & Lock Billing Cycle
+        document.getElementById('formMdSign').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var btn = document.getElementById('btnSubmitMdSign');
+          var origHtml = btn.innerHTML;
+          var logId = document.getElementById('signLogId').value;
+          var log = getLogById(logId);
+          if (!log) return;
+
+          var check = canMdSignLog(log);
+          if (!check.ok) {
+            toast(check.reason, 'warning');
+            return;
+          }
+
+          var prevSnapshot = JSON.parse(JSON.stringify(log));
+          var nowIso = new Date().toISOString();
+          var patch = {
+            status: 'BILLED_LOCKED',
+            billingHandedOffAt: nowIso,
+            supervisingProviderId: document.getElementById('signProviderSelect').value
+          };
+
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Locking…</span>';
+          try {
+            state.timeLogs = state.timeLogs.map(function (it) { return it.id === logId ? Object.assign({}, it, patch) : it; });
+            clearEntityCache([state.timeLogSourceModel, 'HltRpmMonthlyTimeLog', 'HltRpmCareTimeLog']);
+            renderAll();
+            if (state.mode === 'live' && window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+              await window.rapiderApi.updateById(state.timeLogSourceModel, logId, patch);
+            }
+            if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+              try {
+                window.rapiderApi.broadcast('RECORD_UPDATED', { entity: state.timeLogSourceModel, id: logId });
+                window.rapiderApi.broadcast('hlt.telehealth.rpmCycle.billable', { logId: logId, ref: getLogRef(log), cycleMonth: log.cycleMonth });
+              } catch (_) {}
+            }
+            closeModal('modalMdSign');
+            toast(getLogRef(log) + ' signed & locked (BILLED_LOCKED). Superbill event handed off to #154.', 'success');
+          } catch (err) {
+            state.timeLogs = state.timeLogs.map(function (it) { return it.id === logId ? prevSnapshot : it; });
+            renderAll();
+            toast('Unable to lock billing cycle: ' + (err && err.message ? err.message : 'Please retry.'), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+          }
+        });
+
+        // Form 4: Complete CPT 99453 Setup Education
+        document.getElementById('formSetupEducation').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var btn = document.getElementById('btnSubmitSetup');
+          var origHtml = btn.innerHTML;
+          var devId = document.getElementById('setupDeviceId').value;
+          var dev = getDevice(devId);
+          if (!dev) return;
+
+          var prevSnapshot = JSON.parse(JSON.stringify(dev));
+          var nowIso = new Date().toISOString();
+          var patch = {
+            setupEducatedAt: nowIso,
+            status: 'ACTIVE_MONITORING',
+            signalQuality: dev.signalQuality === 'PENDING_ACTIVATION' ? 'LTE_GOOD' : dev.signalQuality,
+            operationalSummary: 'Setup educated (' + fmtDateShort(nowIso) + '); CPT 99453 unlocked and cellular transmissions active.'
+          };
+
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Activating…</span>';
+          try {
+            state.devices = state.devices.map(function (it) { return it.id === devId ? Object.assign({}, it, patch) : it; });
+            clearEntityCache([state.deviceSourceModel, 'HltRemotePatientDevice', 'HltRpmDeviceAssignment']);
+            renderAll();
+            if (state.mode === 'live' && window.rapiderApi && typeof window.rapiderApi.updateById === 'function') {
+              await window.rapiderApi.updateById(state.deviceSourceModel, devId, patch);
+            }
+            if (window.rapiderApi && typeof window.rapiderApi.broadcast === 'function') {
+              try { window.rapiderApi.broadcast('RECORD_UPDATED', { entity: state.deviceSourceModel, id: devId }); } catch (_) {}
+            }
+            closeModal('modalSetupEducation');
+            toast(dev.enrollmentRef + ' activated! CPT 99453 onboarding education recorded.', 'success');
+          } catch (err) {
+            state.devices = state.devices.map(function (it) { return it.id === devId ? prevSnapshot : it; });
+            renderAll();
+            toast('Failed to complete onboarding: ' + (err && err.message ? err.message : 'Please retry.'), 'error');
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+          }
+        });
+
+        // Delegated Click Handlers
+        document.addEventListener('click', function (e) {
+          var target = e.target;
+          if (!target || typeof target.closest !== 'function') return;
+
+          var closeModalBtn = target.closest('[data-close-modal]');
+          if (closeModalBtn) {
+            closeModal(closeModalBtn.getAttribute('data-close-modal'));
+            return;
+          }
+          if (target.classList && target.classList.contains('modal-backdrop')) {
+            target.classList.add('hidden');
+            return;
+          }
+
+          var cycleBtn = target.closest('#cycleSwitcher button[data-cycle]');
+          if (cycleBtn) {
+            state.filters.cycle = cycleBtn.getAttribute('data-cycle');
+            persistFilters();
+            renderAll();
+            return;
+          }
+
+          var viewBtn = target.closest('#viewSwitcher button[data-view]');
+          if (viewBtn) {
+            state.view = viewBtn.getAttribute('data-view');
+            persistFilters();
+            renderAll();
+            return;
+          }
+
+          var switchViewBtn = target.closest('[data-switch-view]');
+          if (switchViewBtn) {
+            state.view = switchViewBtn.getAttribute('data-switch-view');
+            persistFilters();
+            renderAll();
+            return;
+          }
+
+          var pathBtn = target.closest('[data-pathway]');
+          if (pathBtn) {
+            state.filters.pathway = pathBtn.getAttribute('data-pathway');
+            persistFilters();
+            renderAll();
+            return;
+          }
+
+          var quickStatusBtn = target.closest('[data-quick-status]');
+          if (quickStatusBtn) {
+            state.filters.status = quickStatusBtn.getAttribute('data-quick-status');
+            state.filters.pathway = 'ALL';
+            state.filters.cpt = 'ALL';
+            state.view = 'cards';
+            persistFilters();
+            renderAll();
+            return;
+          }
+
+          var quickCptBtn = target.closest('[data-quick-cpt]');
+          if (quickCptBtn) {
+            state.filters.cpt = quickCptBtn.getAttribute('data-quick-cpt');
+            persistFilters();
+            renderAll();
+            return;
+          }
+
+          var removeFilterBtn = target.closest('[data-remove-filter]');
+          if (removeFilterBtn) {
+            var fk = removeFilterBtn.getAttribute('data-remove-filter');
+            if (fk === 'search') state.filters.search = '';
+            else if (fk === 'pathway') state.filters.pathway = 'ALL';
+            else if (fk === 'status') state.filters.status = 'ALL';
+            else if (fk === 'cpt') state.filters.cpt = 'ALL';
+            else if (fk === 'cycle') state.filters.cycle = 'ALL';
+            persistFilters();
+            renderAll();
+            return;
+          }
+
+          if (target.closest('#emptyResetBtn')) {
+            window.clearAllFilters();
+            return;
+          }
+
+          var openLogBtn = target.closest('[data-open-log]');
+          if (openLogBtn) {
+            openLogMinutesModal(openLogBtn.getAttribute('data-open-log'), openLogBtn.getAttribute('data-suggested-min'));
+            return;
+          }
+
+          var openNudgeBtn = target.closest('[data-open-nudge]');
+          if (openNudgeBtn) {
+            openAdherenceNudgeModal(openNudgeBtn.getAttribute('data-open-nudge'));
+            return;
+          }
+
+          var openSignBtn = target.closest('[data-open-sign]');
+          if (openSignBtn) {
+            openMdSignModal(openSignBtn.getAttribute('data-open-sign'));
+            return;
+          }
+
+          var guardedSignBtn = target.closest('[data-guarded-sign]');
+          if (guardedSignBtn) {
+            var gLog = getLogById(guardedSignBtn.getAttribute('data-guarded-sign'));
+            var gRes = canMdSignLog(gLog);
+            toast(gRes.reason, 'warning');
+            return;
+          }
+
+          var openSetupBtn = target.closest('[data-open-setup]');
+          if (openSetupBtn) {
+            openSetupModal(openSetupBtn.getAttribute('data-open-setup'));
+            return;
+          }
+
+          var toggleEntriesBtn = target.closest('[data-toggle-entries]');
+          if (toggleEntriesBtn) {
+            var tid = toggleEntriesBtn.getAttribute('data-toggle-entries');
+            state.expandedLogs[tid] = !state.expandedLogs[tid];
+            renderAll();
+            return;
+          }
+
+          if (target.closest('#btnExportBillingCsv')) {
+            exportBillingCsv();
+            return;
+          }
+
+          var promptBtn = target.closest('[data-copilot-prompt]');
+          if (promptBtn) {
+            submitCopilotQuery(promptBtn.getAttribute('data-copilot-prompt'));
+            return;
+          }
+
+          var enrollLink = target.closest('#btnEnrollRpm');
+          if (enrollLink && window.rapiderApi && typeof window.rapiderApi.showPageDrawer === 'function') {
+            e.preventDefault();
+            window.rapiderApi.showPageDrawer({
+              route: 'enroll-rpm-drawer',
+              payload: { mode: 'rpm' },
+              title: 'Enroll RPM Device / New eConsult',
+              placement: 'right',
+              size: 'large'
+            });
+            return;
+          }
+
+          var navDetail = target.closest('[data-nav-detail]');
+          if (navDetail) {
+            e.preventDefault();
+            var did = navDetail.getAttribute('data-nav-detail');
+            var dev = getDevice(did);
+            navigateToDetail(did, dev ? dev.enrollmentRef : '');
+          }
+        });
+
+        // Escape key dismissal
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            ['modalLogMinutes', 'modalAdherenceNudge', 'modalMdSign', 'modalSetupEducation'].forEach(closeModal);
+            var cd = document.getElementById('copilotDrawer');
+            if (cd) cd.classList.add('hidden');
+          }
+        });
+
+        // Event bus refresh listener
+        if (window.rapiderApi && typeof window.rapiderApi.on === 'function') {
+          try {
+            window.rapiderApi.on('RECORD_CREATED', function () { loadData(); });
+            window.rapiderApi.on('RECORD_UPDATED', function () { loadData(); });
+          } catch (_) {}
+        }
+      }
+
+      // ---------- Init ----------
+      loadSavedFilters();
+      bindEvents();
+      loadData();
+    })();
+  </script>
+</body>
+</html>
