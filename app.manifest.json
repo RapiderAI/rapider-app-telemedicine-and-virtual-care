@@ -32,7 +32,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltAppointment",
-      "dataTableName": "HltAppointment",
       "sqlTableName": "hlt_appointment",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -132,7 +131,17 @@
             "PROCEDURE",
             "TELEHEALTH",
             "RECURRING_THERAPY"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "NEW_PATIENT",
+              "ESTABLISHED_FOLLOWUP",
+              "SAME_DAY_ACUTE",
+              "PROCEDURE",
+              "TELEHEALTH",
+              "RECURRING_THERAPY"
+            ]
+          }
         },
         {
           "name": "modality",
@@ -148,7 +157,13 @@
           "options": [
             "IN_PERSON",
             "TELEHEALTH"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "IN_PERSON",
+              "TELEHEALTH"
+            ]
+          }
         },
         {
           "name": "scheduledStartUtc",
@@ -237,7 +252,21 @@
             "CHECKED_OUT",
             "CANCELLED",
             "NO_SHOW"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "WAITLISTED",
+              "SCHEDULED",
+              "CONFIRMED",
+              "CHECKED_IN",
+              "ROOMED",
+              "IN_CONSULT",
+              "READY_FOR_CHECKOUT",
+              "CHECKED_OUT",
+              "CANCELLED",
+              "NO_SHOW"
+            ]
+          }
         },
         {
           "name": "version",
@@ -266,7 +295,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltEligibilityVerification",
-      "dataTableName": "HltEligibilityVerification",
       "sqlTableName": "hlt_eligibility_verification",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -360,7 +388,14 @@
             "X12_270_271_ELIGIBILITY",
             "X12_278_PRIOR_AUTH",
             "DAVINCI_CRD_CHECK"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "X12_270_271_ELIGIBILITY",
+              "X12_278_PRIOR_AUTH",
+              "DAVINCI_CRD_CHECK"
+            ]
+          }
         },
         {
           "name": "verifiedAt",
@@ -394,7 +429,18 @@
             "AUTH_APPROVED",
             "AUTH_DENIED",
             "ERROR_NEEDS_REVIEW"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "ACTIVE_COVERED",
+              "INACTIVE",
+              "OUT_OF_NETWORK",
+              "AUTH_REQUIRED",
+              "AUTH_APPROVED",
+              "AUTH_DENIED",
+              "ERROR_NEEDS_REVIEW"
+            ]
+          }
         },
         {
           "name": "currency",
@@ -522,7 +568,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltEncounterNote",
-      "dataTableName": "HltEncounterNote",
       "sqlTableName": "hlt_encounter_note",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -622,7 +667,17 @@
             "PROCEDURE",
             "ANNUAL_WELLNESS",
             "TRANSITION_OF_CARE"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "AMBULATORY_VISIT",
+              "TELEHEALTH",
+              "URGENT_CARE",
+              "PROCEDURE",
+              "ANNUAL_WELLNESS",
+              "TRANSITION_OF_CARE"
+            ]
+          }
         },
         {
           "name": "encounterDate",
@@ -760,7 +815,14 @@
             "NONE",
             "AI_DRAFT_UNVERIFIED",
             "CLINICIAN_REVIEWED"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "NONE",
+              "AI_DRAFT_UNVERIFIED",
+              "CLINICIAN_REVIEWED"
+            ]
+          }
         },
         {
           "name": "assessmentIcd10Codes",
@@ -820,7 +882,15 @@
             "PENDING_COSIGN",
             "SIGNED_LOCKED",
             "AMENDED"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "OPEN",
+              "PENDING_COSIGN",
+              "SIGNED_LOCKED",
+              "AMENDED"
+            ]
+          }
         },
         {
           "name": "version",
@@ -860,7 +930,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltMedicationPrescription",
-      "dataTableName": "HltMedicationPrescription",
       "sqlTableName": "hlt_medication_prescription",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -1030,7 +1099,16 @@
             "C_III",
             "C_IV",
             "C_V"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "NON_CONTROLLED",
+              "C_II",
+              "C_III",
+              "C_IV",
+              "C_V"
+            ]
+          }
         },
         {
           "name": "pharmacyName",
@@ -1088,7 +1166,18 @@
             "COMPLETED",
             "DISCONTINUED",
             "CANCELLED"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "DRAFT",
+              "PENDING_SIGN",
+              "ACTIVE_TRANSMITTED",
+              "HOME_REPORTED",
+              "COMPLETED",
+              "DISCONTINUED",
+              "CANCELLED"
+            ]
+          }
         },
         {
           "name": "version",
@@ -1128,7 +1217,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltPatient",
-      "dataTableName": "HltPatient",
       "sqlTableName": "hlt_patient",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -1256,7 +1344,15 @@
             "MALE",
             "OTHER",
             "UNKNOWN"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "FEMALE",
+              "MALE",
+              "OTHER",
+              "UNKNOWN"
+            ]
+          }
         },
         {
           "name": "genderIdentity",
@@ -1324,7 +1420,15 @@
             "DNR",
             "DNI",
             "COMFORT_CARE"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "FULL_CODE",
+              "DNR",
+              "DNI",
+              "COMFORT_CARE"
+            ]
+          }
         },
         {
           "name": "isRestrictedChart",
@@ -1353,7 +1457,15 @@
             "INACTIVE",
             "DECEASED",
             "MERGED"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "DECEASED",
+              "MERGED"
+            ]
+          }
         },
         {
           "name": "version",
@@ -1393,7 +1505,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltProblemCondition",
-      "dataTableName": "HltProblemCondition",
       "sqlTableName": "hlt_problem_condition",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -1509,7 +1620,17 @@
             "INACTIVE",
             "REMISSION",
             "RESOLVED"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "ACTIVE",
+              "RECURRENCE",
+              "RELAPSE",
+              "INACTIVE",
+              "REMISSION",
+              "RESOLVED"
+            ]
+          }
         },
         {
           "name": "verificationStatus",
@@ -1529,7 +1650,15 @@
             "PROVISIONAL",
             "DIFFERENTIAL",
             "REFUTED"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "CONFIRMED",
+              "PROVISIONAL",
+              "DIFFERENTIAL",
+              "REFUTED"
+            ]
+          }
         },
         {
           "name": "chronicity",
@@ -1547,7 +1676,14 @@
             "ACUTE",
             "CHRONIC",
             "HEALTH_MAINTENANCE"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "ACUTE",
+              "CHRONIC",
+              "HEALTH_MAINTENANCE"
+            ]
+          }
         },
         {
           "name": "onsetDate",
@@ -1619,7 +1755,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltProviderProfile",
-      "dataTableName": "HltProviderProfile",
       "sqlTableName": "hlt_provider_profile",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -1805,7 +1940,15 @@
             "ACTIVE",
             "SUSPENDED",
             "INACTIVE"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "PENDING_CREDENTIALING",
+              "ACTIVE",
+              "SUSPENDED",
+              "INACTIVE"
+            ]
+          }
         },
         {
           "name": "version",
@@ -1834,7 +1977,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltReferralOrder",
-      "dataTableName": "HltReferralOrder",
       "sqlTableName": "hlt_referral_order",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -1928,7 +2070,14 @@
             "INBOUND_TO_CLINIC",
             "OUTBOUND_EXTERNAL",
             "INTERNAL_SPECIALTY"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "INBOUND_TO_CLINIC",
+              "OUTBOUND_EXTERNAL",
+              "INTERNAL_SPECIALTY"
+            ]
+          }
         },
         {
           "name": "urgency",
@@ -1946,7 +2095,14 @@
             "ROUTINE",
             "URGENT",
             "STAT"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "ROUTINE",
+              "URGENT",
+              "STAT"
+            ]
+          }
         },
         {
           "name": "targetSpecialty",
@@ -2028,7 +2184,18 @@
             "LOOP_CLOSED",
             "EXPIRED",
             "CANCELLED"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "NEW_UNSCHEDULED",
+              "AUTH_PENDING",
+              "SCHEDULED",
+              "CONSULT_COMPLETED",
+              "LOOP_CLOSED",
+              "EXPIRED",
+              "CANCELLED"
+            ]
+          }
         },
         {
           "name": "version",
@@ -2068,7 +2235,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltRpmAlert",
-      "dataTableName": "HltRpmAlert",
       "sqlTableName": "hlt_rpm_alert",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -2218,7 +2384,14 @@
             "NORMAL",
             "WARNING",
             "CRITICAL"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "NORMAL",
+              "WARNING",
+              "CRITICAL"
+            ]
+          }
         },
         {
           "name": "triageResolutionNote",
@@ -2254,7 +2427,15 @@
             "TRIAGE_OPEN",
             "ESCALATED_MD",
             "RESOLVED_SIGNED"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "INGESTED",
+              "TRIAGE_OPEN",
+              "ESCALATED_MD",
+              "RESOLVED_SIGNED"
+            ]
+          }
         },
         {
           "name": "version",
@@ -2291,7 +2472,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltRpmCareTimeLog",
-      "dataTableName": "HltRpmCareTimeLog",
       "sqlTableName": "hlt_rpm_care_time_log",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -2458,7 +2638,14 @@
             "ACCUMULATING",
             "READY_FOR_MD_SIGN",
             "BILLED_LOCKED"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "ACCUMULATING",
+              "READY_FOR_MD_SIGN",
+              "BILLED_LOCKED"
+            ]
+          }
         },
         {
           "name": "version",
@@ -2514,7 +2701,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltRpmDeviceAssignment",
-      "dataTableName": "HltRpmDeviceAssignment",
       "sqlTableName": "hlt_rpm_device_assignment",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -2612,7 +2798,16 @@
             "DIABETES",
             "COPD",
             "HIGH_RISK_OB"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "HYPERTENSION",
+              "HEART_FAILURE",
+              "DIABETES",
+              "COPD",
+              "HIGH_RISK_OB"
+            ]
+          }
         },
         {
           "name": "deviceCategory",
@@ -2632,7 +2827,15 @@
             "GLUCOMETER",
             "CELLULAR_WEIGHT_SCALE",
             "PULSE_OXIMETER"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "CELLULAR_BP_CUFF",
+              "GLUCOMETER",
+              "CELLULAR_WEIGHT_SCALE",
+              "PULSE_OXIMETER"
+            ]
+          }
         },
         {
           "name": "deviceSerialImei",
@@ -2718,7 +2921,16 @@
             "ADHERENCE_RISK",
             "PAUSED",
             "DISENROLLED"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "PENDING_SETUP",
+              "ACTIVE_MONITORING",
+              "ADHERENCE_RISK",
+              "PAUSED",
+              "DISENROLLED"
+            ]
+          }
         },
         {
           "name": "version",
@@ -2774,7 +2986,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltVirtualWaitingRoom",
-      "dataTableName": "HltVirtualWaitingRoom",
       "sqlTableName": "hlt_virtual_waiting_room",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -2878,7 +3089,15 @@
             "SHARED_SPECIALTY",
             "URGENT_ON_DEMAND",
             "GROUP_COHORT"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "INDIVIDUAL_PROVIDER",
+              "SHARED_SPECIALTY",
+              "URGENT_ON_DEMAND",
+              "GROUP_COHORT"
+            ]
+          }
         },
         {
           "name": "welcomeBannerText",
@@ -2938,7 +3157,14 @@
             "OPEN",
             "PAUSED_HIGH_VOLUME",
             "CLOSED"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "OPEN",
+              "PAUSED_HIGH_VOLUME",
+              "CLOSED"
+            ]
+          }
         },
         {
           "name": "version",
@@ -3103,7 +3329,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltTelehealthSession",
-      "dataTableName": "HltTelehealthSession",
       "sqlTableName": "hlt_telehealth_session",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -3197,7 +3422,14 @@
             "HD_VIDEO",
             "AUDIO_ONLY_FALLBACK",
             "GROUP_VIDEO"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "HD_VIDEO",
+              "AUDIO_ONLY_FALLBACK",
+              "GROUP_VIDEO"
+            ]
+          }
         },
         {
           "name": "patientPhysicalStateCode",
@@ -3221,7 +3453,13 @@
           "options": [
             "POS_10_PATIENT_HOME",
             "POS_02_OTHER_FACILITY"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "POS_10_PATIENT_HOME",
+              "POS_02_OTHER_FACILITY"
+            ]
+          }
         },
         {
           "name": "billingModifier",
@@ -3239,7 +3477,14 @@
             "MOD_95_VIDEO",
             "MOD_93_AUDIO_ONLY",
             "MOD_FQ_BEHAVIORAL_AUDIO"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "MOD_95_VIDEO",
+              "MOD_93_AUDIO_ONLY",
+              "MOD_FQ_BEHAVIORAL_AUDIO"
+            ]
+          }
         },
         {
           "name": "enteredLobbyAt",
@@ -3307,7 +3552,15 @@
             "SOAP",
             "DAP",
             "PIE"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "NONE",
+              "SOAP",
+              "DAP",
+              "PIE"
+            ]
+          }
         },
         {
           "name": "status",
@@ -3337,7 +3590,20 @@
             "COMPLETED",
             "NO_SHOW_DROPPED",
             "CANCELLED"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "SCHEDULED_LINK_READY",
+              "PRE_CHECK",
+              "IN_LOBBY",
+              "MA_ROOMING",
+              "READY_FOR_MD",
+              "IN_SESSION",
+              "COMPLETED",
+              "NO_SHOW_DROPPED",
+              "CANCELLED"
+            ]
+          }
         },
         {
           "name": "version",
@@ -3513,7 +3779,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltTelehealthConsentLog",
-      "dataTableName": "HltTelehealthConsentLog",
       "sqlTableName": "hlt_telehealth_consent_log",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -3613,7 +3878,13 @@
           "options": [
             "DIGITAL_SIGNATURE",
             "VERBAL_ATTESTED_EMERGENCY"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "DIGITAL_SIGNATURE",
+              "VERBAL_ATTESTED_EMERGENCY"
+            ]
+          }
         },
         {
           "name": "verifiedPatientStateCode",
@@ -3847,7 +4118,6 @@
       "domainName": "Rapider Healthcare Suite",
       "domainKey": "HLT",
       "datatableName": "HltAsyncEVisitConsult",
-      "dataTableName": "HltAsyncEVisitConsult",
       "sqlTableName": "hlt_async_e_visit_consult",
       "isolationScope": "HIPAA_CLINICAL_PHI_ISOLATED",
       "titleFieldTemplate": "{{ id }}",
@@ -3939,7 +4209,13 @@
           "options": [
             "PATIENT_STORE_FORWARD_EVISIT",
             "PROVIDER_TO_PROVIDER_ECONSULT"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "PATIENT_STORE_FORWARD_EVISIT",
+              "PROVIDER_TO_PROVIDER_ECONSULT"
+            ]
+          }
         },
         {
           "name": "chiefQuestion",
@@ -4018,7 +4294,16 @@
             "IN_CLINICIAN_REVIEW",
             "RESPONDED_CLOSED",
             "CONVERTED_TO_LIVE_VISIT"
-          ]
+          ],
+          "jsonSchema": {
+            "enum": [
+              "SUBMITTED",
+              "RED_FLAG_ESCALATED",
+              "IN_CLINICIAN_REVIEW",
+              "RESPONDED_CLOSED",
+              "CONVERTED_TO_LIVE_VISIT"
+            ]
+          }
         },
         {
           "name": "version",
@@ -4191,7 +4476,6 @@
       "name": "HltRemotePatientDevice",
       "title": "HltRemotePatientDevice",
       "datatableName": "HltRemotePatientDevice",
-      "dataTableName": "HltRemotePatientDevice",
       "fields": [
         {
           "name": "id",
@@ -4417,13 +4701,13 @@
           "isArray": false
         }
       ],
-      "relations": []
+      "relations": [],
+      "domainKey": "HLT"
     },
     {
       "name": "HltRpmReadingAlert",
       "title": "HltRpmReadingAlert",
       "datatableName": "HltRpmReadingAlert",
-      "dataTableName": "HltRpmReadingAlert",
       "fields": [
         {
           "name": "id",
@@ -4673,13 +4957,13 @@
           "isArray": false
         }
       ],
-      "relations": []
+      "relations": [],
+      "domainKey": "HLT"
     },
     {
       "name": "HltRpmMonthlyTimeLog",
       "title": "HltRpmMonthlyTimeLog",
       "datatableName": "HltRpmMonthlyTimeLog",
-      "dataTableName": "HltRpmMonthlyTimeLog",
       "fields": [
         {
           "name": "id",
@@ -4905,7 +5189,8 @@
           "isArray": false
         }
       ],
-      "relations": []
+      "relations": [],
+      "domainKey": "HLT"
     }
   ],
   "webPages": [
@@ -4922,7 +5207,8 @@
       "pageTitle": "Virtual Care Command Center",
       "type": "AppPage",
       "displayOnMenu": true,
-      "description": "Live waiting patients KPI, Median Lobby Wait (mins), Active Video/Audio Consults, Unacknowledged CRITICAL RPM Alerts badge, Pending Async e-Visits, WebRTC health gauge."
+      "description": "Live waiting patients KPI, Median Lobby Wait (mins), Active Video/Audio Consults, Unacknowledged CRITICAL RPM Alerts badge, Pending Async e-Visits, WebRTC health gauge.",
+      "enabled": true
     },
     {
       "name": "Live Virtual Waiting Room",
@@ -4937,7 +5223,8 @@
       "pageTitle": "Live Virtual Waiting Room",
       "type": "AppPage",
       "displayOnMenu": true,
-      "description": "<rapider-kanban> + table of HltTelehealthSession queue (PRE_CHECK -> IN_LOBBY -> MA_ROOMING -> READY_FOR_MD -> IN_SESSION -> COMPLETED), 1-click lobby message, warm transfer & Admit actions."
+      "description": "<rapider-kanban> + table of HltTelehealthSession queue (PRE_CHECK -> IN_LOBBY -> MA_ROOMING -> READY_FOR_MD -> IN_SESSION -> COMPLETED), 1-click lobby message, warm transfer & Admit actions.",
+      "enabled": true
     },
     {
       "name": "Scheduled & Urgent Sessions",
@@ -4952,7 +5239,8 @@
       "pageTitle": "Scheduled & Urgent Sessions",
       "type": "AppPage",
       "displayOnMenu": true,
-      "description": "Filterable log of today's & historical HltTelehealthSessions, video vs. audio-only modality pill, state-licensure verified badge, duration & POS 02/10 indicators, #activeFilterTagsBar."
+      "description": "Filterable log of today's & historical HltTelehealthSessions, video vs. audio-only modality pill, state-licensure verified badge, duration & POS 02/10 indicators, #activeFilterTagsBar.",
+      "enabled": true
     },
     {
       "name": "Async e-Visits & eConsults",
@@ -4967,7 +5255,8 @@
       "pageTitle": "Async e-Visits & eConsults",
       "type": "AppPage",
       "displayOnMenu": true,
-      "description": "HltAsyncEVisitConsult inbox (Patient Store-and-Forward e-Visits + PCP-to-Specialist eConsults), 24h SLA countdown badges, red-flag acuity filter, encrypted photo preview indicator."
+      "description": "HltAsyncEVisitConsult inbox (Patient Store-and-Forward e-Visits + PCP-to-Specialist eConsults), 24h SLA countdown badges, red-flag acuity filter, encrypted photo preview indicator.",
+      "enabled": true
     },
     {
       "name": "RPM Biometric Alert Queue",
@@ -4982,7 +5271,8 @@
       "pageTitle": "RPM Biometric Alert Queue",
       "type": "AppPage",
       "displayOnMenu": true,
-      "description": "Prioritized HltRpmReadingAlert queue (CRITICAL, WARNING, NORMAL), Decimal128 home BP/glucose/weight/SpO2 deltas, 1-click call/video launch, nurse sign-off & EHR promote button."
+      "description": "Prioritized HltRpmReadingAlert queue (CRITICAL, WARNING, NORMAL), Decimal128 home BP/glucose/weight/SpO2 deltas, 1-click call/video launch, nurse sign-off & EHR promote button.",
+      "enabled": true
     },
     {
       "name": "RPM Devices & Monthly Timers",
@@ -4997,7 +5287,8 @@
       "pageTitle": "RPM Devices & Monthly Timers",
       "type": "AppPage",
       "displayOnMenu": true,
-      "description": "HltRemotePatientDevice & HltRpmMonthlyTimeLog registry: cellular transmission days (X / 16 days for 99454), logged clinical review minutes (X / 20 mins for 99457), adherence risk filter."
+      "description": "HltRemotePatientDevice & HltRpmMonthlyTimeLog registry: cellular transmission days (X / 16 days for 99454), logged clinical review minutes (X / 20 mins for 99457), adherence risk filter.",
+      "enabled": true
     },
     {
       "name": "Waiting Rooms & Interpreter Setup",
@@ -5012,7 +5303,8 @@
       "pageTitle": "Waiting Rooms & Interpreter Setup",
       "type": "AppPage",
       "displayOnMenu": true,
-      "description": "HltVirtualWaitingRoom configuration, custom lobby welcome/prep instructions, shared specialty pool settings, 270-language interpreter vendor hook, <rapider-phone-input> fallback dialer caller ID."
+      "description": "HltVirtualWaitingRoom configuration, custom lobby welcome/prep instructions, shared specialty pool settings, 270-language interpreter vendor hook, <rapider-phone-input> fallback dialer caller ID.",
+      "enabled": true
     },
     {
       "name": "Teleconsent & Licensure Audit",
@@ -5027,7 +5319,8 @@
       "pageTitle": "Teleconsent & Licensure Audit",
       "type": "AppPage",
       "displayOnMenu": true,
-      "description": "HltTelehealthConsentLog audit registry: verified patient physical state vs. provider license state, E911 emergency location verification, zero-recording compliance & dual-consent logs."
+      "description": "HltTelehealthConsentLog audit registry: verified patient physical state vs. provider license state, E911 emergency location verification, zero-recording compliance & dual-consent logs.",
+      "enabled": true
     },
     {
       "name": "Telehealth & RPM Analytics",
@@ -5042,7 +5335,8 @@
       "pageTitle": "Telehealth & RPM Analytics",
       "type": "AppPage",
       "displayOnMenu": true,
-      "description": "Video-to-audio fallback %, lobby abandonment rate, average consult minutes by specialty, RPM cohort blood-pressure/HbA1c control trends, and monthly CPT 99454/99457 eligibility capture."
+      "description": "Video-to-audio fallback %, lobby abandonment rate, average consult minutes by specialty, RPM cohort blood-pressure/HbA1c control trends, and monthly CPT 99454/99457 eligibility capture.",
+      "enabled": true
     },
     {
       "name": "Split-Pane Video & EHR Console",
@@ -5057,7 +5351,8 @@
       "pageTitle": "Split-Pane Video & EHR Console",
       "type": "AppPage",
       "displayOnMenu": false,
-      "description": "Active WebRTC video/audio stage + Interpreter/Caregiver invite + E911 banner on left; embedded #151 Chart 360, SOAP/DAP AI_DRAFT_UNVERIFIED review pane, and timer on right."
+      "description": "Active WebRTC video/audio stage + Interpreter/Caregiver invite + E911 banner on left; embedded #151 Chart 360, SOAP/DAP AI_DRAFT_UNVERIFIED review pane, and timer on right.",
+      "enabled": true
     },
     {
       "name": "Patient RPM 30-Day Flowsheet",
@@ -5072,7 +5367,8 @@
       "pageTitle": "Patient RPM 30-Day Flowsheet",
       "type": "AppPage",
       "displayOnMenu": false,
-      "description": "Deep-dive 30-day biometric Decimal128 charts, connected device IMEI/battery status, interactive minute logger (HltRpmMonthlyTimeLog), and anchored projectChannelMessage care-team thread."
+      "description": "Deep-dive 30-day biometric Decimal128 charts, connected device IMEI/battery status, interactive minute logger (HltRpmMonthlyTimeLog), and anchored projectChannelMessage care-team thread.",
+      "enabled": true
     },
     {
       "name": "Enroll RPM Device / New eConsult",
@@ -5087,7 +5383,8 @@
       "pageTitle": "Enroll RPM Device / New eConsult",
       "type": "AppPage",
       "displayOnMenu": false,
-      "description": "Sliding drawer to enroll a patient in an RPM device pathway (custom alert thresholds, <rapider-phone-input> emergency caregiver contact) or submit a specialist eConsult; finally reset & auto-close."
+      "description": "Sliding drawer to enroll a patient in an RPM device pathway (custom alert thresholds, <rapider-phone-input> emergency caregiver contact) or submit a specialist eConsult; finally reset & auto-close.",
+      "enabled": true
     }
   ],
   "workflows": [],
@@ -5274,5 +5571,223 @@
       "displayOnMenu": false,
       "description": "Sliding drawer to enroll a patient in an RPM device pathway (custom alert thresholds, <rapider-phone-input> emergency caregiver contact) or submit a specialist eConsult; finally reset & auto-close."
     }
-  ]
+  ],
+  "developBuild": {
+    "version": "develop",
+    "buildNumber": "1798646155942",
+    "commitMessage": "feat(design-preview): publish Stage 1 UI preview pages for live review (pre-Stage 2 QA)",
+    "commitDate": "2026-12-30T15:54:50Z",
+    "asyncTemplatesSha": "",
+    "pageShas": {
+      "index.html": "bbc421c4f30ee3a560958825360953d0d923dbfc",
+      "pages/async-evisits/async-evisits.html": "86a6e0e43612f30e4c21d8f460690749ed5e5eda",
+      "pages/consent-licensure-log/consent-licensure-log.html": "05615e4448185ee3306cc43b59a2e290311faacc",
+      "pages/enroll-rpm-drawer/enroll-rpm-drawer.html": "a37ad645623c82aec97a6fb1480078098d0cf100",
+      "pages/live-consult-console/live-consult-console.html": "d05cd0418b5f0cf28a1a3eb250894b22e2198208",
+      "pages/rpm-devices-cohorts/rpm-devices-cohorts.html": "f259b1a63ce4a31028a735a5ddde8fd6b26c2f16",
+      "pages/rpm-patient-detail/rpm-patient-detail.html": "8e0b1376c82e072dc454cf59c2984d85bd38d8b3",
+      "pages/rpm-triage-alerts/rpm-triage-alerts.html": "084063b962d938b075c1a22c7853379f59b76bde",
+      "pages/telehealth-sessions/telehealth-sessions.html": "4dff3ef164a99fb9169d3a9556cb9a22de0dc99c",
+      "pages/virtual-care-analytics/virtual-care-analytics.html": "970ba9cea54ca728002ec33c076182d34d5fe6f0",
+      "pages/virtual-command/virtual-command.html": "057b8b12679ba668911f54b9dc433c88aebc1952",
+      "pages/virtual-rooms-config/virtual-rooms-config.html": "8d4db79317b51f7bc93b0779504abe33cd75cef3",
+      "pages/waiting-room-queue/waiting-room-queue.html": "3872b5ade08fc2d0368f17d37c4a7714a4ee1963"
+    },
+    "assetShas": {
+      ".agents/rules/app-data-models.md": "4731dc7d8a4cb908c45a1ebe971a74eb114e3297",
+      ".agents/rules/app-definition.md": "1480d6698ec378dde143554cc934cd1a96ad8c0b",
+      ".agents/rules/app-metadata.md": "d6c0d01a60ad1946daa6431ef932d3c66663f49b",
+      ".agents/rules/app-page-html.md": "f675b409e483595535a4bfb8198ad6361fc0f349",
+      ".agents/rules/app-page.md": "f876707020cc2a2a389b6b5b01e47f8b71926537",
+      ".agents/rules/app-qa-workflow.md": "a57f9576066f2381d70e4da5d9621c6b4121a4fd",
+      ".agents/rules/app-sample-data.md": "085f5ea83197197c728372a60e9d7f4b076b883f",
+      ".agents/rules/qa-passes/pass-01-routing.md": "7eab6906c9304096779528cd4cd3891421d22b45",
+      ".agents/rules/qa-passes/pass-02-swr.md": "0f3523edc2e4dbefdeed771d2b60cc68fa653793",
+      ".agents/rules/qa-passes/pass-03-data-models.md": "29cd7b5858727e442a3a76c75b9130e781550ddc",
+      ".agents/rules/qa-passes/pass-04-modals.md": "d1ddacfb8019f37fc954f7ca3fdfd3b5562abbe2",
+      ".agents/rules/qa-passes/pass-05-drawers.md": "d228c52e6ccc8aafedfd060b9813c37989d6c272",
+      ".agents/rules/qa-passes/pass-06-responsive.md": "b70f1c866bb63b999ac30d3bddec9f48e229180f",
+      ".agents/rules/qa-passes/pass-07-themes.md": "3a251a8a24596ad792d8832117109d44434c662f",
+      ".agents/rules/qa-passes/pass-08-notifications.md": "dba3b8bda7fc51962875df0cd9c4371eb44360b2",
+      ".agents/rules/qa-passes/pass-09-payloads.md": "40cc4b8c4c7d20373c977d77898ab7c5885b157a",
+      ".agents/rules/qa-passes/pass-10-components.md": "69d11aba4824432be812ec20205ec974b2456bff",
+      ".agents/rules/qa-passes/pass-11-e2e-expectations.md": "0440f4464e79438b2185c654c2a40381c1a869fc",
+      ".agents/rules/qa-passes/pass-12-asset-externalization.md": "3d3884916d6332b1e8fc75ed34dfc1c02c7fd820",
+      ".agents/rules/qa-passes/pass-13-manifest-sync.md": "368fdb29dfde4bb65ce94f0db044f3392467c7e9",
+      ".agents/rules/qa-passes/pass-14-ui-states.md": "4ee89a8287806972922acee628b08c7b6fcd2838",
+      ".agents/rules/qa-passes/pass-15-security.md": "55c8ec9444c503e2451ecf3327b496d1a188a769",
+      ".agents/rules/qa-passes/pass-16-accessibility.md": "b6e692cb5787217c84a5b75db7c27595ef31757b",
+      ".agents/rules/qa-passes/pass-17-input-formatting.md": "87102dff8a1b81022229e264827510e3903d59ee",
+      ".agents/rules/qa-passes/pass-18-kanban-list-views.md": "1b6d0ccc18c3f7fb5cf8d163a58df30abb44b010",
+      ".agents/rules/qa-passes/pass-19-ui-best-practices.md": "e1f56c6e8569bac8c2be634e48febb2ae101b9e3",
+      ".agents/rules/qa-passes/pass-20-search-filters.md": "dd9b64cf122ac5b2594bf4847e0a0848e8f3dfc3",
+      ".agents/rules/qa-passes/pass-21-collapsible-suite-sidebar.md": "c1d7bbe00b914763768854db01b1208077070cf9",
+      ".agents/rules/qa-passes/pass-22-domain-fidelity-anti-clone.md": "1b3f04326b6b29dde7bab4e99ff36bb556d107ec",
+      ".agents/rules/suite-sidebar-navigation.md": "b2b03ae4b0927dc68c7b675b0792c8e9fa98e0c8",
+      ".agents/skills/rapider-design-guided-page-evolution/SKILL.md": "ce9a619ad06ad68306ccebc9e2f7605d226eb9f5",
+      ".agents/skills/rapider-design-guided-page-evolution/references/design-token-and-component-mapping.md": "c1a9db7d2e923237aac2200f82f31fa7aa6e8667",
+      ".agents/skills/rapider-modern-saas-page-craft/SKILL.md": "51d2ab20f74fe4c76282b49672b8828bccd841e2",
+      ".cursorrules": "21b52e50933ef5f3ef85802f76bdd971a8b2e25f",
+      ".windsurfrules": "21b52e50933ef5f3ef85802f76bdd971a8b2e25f",
+      "AGENTS.md": "5afedee2ee4b500ec10aa4a07fcefdb242c7383d",
+      "README.md": "db05762eb7666f988c485a84f85db6cb8144c3cd",
+      "agent_prompts.md": "6afa8f92079f0ba2b65b0067b76d20b7e6460275",
+      "app.build.json": "d94288a2d6fcd9a1ae6dd6c71141d8fd9931023b",
+      "app.build.schema.json": "40e00b3bd74cd88076ce9c01f9a297720484f8cc",
+      "app.manifest.json": "d07fff2c81384e0efb750950261c6dae4f388682",
+      "assets/themes/rapider-design-system.css": "15b5659253050a3f26bd8c88d7c6095d98607ce9",
+      "assets/themes/rapider-tailwind-theme.css": "0a8822d897677ae06e6c8721e421d9b51ac05a41",
+      "assets/themes/theme-amber-gold.css": "b0492379a51be217da88eb734536f43a69b6b65b",
+      "assets/themes/theme-crimson-rose.css": "ec0f75893ba42c65e45e06e151560c93581f6adc",
+      "assets/themes/theme-default.css": "7133935dc6d476f2d02b40dee887d4dbe0096a39",
+      "assets/themes/theme-emerald-ledger.css": "116ce78ee1ca47803f5676c4051e07100c54b9df",
+      "assets/themes/theme-graphite-minimal.css": "505813063647fbbf21b9c046d45349e6ee30b99b",
+      "assets/themes/theme-nordic-cyan.css": "5d44b0bb1c69c77d33fc1a98adbf7d494e8b474a",
+      "assets/themes/theme-obsidian-compact.css": "eecb44185e6e651bae600bf248299b01ceca770e",
+      "assets/themes/theme-plum-berry.css": "b636487e05efebb3e68d34e336dbfb3ceffd5543",
+      "assets/themes/theme-sage-botanical.css": "ce8eee178b69c49bdb12e9e2007909d4e49bafc3",
+      "assets/themes/theme-sapphire-trust.css": "7af40925095db3efd0894638006219fc28398a87",
+      "assets/themes/theme-teal-horizon.css": "465ba6a6127f7295bbaaba0645f3e2785654a78f",
+      "assets/themes/theme-terracotta-warm.css": "aa912d34fcd6efa35f16bda47eac3c4ac6d12f86",
+      "assets/themes/themes.json": "bcf114076d3bb3bbdf67ce8ebefde15a00c1e400",
+      "data/sample-data.json": "ca662255cddcdc051ddaecd9228c9cb1a7fdcab4",
+      "index.html": "bbc421c4f30ee3a560958825360953d0d923dbfc",
+      "pages/async-evisits/async-evisits.html": "86a6e0e43612f30e4c21d8f460690749ed5e5eda",
+      "pages/consent-licensure-log/consent-licensure-log.html": "05615e4448185ee3306cc43b59a2e290311faacc",
+      "pages/enroll-rpm-drawer/enroll-rpm-drawer.html": "a37ad645623c82aec97a6fb1480078098d0cf100",
+      "pages/live-consult-console/live-consult-console.html": "d05cd0418b5f0cf28a1a3eb250894b22e2198208",
+      "pages/rpm-devices-cohorts/rpm-devices-cohorts.html": "f259b1a63ce4a31028a735a5ddde8fd6b26c2f16",
+      "pages/rpm-patient-detail/rpm-patient-detail.html": "8e0b1376c82e072dc454cf59c2984d85bd38d8b3",
+      "pages/rpm-triage-alerts/rpm-triage-alerts.html": "084063b962d938b075c1a22c7853379f59b76bde",
+      "pages/telehealth-sessions/telehealth-sessions.html": "4dff3ef164a99fb9169d3a9556cb9a22de0dc99c",
+      "pages/virtual-care-analytics/virtual-care-analytics.html": "970ba9cea54ca728002ec33c076182d34d5fe6f0",
+      "pages/virtual-command/virtual-command.html": "057b8b12679ba668911f54b9dc433c88aebc1952",
+      "pages/virtual-rooms-config/virtual-rooms-config.html": "8d4db79317b51f7bc93b0779504abe33cd75cef3",
+      "pages/waiting-room-queue/waiting-room-queue.html": "3872b5ade08fc2d0368f17d37c4a7714a4ee1963",
+      "rapider-idea-request.md": "6b6bdd1f5a1bda33fde9b6f9be09d62d92728bd7",
+      "rapider-sow.md": "6b6bdd1f5a1bda33fde9b6f9be09d62d92728bd7",
+      "run-sync.sh": "d56c51f081a4bfced00a2db8801a9613fb009e24",
+      "sample-data.json": "0686d92a5052d78a1f3bdb6d611929e2d9397c92",
+      "update-ai-rules.sh": "1b1f313eb61a7b98e29e44b59d99f00e82a33b4d"
+    },
+    "manifestUrl": "https://rapider.nyc3.cdn.digitaloceanspaces.com/app/77386125-cc18-4b52-81d3-5bcb1c1174a8/develop/manifest.json?b=1798646155942",
+    "rawManifestUrl": "https://rapider.nyc3.cdn.digitaloceanspaces.com/app/77386125-cc18-4b52-81d3-5bcb1c1174a8/develop/manifest.json",
+    "schemaBundleUrl": "https://rapider.nyc3.cdn.digitaloceanspaces.com/app/77386125-cc18-4b52-81d3-5bcb1c1174a8/develop/schema-bundle.json?b=1798646155942",
+    "updatedAt": "2026-12-30T15:56:04.077Z",
+    "pagesCount": 12,
+    "dataModelsUpdatedAt": "2026-12-30T15:56:09.101Z"
+  },
+  "githubRepo": {
+    "name": "rapider-app-telemedicine-and-virtual-care"
+  },
+  "pipeline": {
+    "currentStage": "app-metadata-completed",
+    "statusLabel": "Architecture Manifested",
+    "currentStep": 6,
+    "totalSteps": 14,
+    "progressPercent": 42,
+    "message": "Synchronized from GitHub application manifest",
+    "version": null,
+    "updatedAt": "2026-11-02T09:50:27.718Z",
+    "milestones": [
+      {
+        "key": "submitted",
+        "label": "Idea Submitted",
+        "icon": "fas fa-lightbulb",
+        "status": "completed",
+        "description": "App concept and requirements registered."
+      },
+      {
+        "key": "approved",
+        "label": "Community Approved",
+        "icon": "fas fa-check-circle",
+        "status": "completed",
+        "description": "Idea reviewed, vetted, and approved by community/admins."
+      },
+      {
+        "key": "sow_plan",
+        "label": "SOW & Implementation Plan",
+        "icon": "fas fa-file-contract",
+        "status": "completed",
+        "description": "Requirements analyzed and architecture roadmap generated."
+      },
+      {
+        "key": "sow_approved",
+        "label": "SOW Community Approval",
+        "icon": "fas fa-user-check",
+        "status": "completed",
+        "description": "Human in the loop: Scope of work and architecture roadmap approved by community."
+      },
+      {
+        "key": "queued",
+        "label": "Queued for Build",
+        "icon": "fas fa-layer-group",
+        "status": "completed",
+        "description": "Waiting in line for autonomous agent harness pipeline."
+      },
+      {
+        "key": "manifest",
+        "label": "Architecture Manifested",
+        "icon": "fas fa-cubes",
+        "status": "completed",
+        "description": "GitHub repository and application manifest scaffolded."
+      },
+      {
+        "key": "data_models",
+        "label": "Data Schemas & API Models",
+        "icon": "fas fa-database",
+        "status": "pending",
+        "description": "Data schemas, API definitions, and entity relations generated."
+      },
+      {
+        "key": "backend_api",
+        "label": "Database & API Development",
+        "icon": "fas fa-network-wired",
+        "status": "pending",
+        "description": "Isolated database, OpenAPI endpoints, and mock records implemented."
+      },
+      {
+        "key": "frontend",
+        "label": "Frontend UI Built",
+        "icon": "fas fa-paint-brush",
+        "status": "pending",
+        "description": "Responsive HTML layouts, web components, and pages constructed."
+      },
+      {
+        "key": "workflows",
+        "label": "Workflows & Functions",
+        "icon": "fas fa-diagram-project",
+        "status": "pending",
+        "description": "Rapider workflows, lambda functions, AI step functions, and pub/sub events integrated."
+      },
+      {
+        "key": "testing",
+        "label": "End-to-End Testing",
+        "icon": "fas fa-vial-circle-check",
+        "status": "pending",
+        "description": "Automated test suite, scenario runs, and smoke tests verified."
+      },
+      {
+        "key": "qa_approved",
+        "label": "Release Community Approval",
+        "icon": "fas fa-user-shield",
+        "status": "pending",
+        "description": "Human in the loop: Test results, QA verification, and pre-release build approved by community."
+      },
+      {
+        "key": "versioning",
+        "label": "Version Released",
+        "icon": "fas fa-rocket",
+        "status": "pending",
+        "description": "Immutable release version tagged with locked changelog."
+      },
+      {
+        "key": "deployment",
+        "label": "Live Cloud Deployment",
+        "icon": "fas fa-cloud-upload-alt",
+        "status": "pending",
+        "description": "Application deployed to cloud and available for workspace install."
+      }
+    ]
+  }
 }
